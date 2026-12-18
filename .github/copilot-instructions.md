@@ -9,10 +9,9 @@ Laboratorio personal en Windows (`D:\dev\labs`, PowerShell). Repo **público**. 
 | `infra/keycloak/`       | Keycloak 26 + PostgreSQL (Docker Compose), realm `lab`                                                                 | 8080   |
 | `services/kc-menu/`     | API Spring Boot 4, Java 21, valida JWT y arma el menú por rol                                                          | 8081   |
 | `services/kc-finanzas/` | API Spring Boot 4, Java 21, finanzas personales con PostgreSQL (Docker Compose, BD en 5433)                            | 8083   |
-| `bpm-sync/`             | Sincronización BPM → Keycloak (pendiente)                                                                              | —      |
-| `agents/`               | Agentes ADK: orquestador Python (8000, API server 8010), cálculos financieros Java (8002), traductor TypeScript (8003) | varios |
+| `agents/`               | Orquestador ADK en Python (8000, API server 8010) con el agente de finanzas | varios |
 | `apps/lara-web/`        | Lara: UI en React + Vite + Tailwind con login de Keycloak                                                              | 5173   |
-| `docs/`                 | Backlog, ADR, planes y guía de UI                                                                                      | —      |
+| `docs/`                 | Checkpoint del estado y guía visual de Lara | — |
 
 ## Reglas de trabajo
 
@@ -23,12 +22,6 @@ Laboratorio personal en Windows (`D:\dev\labs`, PowerShell). Repo **público**. 
 - Propón primero la solución más simple y mantenible. Si comparas opciones, di cuál conviene y por qué.
 - Código limpio para Sonar: sin código muerto, sin `if` anidados innecesarios, nombres claros.
 - Cambia solo lo que se pidió. No toques otras carpetas del monorepo, salvo que la tarea lo indique.
-
-## Estado del backlog
-- Al aprobarse el plan de una historia: cambia su Estado a "En curso" en su archivo de docs/backlog/, en docs/backlog/README.md y en docs/plans/estado-lab.md (🔄).
-- Al terminar y validar: propone cambiarla a "Hecho" (✅), reemplazando cada "Pendiente" de sus Notas por un "Confirmado" que diga cómo se resolvió, más "Cerrado: <fecha>". Si solo se hizo una parte, déjala "En curso" y di qué falta.
-- Actualiza "Última actualización" en estado-lab.md.
-- Estos cambios de estado son la única excepción a "no tocar otras carpetas".
 
 ## Arquitectura
 
@@ -58,17 +51,13 @@ Laboratorio personal en Windows (`D:\dev\labs`, PowerShell). Repo **público**. 
 - Usa el `traceId` del contexto; no generes IDs propios.
 - Loguea solo: `ERROR` con causa, `WARN` de recuperaciones o rechazos, `INFO` de hechos de negocio con conteos.
 - Nunca loguees tokens, secrets, contraseñas, bodies completos ni prompts completos.
-- Ver [docs/decisions/0004-trazabilidad-y-logs.md](../docs/decisions/0004-trazabilidad-y-logs.md).
 
 ## Documentación
 
 No la leas completa; abre solo el archivo que la tarea necesita.
 
-- Backlog por historias: `docs/backlog/README.md` (índice) y un archivo por ID (`AG-01`, `UI-02`…).
-- Avance: `docs/plans/estado-lab.md`.
-- Decisiones: `docs/decisions/` (ADR).
+- Estado del proyecto: `docs/checkpoint-<fecha>.md` (el más reciente).
 - Guía visual de Lara: `docs/design/lara/README.md`.
-- `docs/private/` es privado: nunca lo cites ni lo enlaces desde archivos públicos.
 
 ## Skills disponibles (`.github/skills/`)
 
@@ -76,7 +65,7 @@ No la leas completa; abre solo el archivo que la tarea necesita.
 | ----------------------------- | ----------------------------------------------------------------------------- |
 | `keycloak-lab`                | Levantar o detener el lab, puertos, realm, usuarios, sacar tokens             |
 | `verificar-docs-oficiales`    | Antes de afirmar versiones, APIs o comandos de cualquier librería             |
-| `java-springboot`             | Código en `kc-menu`, `kc-finanzas`, `bpm-sync` o el agente Java               |
+| `java-springboot`             | Código en `kc-menu` o `kc-finanzas`               |
 | `clean-architecture`          | Diseñar capas, puertos y dependencias (respetando la convención hexagonal)    |
 | `system-design`               | Decisiones entre servicios: A2A, API server, persistencia, flujos             |
 | `python-design-patterns`      | Código del orquestador y agentes en Python                                    |
@@ -89,4 +78,4 @@ Las skills de diseño (Impeccable, nueve de Emil Kowalski y, de Taste, `redesign
 
 ## Commits (cuando el autor los pida o el prompt de la tarea los autorice)
 
-Conventional commits en español: `feat`, `fix`, `refactor`, `chore`, `docs`, `test`. Ejemplo: `docs: backlog del lab por historias`.
+Conventional commits en español: `feat`, `fix`, `refactor`, `chore`, `docs`, `test`. Ejemplo: `docs: checkpoint del estado del lab`.

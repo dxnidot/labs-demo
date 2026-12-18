@@ -1,6 +1,6 @@
 # Checkpoint del proyecto — 2026-12-18
 
-Estado vivo y resumido del lab. Reemplaza al snapshot anterior (no se acumulan). El historial (historias cerradas, ADRs, bugs, planes) vive en `docs/archive/`.
+Estado vivo y resumido del lab. Reemplaza al estado anterior (no se acumulan). El historial vive en git.
 
 ## Qué es
 
