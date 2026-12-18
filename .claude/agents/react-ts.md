@@ -17,7 +17,7 @@ Always answer in Spanish.
 
 - Follow `CLAUDE.md` and `docs/design/lara/README.md`.
 - Use tokens only from `apps/lara-web/src/index.css`; never put loose colors in components.
-- When building or changing a screen, read the mockup PNG from `docs/design/lara/png/<NN>-*.png` with Read, and read exact measurements from `docs/design/lara/html/src/<NN>-*.html` and `docs/design/lara/html/src/_shell.css`. The PNG decides the look; the HTML decides the measurements.
+- When building or changing a screen, open the interactive mockup `docs/design/lara/maqueta/index.html` (read its HTML and CSS for exact measurements; take a screenshot of it with the pre-installed browser to see the look). The mockup decides both the look and the measurements.
 - For screenshots of the running app, read them from `.capturas/<name>.png`.
 
 ## Code rules

@@ -1,11 +1,11 @@
 # Lara · Guía de UI para `lara-web`
 
 Referencia visual y de diseño para construir Lara (carpeta `apps/lara-web`, React + Vite + Tailwind).
-Las capturas están en `png/`. Si una captura y este texto no coinciden, **manda la captura**.
+La referencia visual es la maqueta interactiva `maqueta/index.html` (ábrela en el navegador). Si la maqueta y este texto no coinciden, **manda la maqueta**.
 
 > Todos los datos de las pantallas son de ejemplo. Nada de esto es información real.
 
-**Exact values:** para spacing, tamaños y estructura exactos, consulta `html/src/<NN>-<pantalla>.html` (mismo número y nombre que el PNG) y `html/src/_shell.css` (CSS compartido del shell); los PNG muestran el aspecto. Cada archivo es la fuente legible de una pantalla: barra lateral más la vista, en HTML y CSS planos; `12-finanzas.html` y `14-finanzas-tarjetas.html` incluyen todas las tabs, con las no activas en `hidden`. `html/lara-canvas.html` es el canvas original con todas las pantallas, pero va empaquetado (gzip + base64) y no se puede leer directamente. Si discrepan, el PNG manda para el aspecto y el HTML para las medidas.
+**Medidas exactas:** léelas del HTML y CSS de `maqueta/index.html` (fuente legible, un solo archivo). Las capturas y HTML por pantalla anteriores se quitaron para no confundir; siguen en el historial de git.
 
 ## Cómo usar esta guía con Copilot
 
@@ -163,21 +163,20 @@ El item activo usa `aria-current="page"`. Cerrar sesión llama a `logout` de Key
 
 ## Pantallas
 
-| #   | Captura                         | Vista               | Parte del lab      | Fuente de datos                                       |
+| #   | Pantalla                          | Vista               | Parte del lab      | Fuente de datos                                       |
 | --- | ------------------------------- | ------------------- | ------------------ | ----------------------------------------------------- |
-| 01  | `png/01-login.png`              | Login               | C.1                | Keycloak (redirect PKCE)                              |
-| 02  | `png/02-estado-lab.png`         | Estado del lab      | todas              | Health checks de los puertos del lab |
-| 03  | `png/03-nuevo-chat.png`         | Nuevo chat          | C                  | —                                                     |
-| 04  | `png/04-chat.png`               | Chat                | C, B.4             | ADK API server `:8010` (SSE)                          |
-| 05  | `png/05-agentes.png`            | Agentes             | B                  | `/.well-known/agent-card.json` de cada agente         |
-| 12  | `png/12-finanzas.png`           | Finanzas            | FIN                | servicio finanzas (`:8083`)                           |
-| 14  | `png/14-finanzas-tarjetas.png`  | Tarjetas y pagos    | FIN                | servicio finanzas (`:8083`)                           |
+| 01  | `01-login`              | Login               | C.1                | Keycloak (redirect PKCE)                              |
+| 02  | `02-estado-lab`         | Estado del lab      | todas              | Health checks de los puertos del lab |
+| 03  | `03-nuevo-chat`         | Nuevo chat          | C                  | —                                                     |
+| 04  | `04-chat`               | Chat                | C, B.4             | ADK API server `:8010` (SSE)                          |
+| 05  | `05-agentes`            | Agentes             | B                  | `/.well-known/agent-card.json` de cada agente         |
+| 12  | `12-finanzas`           | Finanzas            | FIN                | servicio finanzas (`:8083`)                           |
+| 14  | `14-finanzas-tarjetas`  | Tarjetas y pagos    | FIN                | servicio finanzas (`:8083`)                           |
 
 Nota: algunas capturas aún muestran elementos que se retiraron (aclaraciones, kc-front, Sincronización BPM). Ignóralos.
 
 ### 01 · Login
 
-![Login](png/01-login.png)
 
 - Izquierda: badge `LOCAL`, título "Inicia sesión", un solo botón **Continuar con Keycloak** (sin campos de usuario/contraseña: el formulario lo muestra Keycloak).
 - Debajo: realm, client y flujo en mono. Ayuda si Keycloak no responde.
@@ -185,20 +184,17 @@ Nota: algunas capturas aún muestran elementos que se retiraron (aclaraciones, k
 
 ### 02 · Estado del lab
 
-![Estado del lab](png/02-estado-lab.png)
 
 - Grid de 4 columnas con cada servicio: nombre, puerto, punto de estado + leyenda con texto.
 - Abajo: "Avance por parte" (barras) y "Sigue en el checklist" (4 siguientes pendientes).
 
 ### 03 · Nuevo chat
 
-![Nuevo chat](png/03-nuevo-chat.png)
 
 - Saludo con el nombre del usuario, composer grande y 4 sugerencias con la etiqueta del agente o fuente que responde.
 
 ### 04 · Chat
 
-![Chat](png/04-chat.png)
 
 - Encabezado: título de la conversación + agente y modelo.
 - Mensajes del usuario a la derecha; respuestas con avatar a la izquierda.
@@ -209,7 +205,6 @@ Nota: algunas capturas aún muestran elementos que se retiraron (aclaraciones, k
 
 ### 05 · Agentes
 
-![Agentes](png/05-agentes.png)
 
 - Una tarjeta por agente: estado, descripción, lenguaje/puerto y una pill con su forma de colaborar (raíz, transfiere el control, pregunta y responde). Link a su agent card.
 
@@ -220,7 +215,6 @@ Nota: algunas capturas aún muestran elementos que se retiraron (aclaraciones, k
 
 ### 12 · Finanzas
 
-![Finanzas](png/12-finanzas.png)
 
 - Encabezado: título y "Actualizado hace N min"; a la derecha, periodo con botones ◀ ▶ ("Mes anterior" / "Mes siguiente"), alternador MXN/USD y botón **Asistente** cuando el panel está cerrado. Contenido con ancho máximo de ~1180px.
 - 5 pestañas con ícono: **Resumen · Gastos · Ingresos · Tarjetas y pagos · Inversiones**. La activa lleva texto en 600 y una línea inferior de 2px; se refleja en la URL, por ejemplo `/finanzas/gastos`. **Inversiones** (`/finanzas/inversiones`) tiene un selector MX | USA; las rutas anteriores `/finanzas/trading-mx` y `/finanzas/trading-usa` redirigen ahí.
@@ -234,7 +228,6 @@ Nota: algunas capturas aún muestran elementos que se retiraron (aclaraciones, k
 
 ### 14 · Tarjetas y pagos
 
-![Tarjetas y pagos](png/14-finanzas-tarjetas.png)
 
 - Bloque **Próximo pago** arriba, igual que en Resumen.
 - **Mis tarjetas** como tiles: alias, ••••, día de corte, día de pago, "Pago en N días", MSI y un toggle para activarla o desactivarla. La inactiva va atenuada, con la etiqueta "Inactiva" y "fuera del calendario". Contador "N activas · N inactivas".
