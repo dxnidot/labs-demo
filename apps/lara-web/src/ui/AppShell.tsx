@@ -1,41 +1,45 @@
-import { lazy, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from "react";
 import {
+  ArrowDownRight,
+  ArrowUpLeft,
   Calendar,
-  ChartNoAxesColumn,
+  CreditCard,
   Database,
-  Menu,
+  LayoutDashboard,
+  LayoutGrid,
+  MessageCircle,
   Network,
-  PanelLeft,
   TextAlignStart,
+  TrendingUp,
   Users,
   Waypoints,
   Wrench,
-  X,
 } from "lucide-react";
 import { Navigate, Route, Routes, useLocation, useNavigate } from "react-router";
 import type { Usuario } from "../domain/Usuario";
 import { IniciarSesion } from "../application/use-cases/IniciarSesion";
 import { adaptadores, usarMocks } from "../infrastructure/composition";
+import { useApariencia } from "./apariencia/useApariencia";
 import { DialogoApariencia } from "./apariencia/DialogoApariencia";
 import { AvisoCarga, Esqueleto, EsqueletoTabla } from "./components/Esqueleto";
 import { AccesoDenegado } from "./components/AccesoDenegado";
-import { IconButton } from "./components/IconButton";
-import { IndicadorMock } from "./components/IndicadorMock";
-import { LaraLogo } from "./components/LaraLogo";
+import { AppSidebar, type EntradaNavSidebar, type GrupoNavSidebar } from "./components/AppSidebar";
 import { PageLayout } from "./components/PageLayout";
-import { idBarraLateral, Sidebar } from "./components/Sidebar";
+import { LaraLogo } from "./components/LaraLogo";
+import { IndicadorMock } from "./components/IndicadorMock";
+import { SidebarProvider, SidebarTrigger, useSidebar } from "../components/ui/sidebar";
+import { TooltipProvider } from "../components/ui/tooltip";
 import { ChatPage } from "./ChatPage";
-import { FinanzasPage } from "./FinanzasPage";
+import { FinanzasChatPage } from "./FinanzasChatPage";
+import { FinanzasGastosPage } from "./FinanzasGastosPage";
+import { FinanzasIngresosPage } from "./FinanzasIngresosPage";
+import { FinanzasInversionesPage } from "./FinanzasInversionesPage";
+import { FinanzasResumenPage } from "./FinanzasResumenPage";
+import { FinanzasTarjetasPage } from "./FinanzasTarjetasPage";
 import { LoginPage } from "./LoginPage";
-import { MenuUsuario } from "./MenuUsuario";
-import { NavLateral } from "./NavLateral";
-import { iconoNav, type EntradaNav } from "./navegacion";
-import { RielNav } from "./RielNav";
 import { ChatSessionsProvider, useChatSessions } from "./useChatSessions";
 import { useHasRole } from "./useHasRole";
-import { focoAplicable, type DestinoFocoBarra } from "./focoBarra";
 import { tituloDeRuta, useTituloDocumento } from "./tituloDocumento";
-import { useTrampaFoco } from "./useTrampaFoco";
 import { useVistaEstrecha } from "./useVistaEstrecha";
 
 const AgentesPage = lazy(() => import("./AgentesPage").then((m) => ({ default: m.AgentesPage })));
@@ -61,6 +65,7 @@ const UsuariosRolesPage = lazy(() =>
 
 const iniciarSesion = new IniciarSesion(adaptadores.auth);
 const idContenidoPrincipal = "contenido-principal";
+const iconoNav = "size-4.5 shrink-0";
 
 /**
  * Autentica al usuario (login propio de Lara + Keycloak) y compone el shell con sus vistas.
@@ -78,7 +83,12 @@ const idContenidoPrincipal = "contenido-principal";
  * @modified Daniel Tovar 2026-10-10 Esqueletos de carga y reintento en Recientes.
  * @modified Daniel Tovar 2026-10-10 Las rutas viejas de Trading MX y Trading USA redirigen a Inversiones.
  * @modified Daniel Tovar 2026-10-10 El foco al contraer/mostrar la barra ya no se pierde si un efecto viejo corre antes (carrera del montaje).
- * @modified Daniel Tovar 2026-11-19 Divide el shell en NavLateral, RielNav y MenuUsuario; el menú de usuario deja de declarar roles de menú.
+ * @modified Daniel Tovar 2026-10-11 UI-12: FINANZAS es su propia sección del sidebar (mismo patrón que LABORATORIO),
+ * ya no un item plano de PERSONAL. Gastos fijos se muda ahí, Inversiones es un desplegable con MX/USA y el chat
+ * de Finanzas pasa de panel deslizante a ruta propia.
+ * @modified Daniel Tovar 2026-11-03 Sidebar de shadcn/ui (grupos Conversación/Finanzas/Agente/Pruebas, siempre
+ * visibles, colapsable a iconos). El drawer móvil, la trampa de foco y el riel manual los resuelve ahora el
+ * propio componente Sidebar (Sheet de Radix); se borró esa lógica propia.
  */
 export function AppShell() {
   const [usuario, setUsuario] = useState<Usuario | null>(null);
@@ -131,6 +141,21 @@ interface AppShellLayoutProps {
   usuario: Usuario;
 }
 
+/** Barra superior de móvil (bajo 980px): marca + botón que abre el drawer de navegación. */
+function BarraSuperiorMovil() {
+  const { openMobile } = useSidebar();
+  return (
+    <header className="flex h-14 items-center gap-3 border-b border-border bg-sidebar px-2">
+      <SidebarTrigger aria-expanded={openMobile} aria-label="Abrir navegación" />
+      <div className="flex items-center gap-2.5">
+        <LaraLogo />
+        <span className="text-brand font-semibold">Lara</span>
+        <IndicadorMock activo={usarMocks} />
+      </div>
+    </header>
+  );
+}
+
 function CargandoVista() {
   return (
     <div className="flex flex-col gap-6 p-4 sm:p-8">
@@ -148,146 +173,43 @@ function AppShellLayout({ usuario }: AppShellLayoutProps) {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const estrecha = useVistaEstrecha();
-  const { setActiveSessionId } = useChatSessions();
+  const {
+    activeSessionId,
+    historyError,
+    isLoadingHistory,
+    refreshSessions,
+    selectSession,
+    sessions,
+    setActiveSessionId,
+  } = useChatSessions();
+  // shortcut: instancia propia de useApariencia para el toggle rápido del sidebar, separada de la que
+  // usa DialogoApariencia (cada una con su propio estado de React); si el diálogo está abierto a la vez
+  // que se usa el toggle rápido, el diálogo no refleja el cambio hasta que se remonta. Si eso molesta,
+  // sube el estado a un contexto compartido.
+  const { tema, cambiarTema } = useApariencia();
   const [error, setError] = useState<string | null>(null);
-  const [barraVisible, setBarraVisible] = useState(true);
-  const [rutaDrawer, setRutaDrawer] = useState<string | null>(null);
   const [aparienciaAbierta, setAparienciaAbierta] = useState(false);
-  const [menuUsuarioAbierto, setMenuUsuarioAbierto] = useState(false);
   useTituloDocumento(tituloDeRuta(pathname));
   const puedeVerAgentes = useHasRole(usuario, ["ver_agentes", "admin"]);
   const puedeVerIdentidad = useHasRole(usuario, ["ver_identidad", "admin"]);
-  const puedeVerPersonal = useHasRole(usuario, ["ver-finanzas", "admin"]);
+  const puedeVerFinanzas = useHasRole(usuario, ["ver-finanzas", "admin"]);
 
-  const enFinanzas = pathname === "/finanzas" || pathname.startsWith("/finanzas/");
-
-  const itemsPersonal: EntradaNav[] = puedeVerPersonal
-    ? [
-        {
-          activo: enFinanzas,
-          etiqueta: "Finanzas",
-          icono: <ChartNoAxesColumn aria-hidden="true" className={iconoNav} />,
-          ruta: "/finanzas",
-        },
-        {
-          etiqueta: "Gastos fijos",
-          icono: <Calendar aria-hidden="true" className={iconoNav} />,
-          ruta: "/gastos-fijos",
-        },
-      ]
-    : [];
-
-  const itemsLaboratorio: EntradaNav[] = [
-    ...(puedeVerAgentes
-      ? [
-          {
-            etiqueta: "Agentes",
-            icono: <Network aria-hidden="true" className={iconoNav} />,
-            ruta: "/agentes",
-          },
-          {
-            etiqueta: "Base de datos",
-            icono: <Database aria-hidden="true" className={iconoNav} />,
-            ruta: "/base-de-datos",
-          },
-          {
-            etiqueta: "Memoria vectorizada",
-            icono: <Waypoints aria-hidden="true" className={iconoNav} />,
-            ruta: "/memoria",
-          },
-          {
-            etiqueta: "Herramientas MCP",
-            icono: <Wrench aria-hidden="true" className={iconoNav} />,
-            ruta: "/herramientas",
-          },
-        ]
-      : []),
-    ...(puedeVerIdentidad
-      ? [
-          {
-            etiqueta: "Menú por rol",
-            icono: <TextAlignStart aria-hidden="true" className={iconoNav} />,
-            ruta: "/menu-por-rol",
-          },
-          {
-            etiqueta: "Usuarios y roles",
-            icono: <Users aria-hidden="true" className={iconoNav} />,
-            ruta: "/usuarios",
-          },
-        ]
-      : []),
-  ];
-
-  const enLaboratorio = itemsLaboratorio.some((item) => pathname === item.ruta);
-
-  const panelNav = useRef<HTMLElement | null>(null);
-  const botonMenu = useRef<HTMLButtonElement | null>(null);
-  const botonContraer = useRef<HTMLButtonElement | null>(null);
-  const botonMostrar = useRef<HTMLButtonElement | null>(null);
-  const botonUsuario = useRef<HTMLButtonElement | null>(null);
   const contenidoPrincipal = useRef<HTMLElement | null>(null);
+  const botonUsuario = useRef<HTMLButtonElement | null>(null);
   const aparienciaEstabaAbierta = useRef(false);
-  const navEstabaAbierta = useRef(false);
-  const focoPendiente = useRef<DestinoFocoBarra | null>(null);
-
-  // El drawer queda abierto solo para la ruta en la que se abrió: al navegar se cierra sin efectos.
-  const navAbierta = rutaDrawer === pathname;
-  const drawerActivo = estrecha && navAbierta;
-  const cerrarNav = useCallback(() => setRutaDrawer(null), []);
-  useTrampaFoco(drawerActivo, cerrarNav, panelNav);
 
   useEffect(() => {
-    if (!estrecha) {
-      setRutaDrawer(null);
-    }
-  }, [estrecha]);
-
-  useEffect(() => {
-    if (drawerActivo) {
-      panelNav.current?.focus();
-    } else if (navEstabaAbierta.current) {
-      botonMenu.current?.focus();
-    }
-    navEstabaAbierta.current = drawerActivo;
-  }, [drawerActivo]);
-
-  useEffect(() => {
-    // El botón "Configuración" vive dentro del menú de usuario, que se cierra al abrir el diálogo:
-    // el foco vuelve al botón de usuario (su trigger), no al ítem del menú ya desmontado.
+    // El foco vuelve al botón de usuario (su trigger) al cerrar el diálogo, que vive fuera del menú
+    // ya desmontado que lo abrió.
     if (aparienciaEstabaAbierta.current && !aparienciaAbierta) {
       botonUsuario.current?.focus();
     }
     aparienciaEstabaAbierta.current = aparienciaAbierta;
   }, [aparienciaAbierta]);
 
-  useEffect(() => {
-    const destino = focoAplicable(focoPendiente.current, barraVisible);
-    if (destino === null) {
-      return;
-    }
-    focoPendiente.current = null;
-    (destino === "contraer" ? botonContraer : botonMostrar).current?.focus();
-  }, [barraVisible]);
-
-  function alternarBarra(visible: boolean) {
-    focoPendiente.current = visible ? "contraer" : "mostrar";
-    setBarraVisible(visible);
-  }
-
-  const cerrarMenuUsuario = useCallback(() => setMenuUsuarioAbierto(false), []);
-
-  function irALaboratorio() {
-    setMenuUsuarioAbierto(false);
-    setRutaDrawer(null);
-    if (itemsLaboratorio[0]) {
-      navigate(itemsLaboratorio[0].ruta);
-    }
-  }
-
   function iniciarChatNuevo() {
     setError(null);
     setActiveSessionId(null);
-    setRutaDrawer(null);
     navigate("/chat");
   }
 
@@ -302,190 +224,275 @@ function AppShellLayout({ usuario }: AppShellLayoutProps) {
   const protegido = (permitido: boolean, elemento: ReactNode) =>
     permitido ? elemento : <AccesoDenegado />;
 
-  const enRuta = (ruta: string) => pathname === ruta;
-  const barraCompleta = estrecha || barraVisible;
+  // Grupo "Pruebas" (Identidad): oculto por defecto, se activa con VITE_MOSTRAR_PRUEBAS=true en .env.local.
+  const mostrarPruebas = import.meta.env.VITE_MOSTRAR_PRUEBAS === "true";
+
+  const grupoConversacion: GrupoNavSidebar = {
+    titulo: "Conversación",
+    items: [
+      {
+        etiqueta: "Chat",
+        icono: <MessageCircle aria-hidden="true" className={iconoNav} />,
+        onClick: iniciarChatNuevo,
+        ruta: "/chat",
+      },
+      {
+        etiqueta: "Estado del lab",
+        icono: <LayoutDashboard aria-hidden="true" className={iconoNav} />,
+        ruta: "/estado",
+      },
+    ],
+  };
+
+  const itemsFinanzas: EntradaNavSidebar[] = puedeVerFinanzas
+    ? [
+        {
+          etiqueta: "Resumen",
+          icono: <LayoutGrid aria-hidden="true" className={iconoNav} />,
+          ruta: "/finanzas/resumen",
+        },
+        {
+          etiqueta: "Chat de Finanzas",
+          icono: <MessageCircle aria-hidden="true" className={iconoNav} />,
+          ruta: "/finanzas/chat",
+        },
+        {
+          etiqueta: "Gastos",
+          icono: <ArrowDownRight aria-hidden="true" className={iconoNav} />,
+          ruta: "/finanzas/gastos",
+        },
+        {
+          etiqueta: "Gastos fijos",
+          icono: <Calendar aria-hidden="true" className={iconoNav} />,
+          ruta: "/gastos-fijos",
+        },
+        {
+          etiqueta: "Ingresos",
+          icono: <ArrowUpLeft aria-hidden="true" className={iconoNav} />,
+          ruta: "/finanzas/ingresos",
+        },
+        {
+          etiqueta: "Tarjetas y pagos",
+          icono: <CreditCard aria-hidden="true" className={iconoNav} />,
+          ruta: "/finanzas/tarjetas",
+        },
+        {
+          etiqueta: "Inversiones",
+          hijos: [
+            { etiqueta: "MX", ruta: "/finanzas/inversiones/mx" },
+            { etiqueta: "USA", ruta: "/finanzas/inversiones/usa" },
+          ],
+          icono: <TrendingUp aria-hidden="true" className={iconoNav} />,
+          ruta: "/finanzas/inversiones",
+        },
+      ]
+    : [];
+
+  const itemsAgente: EntradaNavSidebar[] = puedeVerAgentes
+    ? [
+        {
+          etiqueta: "Agentes",
+          icono: <Network aria-hidden="true" className={iconoNav} />,
+          ruta: "/agentes",
+        },
+        {
+          etiqueta: "Base de datos",
+          icono: <Database aria-hidden="true" className={iconoNav} />,
+          ruta: "/base-de-datos",
+        },
+        {
+          etiqueta: "Memoria vectorizada",
+          icono: <Waypoints aria-hidden="true" className={iconoNav} />,
+          ruta: "/memoria",
+        },
+        {
+          etiqueta: "Herramientas MCP",
+          icono: <Wrench aria-hidden="true" className={iconoNav} />,
+          ruta: "/herramientas",
+        },
+      ]
+    : [];
+
+  const itemsPruebas: EntradaNavSidebar[] =
+    puedeVerIdentidad && mostrarPruebas
+      ? [
+          {
+            etiqueta: "Menú por rol",
+            icono: <TextAlignStart aria-hidden="true" className={iconoNav} />,
+            ruta: "/menu-por-rol",
+          },
+          {
+            etiqueta: "Usuarios y roles",
+            icono: <Users aria-hidden="true" className={iconoNav} />,
+            ruta: "/usuarios",
+          },
+        ]
+      : [];
+
+  const grupos: GrupoNavSidebar[] = [
+    grupoConversacion,
+    ...(itemsFinanzas.length > 0 ? [{ titulo: "Finanzas", items: itemsFinanzas }] : []),
+    ...(itemsAgente.length > 0 ? [{ titulo: "Agente", items: itemsAgente }] : []),
+    ...(itemsPruebas.length > 0 ? [{ titulo: "Pruebas", items: itemsPruebas }] : []),
+  ];
 
   const barraSuperior = estrecha && (
-    <header className="flex h-14 items-center gap-3 border-b border-border bg-sidebar px-2">
-      <IconButton
-        aria-controls={idBarraLateral}
-        aria-expanded={drawerActivo}
-        aria-label="Abrir navegación"
-        onClick={() => setRutaDrawer(pathname)}
-        ref={botonMenu}
-        tono="atenuado"
-      >
-        <Menu aria-hidden="true" className="size-5" />
-      </IconButton>
-      <div className="flex items-center gap-2.5">
-        <LaraLogo />
-        <span className="text-brand font-semibold">Lara</span>
-        <IndicadorMock activo={usarMocks} />
-      </div>
-    </header>
+    <BarraSuperiorMovil />
   );
 
   return (
-    <PageLayout
-      cabecera={barraSuperior || undefined}
-      className="h-dvh bg-bg font-sans text-text"
-      desplazable={false}
-      libre
-    >
-      <a
-        className="sr-only z-50 rounded-button bg-accent px-4 py-2 text-sm font-medium text-accent-ink focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:inline-flex focus:min-h-11 focus:items-center"
-        href={`#${idContenidoPrincipal}`}
-        onClick={(event) => {
-          event.preventDefault();
-          contenidoPrincipal.current?.focus();
-        }}
+    <TooltipProvider delayDuration={300}>
+    <SidebarProvider>
+      <PageLayout
+        cabecera={barraSuperior || undefined}
+        className="h-dvh bg-bg font-sans text-text"
+        desplazable={false}
+        libre
       >
-        Saltar al contenido principal
-      </a>
-      <div className="flex min-h-0 min-w-0 flex-1">
-        {barraCompleta ? (
-          <Sidebar abierto={drawerActivo} drawer={estrecha} onCerrar={cerrarNav} panelRef={panelNav}>
-            <div className="flex shrink-0 items-center justify-between px-1">
-              <div className="flex items-center gap-2.5">
-                <LaraLogo />
-                <span className="text-brand font-semibold">Lara</span>
-                <IndicadorMock activo={usarMocks} />
-              </div>
-              {estrecha ? (
-                <IconButton
-                  aria-label="Cerrar navegación"
-                  onClick={cerrarNav}
-                  tamano="compacto"
-                  tono="atenuado"
-                >
-                  <X aria-hidden="true" className="size-4.5" />
-                </IconButton>
-              ) : (
-                <IconButton
-                  aria-controls={idBarraLateral}
-                  aria-expanded={true}
-                  aria-label="Contraer barra lateral"
-                  onClick={() => alternarBarra(false)}
-                  ref={botonContraer}
-                  tamano="compacto"
-                  tono="atenuado"
-                >
-                  <PanelLeft aria-hidden="true" className="size-4.5" />
-                </IconButton>
-              )}
-            </div>
-
-            <NavLateral
-              enLaboratorio={enLaboratorio}
-              enRuta={enRuta}
-              itemsLaboratorio={itemsLaboratorio}
-              itemsPersonal={itemsPersonal}
-              onNuevoChat={iniciarChatNuevo}
-              onVolverAlChat={() => navigate("/chat")}
-              pathname={pathname}
-            />
-
-            <MenuUsuario
-              abierto={menuUsuarioAbierto}
-              botonUsuarioRef={botonUsuario}
-              onAbrirApariencia={() => {
-                setMenuUsuarioAbierto(false);
-                setAparienciaAbierta(true);
-              }}
-              onAlternar={() => setMenuUsuarioAbierto((abierto) => !abierto)}
-              onCerrar={cerrarMenuUsuario}
-              onCerrarSesion={() => void cerrarSesion()}
-              onLaboratorio={itemsLaboratorio.length > 0 ? irALaboratorio : undefined}
-              usuario={usuario}
-            />
-          </Sidebar>
-        ) : (
-          <RielNav
-            botonMostrarRef={botonMostrar}
-            enLaboratorio={enLaboratorio}
-            enRuta={enRuta}
-            itemsLaboratorio={itemsLaboratorio}
-            itemsPersonal={itemsPersonal}
-            onMostrar={() => alternarBarra(true)}
-          />
-        )}
-
-        <main
-          className="flex min-h-0 min-w-0 flex-1 flex-col outline-none"
-          id={idContenidoPrincipal}
-          ref={contenidoPrincipal}
-          tabIndex={-1}
+        <a
+          className="sr-only z-50 rounded-button bg-accent px-4 py-2 text-sm font-medium text-accent-ink focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:inline-flex focus:min-h-11 focus:items-center"
+          href={`#${idContenidoPrincipal}`}
+          onClick={(event) => {
+            event.preventDefault();
+            contenidoPrincipal.current?.focus();
+          }}
         >
-          {error && (
-            <p className="m-0 shrink-0 border-b border-border bg-surface-active px-4 py-3 text-sm text-danger sm:px-6" role="alert">
-              {error}
-            </p>
-          )}
-          <Suspense fallback={<CargandoVista />}>
-            <Routes>
-              <Route path="/" element={<Navigate replace to="/chat" />} />
-              <Route path="/chat" element={<ChatPage usuario={usuario} />} />
-              <Route path="/estado" element={<EstadoLabPage />} />
-              <Route path="/agentes" element={protegido(puedeVerAgentes, <AgentesPage />)} />
-              <Route
-                path="/base-de-datos"
-                element={protegido(
-                  puedeVerAgentes,
-                  <BaseDeDatosPage baseDatos={adaptadores.baseDatos} usuario={usuario} />,
-                )}
-              />
-              <Route
-                path="/memoria"
-                element={protegido(puedeVerAgentes, <MemoriaPage memoria={adaptadores.memoria} />)}
-              />
-              <Route path="/herramientas" element={protegido(puedeVerAgentes, <HerramientasPage />)} />
-              <Route
-                path="/menu-por-rol"
-                element={protegido(
-                  puedeVerIdentidad,
-                  <MenuPorRolPage menuPorRol={adaptadores.menuPorRol} usuario={usuario} />,
-                )}
-              />
-              <Route
-                path="/usuarios"
-                element={protegido(
-                  puedeVerIdentidad,
-                  <UsuariosRolesPage usuariosRealm={adaptadores.usuariosRealm} />,
-                )}
-              />
-              <Route
-                path="/gastos-fijos"
-                element={protegido(
-                  puedeVerPersonal,
-                  <GastosFijosPage gastosFijos={adaptadores.gastosFijos} />,
-                )}
-              />
-              <Route
-                path="/finanzas"
-                element={protegido(puedeVerPersonal, <Navigate replace to="/finanzas/resumen" />)}
-              />
-              <Route
-                path="/finanzas/pagos"
-                element={protegido(puedeVerPersonal, <Navigate replace to="/finanzas/tarjetas" />)}
-              />
-              <Route
-                path="/finanzas/trading-mx"
-                element={protegido(puedeVerPersonal, <Navigate replace to="/finanzas/inversiones" />)}
-              />
-              <Route
-                path="/finanzas/trading-usa"
-                element={protegido(
-                  puedeVerPersonal,
-                  <Navigate replace to="/finanzas/inversiones?mercado=usa" />,
-                )}
-              />
-              <Route path="/finanzas/:tab" element={protegido(puedeVerPersonal, <FinanzasPage />)} />
-              <Route path="*" element={<Navigate replace to="/chat" />} />
-            </Routes>
-          </Suspense>
-        </main>
-      </div>
-      {aparienciaAbierta && <DialogoApariencia onCerrar={() => setAparienciaAbierta(false)} />}
-    </PageLayout>
+          Saltar al contenido principal
+        </a>
+        <div className="flex min-h-0 min-w-0 flex-1">
+          <AppSidebar
+            grupos={grupos}
+            onAbrirApariencia={() => setAparienciaAbierta(true)}
+            onCambiarTema={cambiarTema}
+            onCerrarSesion={() => void cerrarSesion()}
+            recientes={{
+              activeSessionId,
+              enRutaChat: pathname === "/chat",
+              historyError,
+              isLoadingHistory,
+              onReintentar: () => void refreshSessions().catch(() => undefined),
+              onSeleccionar: (id) => {
+                selectSession(id);
+                navigate("/chat");
+              },
+              sessions,
+            }}
+            tema={tema}
+            usuario={usuario}
+            usuarioBotonRef={botonUsuario}
+          />
+
+          <main
+            className="flex min-h-0 min-w-0 flex-1 flex-col outline-none"
+            id={idContenidoPrincipal}
+            ref={contenidoPrincipal}
+            tabIndex={-1}
+          >
+            {error && (
+              <p className="m-0 shrink-0 border-b border-border bg-surface-active px-4 py-3 text-sm text-danger sm:px-6" role="alert">
+                {error}
+              </p>
+            )}
+            <Suspense fallback={<CargandoVista />}>
+              <Routes>
+                <Route path="/" element={<Navigate replace to="/chat" />} />
+                <Route path="/chat" element={<ChatPage usuario={usuario} />} />
+                <Route path="/estado" element={<EstadoLabPage />} />
+                <Route path="/agentes" element={protegido(puedeVerAgentes, <AgentesPage />)} />
+                <Route
+                  path="/base-de-datos"
+                  element={protegido(
+                    puedeVerAgentes,
+                    <BaseDeDatosPage baseDatos={adaptadores.baseDatos} usuario={usuario} />,
+                  )}
+                />
+                <Route
+                  path="/memoria"
+                  element={protegido(puedeVerAgentes, <MemoriaPage memoria={adaptadores.memoria} />)}
+                />
+                <Route path="/herramientas" element={protegido(puedeVerAgentes, <HerramientasPage />)} />
+                <Route
+                  path="/menu-por-rol"
+                  element={protegido(
+                    puedeVerIdentidad,
+                    <MenuPorRolPage menuPorRol={adaptadores.menuPorRol} usuario={usuario} />,
+                  )}
+                />
+                <Route
+                  path="/usuarios"
+                  element={protegido(
+                    puedeVerIdentidad,
+                    <UsuariosRolesPage usuariosRealm={adaptadores.usuariosRealm} />,
+                  )}
+                />
+                <Route
+                  path="/gastos-fijos"
+                  element={protegido(
+                    puedeVerFinanzas,
+                    <GastosFijosPage gastosFijos={adaptadores.gastosFijos} />,
+                  )}
+                />
+                <Route
+                  path="/finanzas"
+                  element={protegido(puedeVerFinanzas, <Navigate replace to="/finanzas/resumen" />)}
+                />
+                <Route
+                  path="/finanzas/resumen"
+                  element={protegido(puedeVerFinanzas, <FinanzasResumenPage />)}
+                />
+                <Route
+                  path="/finanzas/chat"
+                  element={protegido(puedeVerFinanzas, <FinanzasChatPage />)}
+                />
+                <Route
+                  path="/finanzas/gastos"
+                  element={protegido(puedeVerFinanzas, <FinanzasGastosPage />)}
+                />
+                <Route
+                  path="/finanzas/ingresos"
+                  element={protegido(puedeVerFinanzas, <FinanzasIngresosPage />)}
+                />
+                <Route
+                  path="/finanzas/tarjetas"
+                  element={protegido(puedeVerFinanzas, <FinanzasTarjetasPage />)}
+                />
+                <Route
+                  path="/finanzas/inversiones"
+                  element={protegido(puedeVerFinanzas, <Navigate replace to="/finanzas/inversiones/mx" />)}
+                />
+                <Route
+                  path="/finanzas/inversiones/mx"
+                  element={protegido(puedeVerFinanzas, <FinanzasInversionesPage cuenta="mx" />)}
+                />
+                <Route
+                  path="/finanzas/inversiones/usa"
+                  element={protegido(puedeVerFinanzas, <FinanzasInversionesPage cuenta="usa" />)}
+                />
+                {/* Rutas viejas: Finanzas con pestañas, inversiones por ?mercado= y Pagos como pestaña. */}
+                <Route
+                  path="/finanzas/pagos"
+                  element={protegido(puedeVerFinanzas, <Navigate replace to="/finanzas/tarjetas" />)}
+                />
+                <Route
+                  path="/finanzas/trading-mx"
+                  element={protegido(puedeVerFinanzas, <Navigate replace to="/finanzas/inversiones/mx" />)}
+                />
+                <Route
+                  path="/finanzas/trading-usa"
+                  element={protegido(puedeVerFinanzas, <Navigate replace to="/finanzas/inversiones/usa" />)}
+                />
+                <Route
+                  path="/finanzas/*"
+                  element={protegido(puedeVerFinanzas, <Navigate replace to="/finanzas/resumen" />)}
+                />
+                <Route path="*" element={<Navigate replace to="/chat" />} />
+              </Routes>
+            </Suspense>
+          </main>
+        </div>
+        {aparienciaAbierta && <DialogoApariencia onCerrar={() => setAparienciaAbierta(false)} />}
+      </PageLayout>
+    </SidebarProvider>
+    </TooltipProvider>
   );
 }
