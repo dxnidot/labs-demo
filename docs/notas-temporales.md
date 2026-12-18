@@ -21,22 +21,23 @@ Maqueta interactiva (solo diseño, datos ficticios): `docs/design/lara/maqueta/i
 
 ## 2. Backend aproximado (por decidir)
 
-Lo existente se reutiliza: Keycloak (login y roles), `kc-menu` (menú por rol), `kc-finanzas` (PostgreSQL), `agents/` (Lara, ADK).
+Ya existe: Keycloak (login y roles), `kc-menu` (menú por rol), `kc-finanzas` (movimientos, tarjetas, calendario, resumen y serie mensual, importaciones con preview y confirmar) y `agents/` (Lara, ADK).
 
-| Función de la UI | Qué haría falta | Dónde encaja |
-| --- | --- | --- |
-| Preferencias (color, modo, orden y visibilidad de widgets, favoritos, posición del chat) | `GET/PUT /preferencias` guardado por usuario. **Ventaja:** evita ampliar la excepción de `localStorage`. | `kc-finanzas` o servicio nuevo |
-| Resumen por mes, año y de por vida | Consultas agregadas por periodo y categoría. | `kc-finanzas` |
-| Tarjetas | Alias, últimos 4 dígitos, color o ícono genérico, día de corte y de pago. | `kc-finanzas` |
-| Pagos a meses | Plan: tarjeta, tipo (sin intereses o con interés), total, meses, mensualidad, mes actual. | `kc-finanzas` |
-| Calendario | Eventos calculados a partir de tarjetas y planes (corte, pago, mensualidad). | `kc-finanzas` |
-| Google Calendar | Autorización OAuth y sincronización de un solo sentido al inicio. Credenciales solo en variables de entorno. Verificar la doc oficial de Google antes de diseñar. | servicio nuevo |
-| Documentos | Subir, listar, descargar y previsualizar (PDF, Markdown, CSV, imagen). Archivos en `agents/data/` (ignorado por Git). Validar tipo y tamaño. | servicio nuevo |
-| Importar estados de cuenta | Subir archivo, extraer texto, normalizar movimientos, evitar duplicados y dejar una **cola de revisión** antes de confirmar. | `agents/` + `kc-finanzas` |
-| Lara configura la pantalla | Herramientas del agente: cambiar modo y color, mostrar, ocultar y reordenar widgets, navegar. Guardan en `/preferencias`. | `agents/` |
-| Tarjetas A2UI | Contrato JSON de cada tarjeta (pago, gráfica, formulario) y una acción por botón. El catálogo se ve y edita solo con rol administrador. | `agents/` + `kc-menu` |
-| Contabilidad (futuro) | Perfil fiscal (sensible, solo local), facturas y comprobantes, conciliación, reglas de categorías, reportes, automatizaciones. | por definir |
-| App móvil (futuro) | Misma API; conviene publicar la especificación OpenAPI. | transversal |
+| Función de la UI | Estado | Qué haría falta | Dónde encaja |
+| --- | --- | --- | --- |
+| Resumen por mes | Existe | `resumen-mensual`, `serie-mensual`, `totales-mensuales`. | `kc-finanzas` |
+| Resumen por año y de por vida | Extender | Consultas agregadas por periodo y categoría. | `kc-finanzas` |
+| Tarjetas | Extender | Ya hay CRUD. Falta color o ícono genérico. | `kc-finanzas` |
+| Calendario | Extender | Ya hay `calendario`. Falta incluir mensualidades de pagos a meses. | `kc-finanzas` |
+| Pagos a meses | Nuevo | Plan: tarjeta, tipo (sin intereses o con interés), total, meses, mensualidad, mes actual. | `kc-finanzas` |
+| Preferencias (color, modo, orden y visibilidad de widgets, favoritos, posición del chat) | Nuevo | `GET/PUT /preferencias` por usuario. **Ventaja:** evita ampliar la excepción de `localStorage`. | `kc-finanzas` o servicio nuevo |
+| Importar estados de cuenta | Extender | Ya hay importación con preview. Falta PDF, evitar duplicados y **cola de revisión** antes de confirmar. | `agents/` + `kc-finanzas` |
+| Lara configura la pantalla | Nuevo | Tools del agente: cambiar modo y color, mostrar, ocultar y reordenar widgets, navegar. Guardan en `/preferencias`. | `agents/` |
+| Google Calendar | Nuevo | OAuth y sincronización de un solo sentido al inicio. Credenciales solo en variables de entorno. Verificar la doc oficial de Google. | servicio nuevo |
+| Documentos | Nuevo | Subir, listar, descargar y previsualizar (PDF, Markdown, CSV, imagen). Archivos en `agents/data/` (ignorado por Git). Validar tipo y tamaño. | servicio nuevo |
+| Tarjetas A2UI | Nuevo | Contrato JSON por tarjeta (pago, gráfica, formulario) y una acción por botón. Catálogo visible y editable solo con rol administrador. | `agents/` + `kc-menu` |
+| Contabilidad (futuro) | Nuevo | Perfil fiscal (sensible, solo local), facturas, conciliación, reglas de categorías, reportes. | por definir |
+| App móvil (futuro) | Transversal | Misma API; publicar la especificación OpenAPI. | transversal |
 
 Transversal: usar el `traceId` del contexto, roles desde Keycloak y logs sin datos sensibles.
 
@@ -51,6 +52,5 @@ Transversal: usar el `traceId` del contexto, roles desde Keycloak y logs sin dat
 ## 4. Pendientes de decisión
 
 - La maqueta guarda sus preferencias con `localStorage` (clave `lara.maqueta3`) solo para demostrar. En la app real las reglas solo permiten `lara.fuente` y `lara.tema`; la propuesta es guardarlas en el backend.
-- `PRODUCT.md` y `docs/design/lara/README.md` todavía dicen «sobrio». Actualizarlos cuando se confirme la dirección.
 - Elegir qué pantalla se construye primero: Finanzas, Calendario o Documentos.
 - Pantallas por diseñar: Login, estados (cargando, vacío, error, sin permiso), catálogo A2UI (administrador), móvil.

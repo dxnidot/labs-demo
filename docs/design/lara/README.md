@@ -1,245 +1,76 @@
 # Lara · Guía de UI para `lara-web`
 
-Referencia visual y de diseño para construir Lara (carpeta `apps/lara-web`, React + Vite + Tailwind).
-La referencia visual es la maqueta interactiva `maqueta/index.html` (ábrela en el navegador). Si la maqueta y este texto no coinciden, **manda la maqueta**.
+Referencia de diseño para construir Lara (`apps/lara-web`, React + Vite + Tailwind).
+La referencia visual y de medidas es la maqueta interactiva `maqueta/index.html` (ábrela en el navegador; un solo archivo legible). Si la maqueta y este texto no coinciden, **manda la maqueta**. Las decisiones y pendientes vigentes están en [`../../notas-temporales.md`](../../notas-temporales.md).
 
-> Todos los datos de las pantallas son de ejemplo. Nada de esto es información real.
+> Todos los datos de la maqueta son ficticios. La maqueta solo es diseño: no se conecta a nada.
 
-**Medidas exactas:** léelas del HTML y CSS de `maqueta/index.html` (fuente legible, un solo archivo). Las capturas y HTML por pantalla anteriores se quitaron para no confundir; siguen en el historial de git.
+## Cómo usar esta guía
 
-## Cómo usar esta guía con Copilot
+- No la cargues completa en cada tarea: pasa solo lo necesario más la parte de la maqueta que se va a construir.
+- Construye **una pantalla por tarea**. Antes de empezar, compara con su equivalente en la maqueta y lista las diferencias.
+- Los tokens van en `apps/lara-web/src/index.css` una sola vez; los componentes usan solo tokens semánticos.
 
-- No la cargues completa en cada conversación. Pásale solo lo que necesita la tarea:
-  `#docs/design/lara/README.md` + la captura de la pantalla que vas a construir.
-- Construye **una pantalla por tarea**, en el orden de la tabla de pantallas.
-- Los colores y medidas de la sección "Tokens" van en `tailwind` / CSS variables una sola vez; las pantallas solo los usan.
+## Dirección de diseño
 
-## Tokens
-
-### Colores
-
-| Escala/token       | Hex       | Uso                                      |
-| ------------------ | --------- | ---------------------------------------- |
-| `neutral-50`       | `#FAFAFA` | Texto/superficies sobre accent (claro)   |
-| `neutral-100`      | `#F5F5F5` | Neutro claro                             |
-| `neutral-200`      | `#E6E6E6` | Neutro claro                             |
-| `neutral-300`      | `#D6D6D6` | Estado danger                            |
-| `neutral-400`      | `#A5A5A5` | Estado warn                              |
-| `neutral-500`–`700`| `#767676`–`#434343` | Neutros medios (sin uso semántico directo) |
-| `neutral-900`      | `#131416` | Estado danger (claro)                    |
-| `neutral-950`      | `#0A0C0E` | Texto principal (claro)                  |
-
-Desde la vuelta de colores, **claro y oscuro ya no son la misma paleta invertida**: son dos familias de color distintas, cada una con su propio primitivo en `index.css`.
-
-**Claro** — azules (fondo e interacción) + blanco (superficies):
-
-| Token               | Hex       | Uso                                          |
-| ------------------- | --------- | --------------------------------------------- |
-| `azul-claro`         | `#E9F1FA` | Fondo de la app                               |
-| `azul-claro-hover`   | `#D3E6F5` | Hover/activo, muted sobre highlight           |
-| `azul-claro-borde`   | `#C7DCEC` | Bordes y divisores                            |
-| `azul-claro-borde-fuerte` | `#9FBFD9` | Bordes marcados                       |
-| `azul-brillante`     | `#00ABE4` | Solo fondo (con tinta oscura) o `chart-5` (decorativo, siempre con etiqueta); como texto da 2.64:1, no alcanza 4.5:1 |
-| `azul-oscuro`        | `#006786` | Texto: accent, muted, faint, ok, highlight     |
-| `azul-hover`         | `#007A9E` | Fondo de accent-hover (con tinta blanca)       |
-| `azul-chart-2/4/5`   | `#0086B0` / `#004F66` / `#003347` | Serie de gráficas |
-
-**Oscuro** — negro carbón + grises, provisional mientras se decide un color definitivo (sustituyó a cian/rosa/lavanda):
-
-| Token                   | Hex       | Uso                                       |
-| ----------------------- | --------- | ------------------------------------------ |
-| `mono-bg`                | `#121212` | Fondo, barra lateral y superficies         |
-| `mono-hover`             | `#1E1E1E` | Hover/activo                               |
-| `mono-borde`             | `#444444` | Bordes y divisores                         |
-| `mono-borde-fuerte`      | `#5A5A5A` | Bordes marcados                            |
-| `mono-texto`             | `#E0E0E0` | Texto principal                            |
-| `mono-texto-2`           | `#B0B0B0` | Texto secundario                           |
-| `mono-acento`            | `#888888` | Accent, muted, faint, ok, highlight, botón/CTA |
-| `mono-acento-hover`      | `#A0A0A0` | Fondo de accent-hover (con tinta negra)    |
-| `mono-ink`               | `#121212` | Texto sobre accent/highlight                |
-| `mono-muted-sobre-acento`| `#1A1A1A` | Texto muted sobre highlight                 |
-| `mono-chart-1/2/4/5`     | `#D0D0D0` / `#B0B0B0` / `#707070` / `#505050` | Serie de gráficas |
-
-#### Series de gráficas
-
-| Token      | Claro     | Oscuro    |
-| ---------- | --------- | --------- |
-| `chart-1`  | `#003347` | `#D0D0D0` |
-| `chart-2`  | `#004F66` | `#B0B0B0` |
-| `chart-3`  | `#006786` | `#888888` |
-| `chart-4`  | `#0086B0` | `#707070` |
-| `chart-5`  | `#00ABE4` | `#505050` |
-
-#### Estados
-
-| Token      | Hex (claro / oscuro)   | Uso                                      |
-| ---------- | ------------------------ | ----------------------------------------- |
-| `ok`       | `#006786` / `#888888`    | Correcto, arriba, permitido              |
-| `warn`     | `#575757` / `#A5A5A5`    | Pendiente, parcial, solo lectura         |
-| `danger`   | `#131416` / `#D6D6D6`    | Error, bloqueado, rechazado              |
-
-**Regla:** el estado nunca se comunica solo con color. Siempre va con texto ("Arriba", "Pendiente", "bloqueada") y, en los puntos de estado, con forma: círculo lleno (ok), rombo (warn) y anillo hueco (danger). `ok`/`warn`/`danger` se quedaron en gris/azul-oscuro a propósito (no rojo/verde): es una decisión de accesibilidad a daltonismo, no se tocó con el cambio de paleta.
-
-#### Tema claro / oscuro
-
-En `index.css` cada token semántico se define una sola vez con `light-dark(claro, oscuro)`. `:root` declara `color-scheme: light dark` (sigue `prefers-color-scheme`) y `data-theme="claro" | "oscuro"` en `<html>` lo fuerza; la preferencia (`sistema` | `claro` | `oscuro`) se guarda en `lara.tema` y se aplica antes del primer render. `light-dark()` funciona desde Chrome y Edge 123, Firefox 120 y Safari 17.5.
-
-| Token | Claro | Oscuro |
-| ----- | ----- | ------ |
-| `bg` | #E9F1FA | #121212 |
-| `sidebar` | #FAFAFA | #121212 |
-| `surface` | #FAFAFA | #121212 |
-| `surface-hover` | #D3E6F5 | #1E1E1E |
-| `surface-active` | #D3E6F5 | #1E1E1E |
-| `border` | #C7DCEC | #444444 |
-| `divider` | #C7DCEC | #444444 |
-| `border-strong` | #9FBFD9 | #5A5A5A |
-| `border-control` | #6B6B6B | #888888 |
-| `control-off` | #6B6B6B | #888888 |
-| `text` | #0A0C0E | #E0E0E0 |
-| `text-2` | #2B3A44 | #B0B0B0 |
-| `muted` | #006786 | #888888 |
-| `faint` | #006786 | #888888 |
-| `accent` | #006786 | #888888 |
-| `accent-hover` | #007A9E | #A0A0A0 |
-| `accent-ink` | #FAFAFA | #121212 |
-| `highlight` | #006786 | #888888 |
-| `highlight-ink` | #FAFAFA | #121212 |
-| `highlight-muted` | #D3E6F5 | #1A1A1A |
-| `ok` | #006786 | #888888 |
-| `warn` | #575757 | #A5A5A5 |
-| `danger` | #131416 | #D6D6D6 |
-
-**Nota de contraste:** `border-control`/`control-off` pasaron de un solo valor en ambos temas a `light-dark()` — el fondo gris pizarra oscuro necesitaba un gris más claro que el claro para llegar a 3:1 contra ambos. `azul-brillante` (`#00ABE4`, el color pedido tal cual) solo se usa de fondo (con tinta oscura) o en `chart-5` (decorativo, siempre con etiqueta); como texto da 2.64:1, no alcanza 4.5:1 — en cualquier rol de texto se usa `azul-oscuro` (mismo matiz, oscurecido).
-
-Contraste calculado desde estos tokens y verificado en `src/contraste.test.ts`: texto >= 4.5:1 y controles y estados >= 3:1 en ambos temas. La única excepción es `chart-5`, que siempre va con etiqueta y valor en texto. `ok` y `danger` se distinguen además por forma y por texto.
-
-### Tipografía
-
-- Fuente de la interfaz: **IBM Plex Sans** (por defecto, la que muestran los PNG) o **IBM Plex Mono**, a elegir en el diálogo "Apariencia". Se aplica con el atributo `data-font` (`ibm-plex-sans` | `ibm-plex-mono`) en `<html>`, que cambia `--font-sans`, y se guarda en `localStorage` con la clave `lara.fuente`. Lato y NTR, que esta guía listaba antes, no están instaladas: se añadirían solo si se decide y se autoriza el paquete.
-- Datos técnicos (••••, puertos, ids, tokens, SQL, nombres de tools): siempre **IBM Plex Mono** vía `--font-mono`, con cualquiera de las fuentes elegidas.
-- Fechas, montos y porcentajes: fuente de la interfaz con cifras tabulares (`font-variant-numeric: tabular-nums`, utilidad `num`). No usan mono.
-- Las fuentes se sirven desde el repo con Fontsource; no se carga Google Fonts en ejecución.
-- Tamaños: título de pantalla 26px/600 · subtítulo 14px muted · cuerpo del chat 15px/1.6 · tablas 13px · etiquetas de sección 11px mono con `letter-spacing: .08em`.
-
-#### Escala tipográfica y cortes (tokens de `index.css`)
-
-| Token / utilidad              | Valor     | Uso                                         |
-| ----------------------------- | --------- | ------------------------------------------- |
-| `text-label`                  | 11px      | Etiquetas de sección en mono, `.08em`        |
-| `text-compact`                | 13px      | Tablas, notas, mensajes de estado            |
-| `text-body`                   | 15px/1.6  | Cuerpo del chat y controles de texto         |
-| `text-heading`                | 17px      | Título de tarjeta                            |
-| `text-brand` · `text-stat`    | 19px · 22px | Marca en la barra lateral · cifra destacada |
-| `text-title` · `text-hero`    | 26px · 34px | Título de pantalla · saludo del chat        |
-| `text-display`                | 44px      | Titular del login                            |
-| `shell:` · `wide:`            | 980px · 1180px | Barra lateral fija · cuadrículas anchas |
-
-Los componentes no usan valores arbitrarios (`text-[13px]`, `rounded-[10px]`…) ni las escalas crudas `neutral-*` / `hoki-*`: solo tokens semánticos (lo verifica `src/tokens.test.ts`).
-
-### Medidas
-
-- Radios: botones 8–10px · tarjetas 12–14px · composer 16px · pills 999px.
-- Espaciado: padding de pantalla 32px · gap entre bloques 24px · gap en grids 16px.
-- Barra lateral: 272px fija. Contenido del chat: `max-width: 760px` centrado.
-- Área táctil mínima 44px en la navegación. En menos de 980px la barra lateral se oculta y los grids pasan a una columna.
-- Las barras de desplazamiento están ocultas en todas las áreas con scroll (`scrollbar-width: none` y `::-webkit-scrollbar { display: none }`); el desplazamiento sigue funcionando.
+- **Tarjetas de vidrio** sobre fondo con degradado. Barra izquierda y chat de Lara a la derecha.
+- **Color principal: Grafito.** Modo Claro, Oscuro o Sistema.
+- **Color y modo** se eligen en el menú del nombre (abajo a la izquierda), junto con Configuración y Ayuda; también se le pueden pedir a Lara. Hay colores diseñados, colores generados y un color libre con tono Pastel, Normal o Intenso. Todo se ajusta solo para cumplir contraste.
+- **Íconos:** usar muchos. Las tarjetas llevan ícono genérico y color, nunca nombres ni logos de bancos (repo público). Los logos reales, si se usan, serían archivos locales ignorados por Git.
+- **Movimiento:** CSS, duraciones cortas, respeto a `prefers-reduced-motion`.
 
 ## Estructura de la app
 
-```
-App
-├── Sidebar
-│   ├── Logo + contraer
-│   ├── Nuevo chat (botón principal) · Estado del lab
-│   ├── AGENTE: Agentes
-│   ├── FINANZAS: Resumen · Chat de Finanzas · Gastos · Ingresos · Tarjetas y pagos · Inversiones
-│   ├── RECIENTES: lista de chats
-│   └── Usuario (username, rol, entorno) · Configuración · Cerrar sesión
-└── Main: una vista a la vez (ruta por vista)
-```
+- **Barra izquierda:** buscador arriba, secciones, favoritos con estrella y el menú del nombre abajo. Se oculta con un botón; oculta, se abre al pasar el mouse.
+- **Barra inferior:** solo aparece si hay favoritos.
+- **Chat de Lara:**
+  - Se arrastra desde el título para acoplarlo a la derecha o abajo, y el borde cambia su tamaño.
+  - Pantalla completa deja solo barra y chat; el otro botón lo oculta.
+  - En ventana angosta pasa abajo solo.
+- **Tarjetas** del Inicio, Finanzas y Calendario: se arrastran (también con teclado) y Lara las acomoda por texto.
+- **Roles:** vienen de Keycloak. El catálogo de tarjetas A2UI es solo para administrador.
 
-El item activo usa `aria-current="page"`. Cerrar sesión llama a `logout` de Keycloak.
+## Pantallas (ver la maqueta)
 
-## Pantallas
+| Pantalla | Contenido |
+| --- | --- |
+| Inicio | Tarjetas reordenables: resumen, próximo pago, calendario, atajos. |
+| Finanzas | Selector Mes, Año y Todo (de por vida). Resumen, categorías, movimientos. |
+| Calendario | Cortes, pagos y pagos a meses: ◆ sin intereses, ▲ con interés, insignia A o B por tarjeta. Botón de Google Calendar con estado. |
+| Documentos | Lista, visor y chat al lado. PDF con zoom; Markdown con Vista previa, Código o Dividido (íconos con tooltip) y copiar. |
+| Contabilidad | Boceto descriptivo con opciones y «Me interesa». Sin decidir. |
+| Chat de Lara | Conversación; eventos del agente como separador; salida siempre como texto. |
 
-| #   | Pantalla                          | Vista               | Parte del lab      | Fuente de datos                                       |
-| --- | ------------------------------- | ------------------- | ------------------ | ----------------------------------------------------- |
-| 01  | `01-login`              | Login               | C.1                | Keycloak (redirect PKCE)                              |
-| 02  | `02-estado-lab`         | Estado del lab      | todas              | Health checks de los puertos del lab |
-| 03  | `03-nuevo-chat`         | Nuevo chat          | C                  | —                                                     |
-| 04  | `04-chat`               | Chat                | C, B.4             | ADK API server `:8010` (SSE)                          |
-| 05  | `05-agentes`            | Agentes             | B                  | `/.well-known/agent-card.json` de cada agente         |
-| 12  | `12-finanzas`           | Finanzas            | FIN                | servicio finanzas (`:8083`)                           |
-| 14  | `14-finanzas-tarjetas`  | Tarjetas y pagos    | FIN                | servicio finanzas (`:8083`)                           |
+Por diseñar: Login, estados (cargando, vacío, error, sin permiso), catálogo A2UI (administrador) y móvil.
 
-Nota: algunas capturas aún muestran elementos que se retiraron (aclaraciones, kc-front, Sincronización BPM). Ignóralos.
+## Tokens
 
-### 01 · Login
+La fuente de verdad son los tokens de `apps/lara-web/src/index.css`. Esta guía solo fija los principios.
 
+- **Tema:** cada token semántico se define una vez con `light-dark()`. `data-theme="claro" | "oscuro"` en `<html>` lo fuerza; sin él sigue el sistema. La preferencia se guarda en `lara.tema`.
+- **Color:** el color de la persona cambia los acentos; los fondos y textos mantienen el contraste.
+- **Contraste:** texto >= 4.5:1, controles y estados >= 3:1 en ambos temas (`src/contraste.test.ts`). Un color decorativo con menos contraste siempre va con etiqueta de texto.
+- **Estados:** nunca solo con color. Siempre texto y forma: círculo lleno (ok), rombo (warn), anillo hueco (danger). Se evita rojo/verde a propósito por daltonismo.
+- **Componentes:** solo tokens semánticos, sin valores arbitrarios (`text-[13px]`, `rounded-[10px]`) ni escalas crudas; lo verifica `src/tokens.test.ts`.
 
-- Izquierda: badge `LOCAL`, título "Inicia sesión", un solo botón **Continuar con Keycloak** (sin campos de usuario/contraseña: el formulario lo muestra Keycloak).
-- Debajo: realm, client y flujo en mono. Ayuda si Keycloak no responde.
-- Derecha: panel de marca con las áreas del lab (Agentes, Identidad, Finanzas).
+### Tipografía
 
-### 02 · Estado del lab
+- Interfaz: **IBM Plex Sans** por defecto o **IBM Plex Mono**, con `data-font` en `<html>` y la clave `lara.fuente`.
+- Datos técnicos (••••, puertos, ids, tokens): siempre IBM Plex Mono.
+- Fechas, montos y porcentajes: fuente de la interfaz con cifras tabulares (utilidad `num`).
+- Fuentes servidas desde el repo con Fontsource; sin Google Fonts en ejecución.
+- Tamaños: usar la escala de tokens `text-label`, `text-compact`, `text-body`, `text-heading`, `text-brand`, `text-stat`, `text-title`, `text-hero`, `text-display`. Cortes: `shell:` 980px y `wide:` 1180px.
 
+### Medidas
 
-- Grid de 4 columnas con cada servicio: nombre, puerto, punto de estado + leyenda con texto.
-- Abajo: "Avance por parte" (barras) y "Sigue en el checklist" (4 siguientes pendientes).
-
-### 03 · Nuevo chat
-
-
-- Saludo con el nombre del usuario, composer grande y 4 sugerencias con la etiqueta del agente o fuente que responde.
-
-### 04 · Chat
-
-
-- Encabezado: título de la conversación + agente y modelo.
-- Mensajes del usuario a la derecha; respuestas con avatar a la izquierda.
-- **Eventos A2A** como separador centrado en mono ("orquestador → finanzas · transfiere el control").
-- Pasos del flujo determinista como lista con check.
-- Composer: adjuntar, agente activo, enviar. Streaming: el texto aparece mientras llega.
-- La salida del agente se pinta como texto. **Nunca** `dangerouslySetInnerHTML`.
-
-### 05 · Agentes
-
-
-- Una tarjeta por agente: estado, descripción, lenguaje/puerto y una pill con su forma de colaborar (raíz, transfiere el control, pregunta y responde). Link a su agent card.
-
-
-
-
-
-
-### 12 · Finanzas
-
-
-- Encabezado: título y "Actualizado hace N min"; a la derecha, periodo con botones ◀ ▶ ("Mes anterior" / "Mes siguiente"), alternador MXN/USD y botón **Asistente** cuando el panel está cerrado. Contenido con ancho máximo de ~1180px.
-- 5 pestañas con ícono: **Resumen · Gastos · Ingresos · Tarjetas y pagos · Inversiones**. La activa lleva texto en 600 y una línea inferior de 2px; se refleja en la URL, por ejemplo `/finanzas/gastos`. **Inversiones** (`/finanzas/inversiones`) tiene un selector MX | USA; las rutas anteriores `/finanzas/trading-mx` y `/finanzas/trading-usa` redirigen ahí.
-- Bloque **Próximo pago** destacado arriba de Resumen y de Tarjetas y pagos: alias, ••••, fecha y "en N días", con el botón "Ver calendario".
-- Resumen: 3 KPIs (ingresos del mes, gastos del mes, te queda), ingresos vs. gastos de 6 meses, gastos por categoría, próximos pagos y últimos movimientos con su origen (chat, archivo, notificación o manual). Si faltan los totales mensuales se muestra un solo aviso con su historia, no KPIs vacíos.
-- Panel derecho **Asistente de finanzas** (~384px), plegable y como drawer en pantallas estrechas. Renderiza Markdown con `react-markdown`, incluidas tablas.
-- Para varias transacciones, muestra un preview y una confirmación para el conjunto (**Confirmar las N**). El botón para adjuntar archivos va dentro del composer; finanzas procesa los archivos, nunca se envían al LLM.
-- No hay una caja separada de **Importar CSV**. Inversiones (MX y USA) muestra un estado vacío.
-- Implementado en `lara-web`: el subtítulo muestra "Actualizado hace…" (se refresca cada 30 s); "Próximo pago" y "en N días" salen del calendario de los próximos 30 días y de la fecha de hoy (la UI solo resta fechas); "Ver calendario" en Resumen lleva a Tarjetas y pagos. Mientras el servicio no entregue los totales del mes, Resumen muestra un solo aviso en lugar de tres KPIs vacíos.
-- Diferencia pendiente: los filtros de la pestaña **Gastos** quedan fuera de esta pasada.
-
-### 14 · Tarjetas y pagos
-
-
-- Bloque **Próximo pago** arriba, igual que en Resumen.
-- **Mis tarjetas** como tiles: alias, ••••, día de corte, día de pago, "Pago en N días", MSI y un toggle para activarla o desactivarla. La inactiva va atenuada, con la etiqueta "Inactiva" y "fuera del calendario". Contador "N activas · N inactivas".
-- Calendario del mes en cuadrícula de 7 columnas: ● pago, ○ corte. El día es seleccionable y su detalle aparece debajo; se navega con teclado (`role="grid"`). Las tarjetas inactivas no se muestran.
-- La entrada lateral anterior `/finanzas/pagos` ahora es esta pestaña.
-- Implementado en `lara-web`: la tarjeta inactiva se atenúa con tokens (`muted`, `faint`, borde discontinuo) y no con `opacity`, para mantener el contraste AA; el calendario añade flechas de mes y se carga por mes al servicio; teclas: flechas, Inicio/Fin (lunes/domingo), RePág/AvPág (mes). Con 7 columnas, a 320 px cada día mide ~30 px de ancho (cumple el mínimo de 24 px de WCAG 2.5.8, pero no los 44 px de la navegación).
+Las medidas exactas están en el CSS de la maqueta. Reglas generales: área táctil mínima de 44px en la navegación; por debajo de 980px la barra izquierda se oculta y las cuadrículas pasan a una columna; barras de desplazamiento ocultas sin quitar el desplazamiento.
 
 ## Reglas para implementar
 
 - Arquitectura hexagonal ligera: `AuthPort`, `AgentePort` y un puerto por fuente de datos de cada vista.
-- Tokens solo en memoria. Nada en `localStorage`, con dos excepciones: la clave `lara.fuente` (fuente elegida en "Apariencia") y la clave `lara.tema` (`sistema` | `claro` | `oscuro`, por defecto `sistema`). Son preferencias visuales, no sensibles, y se usan siempre con `try/catch` y valor por defecto. Ningún otro dato puede ir a `localStorage`.
-- Datos de relleno: un único composition root (`src/infrastructure/composition.ts`) elige los adaptadores. Con `VITE_USE_MOCKS=true` usa los mock de `src/infrastructure/mocks/` (ficticios, solo en memoria, marcados `// MOCK`) para `AuthPort`, `AgentePort`, `ModeloPort`, `EstadoLabPort`, `MenuPort` y `FinanzasPort`, y Lara abre sin Keycloak ni backend con una pill "MOCK" junto al logo. Sin la variable (o con `false`) usa los servicios reales. Para activarlo copia `apps/lara-web/.env.example` a `.env.local` (ignorado por Git) o, en PowerShell, `$env:VITE_USE_MOCKS = "true"; npm run dev`.
-- Finanzas: datos en el servicio finanzas (Postgres local); al LLM solo le llegan resultados calculados.
-- Botones reales (`<button>`, `<a>`), `aria-label` en botones de solo ícono, contraste AA.
-- Estados comunes de las vistas que cargan datos: carga con esqueletos (`animate-pulse`, quieto con `prefers-reduced-motion`) y un aviso `role="status"` para lectores de pantalla; vacío con una frase en lenguaje claro (nunca claves del backlog ni "Pendiente:"); error con `role="alert"` y botón **Reintentar**.
+- Tokens solo en memoria. `localStorage` solo para `lara.fuente` y `lara.tema`, con `try/catch` y valor por defecto. La maqueta usa otra clave solo para demostrar; en la app real el resto de preferencias (color, widgets, favoritos, posición del chat) irá al backend (`/preferencias`).
+- Datos de relleno: un único composition root (`src/infrastructure/composition.ts`) elige adaptadores. Con `VITE_USE_MOCKS=true` usa los mocks de `src/infrastructure/mocks/` (ficticios, solo en memoria, marcados `// MOCK`) y se ve una pill «MOCK». Copia `apps/lara-web/.env.example` a `.env.local` (ignorado por Git).
+- Finanzas: datos en `kc-finanzas`; al LLM solo llegan resultados calculados. Qué falta de backend: ver `docs/notas-temporales.md`.
+- Nunca `innerHTML` ni `dangerouslySetInnerHTML` con datos de la API o del agente; el Markdown se renderiza con un parser que limpia.
+- Botones reales (`<button>`, `<a>`), `aria-label` en los de solo ícono, contraste AA.
+- Estados comunes: carga con esqueletos (quietos con `prefers-reduced-motion`) y aviso `role="status"`; vacío con una frase clara; error con `role="alert"` y botón **Reintentar**.

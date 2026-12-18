@@ -46,11 +46,11 @@ Política vigente: las herramientas solo devuelven al modelo los campos permitid
 
 ## Brand Commitments
 
-Nombre: Lara. Tono sobrio y claro, con tema claro y oscuro (restricción visual vinculante indicada por quien mantiene el laboratorio). La fuente visual es `docs/design/lara/` (README, PNG y HTML de mockups) y los tokens de `apps/lara-web/src/index.css`; manda sobre cualquier skill de diseño.
+Nombre: Lara. Tono claro y cuidado, con diseño propio de tarjetas de vidrio, color principal Grafito y modo claro, oscuro o del sistema (restricción visual vinculante indicada por quien mantiene el laboratorio). La fuente visual es `docs/design/lara/` (README y maqueta interactiva) y los tokens de `apps/lara-web/src/index.css`; manda sobre cualquier skill de diseño.
 
 ## Evidence on Hand
 
-- `docs/design/lara/`: guía visual, PNG y HTML de las pantallas vigentes.
+- `docs/design/lara/`: guía visual y maqueta interactiva (`maqueta/index.html`).
 - No hay usuarios reales, testimonios, métricas ni datos financieros reales; no deben inventarse.
 
 ## Product Principles
@@ -58,7 +58,7 @@ Nombre: Lara. Tono sobrio y claro, con tema claro y oscuro (restricción visual 
 1. Los datos financieros se guardan en el equipo; lo que se envía al proveedor del modelo se limita a lo que el chat y las herramientas necesitan, y está documentado.
 2. Las cifras las calcula el código y se verifican con pruebas, no el modelo.
 3. Las recomendaciones son educativas, no asesoría financiera personalizada.
-4. La interfaz es sobria y legible antes que llamativa.
+4. La interfaz es legible y accesible antes que llamativa; el diseño aporta carácter sin estorbar el contraste.
 5. Lo que falta de backend se rellena con datos ficticios y se marca como tal.
 
 ## Accessibility & Inclusion
