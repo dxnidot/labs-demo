@@ -95,11 +95,11 @@ export function EstadoLabPage() {
       <div className="grid grid-cols-1 gap-4 shell:grid-cols-2">
         <Card>
           <h2 className="m-0 text-base font-semibold">Avance por parte</h2>
-          <EstadoVacio mensaje="El avance del plan aún no se muestra aquí; está en docs/plans/estado-lab.md." />
+          <EstadoVacio mensaje="El avance del plan aún no se muestra aquí; está en docs/checkpoint-2026-12-18.md." />
         </Card>
         <Card>
           <h2 className="m-0 text-base font-semibold">Sigue en el checklist</h2>
-          <EstadoVacio mensaje="Los siguientes pendientes aún no se muestran aquí; están en docs/plans/estado-lab.md." />
+          <EstadoVacio mensaje="Los siguientes pendientes aún no se muestran aquí; están en docs/checkpoint-2026-12-18.md." />
         </Card>
       </div>
     </PageLayout>

@@ -152,8 +152,8 @@ App
 ├── Sidebar
 │   ├── Logo + contraer
 │   ├── Nuevo chat (botón principal) · Estado del lab
-│   ├── LABORATORIO (colapsable): Agentes · Base de datos · Memoria vectorizada · Herramientas MCP · Menú por rol · Usuarios y roles
-│   ├── PERSONAL · SOLO LOCAL: Finanzas · Gastos fijos
+│   ├── AGENTE: Agentes
+│   ├── FINANZAS: Resumen · Chat de Finanzas · Gastos · Ingresos · Tarjetas y pagos · Inversiones
 │   ├── RECIENTES: lista de chats
 │   └── Usuario (username, rol, entorno) · Configuración · Cerrar sesión
 └── Main: una vista a la vez (ruta por vista)
@@ -166,20 +166,14 @@ El item activo usa `aria-current="page"`. Cerrar sesión llama a `logout` de Key
 | #   | Captura                         | Vista               | Parte del lab      | Fuente de datos                                       |
 | --- | ------------------------------- | ------------------- | ------------------ | ----------------------------------------------------- |
 | 01  | `png/01-login.png`              | Login               | C.1                | Keycloak (redirect PKCE)                              |
-| 02  | `png/02-estado-lab.png`         | Estado del lab      | todas              | Health checks de puertos + `docs/archive/plans/estado-lab.md` |
+| 02  | `png/02-estado-lab.png`         | Estado del lab      | todas              | Health checks de los puertos del lab |
 | 03  | `png/03-nuevo-chat.png`         | Nuevo chat          | C                  | —                                                     |
 | 04  | `png/04-chat.png`               | Chat                | C, B.4             | ADK API server `:8010` (SSE)                          |
 | 05  | `png/05-agentes.png`            | Agentes             | B                  | `/.well-known/agent-card.json` de cada agente         |
-| 06  | `png/06-base-de-datos.png`      | Base de datos       | B.5                | SQLite de sesiones, solo lectura                      |
-| 07  | `png/07-memoria.png`            | Memoria vectorizada | Módulo 7           | Memory service / RAG                                  |
-| 08  | `png/08-herramientas.png`       | Herramientas MCP    | B.6                | Lista de tools y permisos                             |
-| 09  | `png/09-menu-por-rol.png`       | Menú por rol        | kc-front           | kc-demo `GET /api/menu`                               |
-| 10  | `png/10-usuarios-roles.png`     | Usuarios y roles    | Keycloak           | Admin REST API, solo lectura                          |
 | 12  | `png/12-finanzas.png`           | Finanzas            | FIN                | servicio finanzas (`:8083`)                           |
-| 13  | `png/13-gastos-fijos.png`       | Gastos fijos        | FIN                | servicio finanzas (`:8083`)                           |
 | 14  | `png/14-finanzas-tarjetas.png`  | Tarjetas y pagos    | FIN                | servicio finanzas (`:8083`)                           |
 
-Nota: algunas capturas aún muestran aclaraciones y kc-front; ambos se retiraron (ADR-0005, FE-01). Ignora esos elementos.
+Nota: algunas capturas aún muestran elementos que se retiraron (aclaraciones, kc-front, Sincronización BPM). Ignóralos.
 
 ### 01 · Login
 
@@ -187,7 +181,7 @@ Nota: algunas capturas aún muestran aclaraciones y kc-front; ambos se retiraron
 
 - Izquierda: badge `LOCAL`, título "Inicia sesión", un solo botón **Continuar con Keycloak** (sin campos de usuario/contraseña: el formulario lo muestra Keycloak).
 - Debajo: realm, client y flujo en mono. Ayuda si Keycloak no responde.
-- Derecha: panel de marca con las 4 áreas (Agentes, Identidad, Memoria, Finanzas).
+- Derecha: panel de marca con las áreas del lab (Agentes, Identidad, Finanzas).
 
 ### 02 · Estado del lab
 
@@ -208,9 +202,9 @@ Nota: algunas capturas aún muestran aclaraciones y kc-front; ambos se retiraron
 
 - Encabezado: título de la conversación + agente y modelo.
 - Mensajes del usuario a la derecha; respuestas con avatar a la izquierda.
-- **Eventos A2A** como separador centrado en mono ("orquestador → calculos-financieros · A2A · transfiere el control").
+- **Eventos A2A** como separador centrado en mono ("orquestador → finanzas · transfiere el control").
 - Pasos del flujo determinista como lista con check.
-- Composer: adjuntar, agente activo, memoria activa, enviar. Streaming: el texto aparece mientras llega.
+- Composer: adjuntar, agente activo, enviar. Streaming: el texto aparece mientras llega.
 - La salida del agente se pinta como texto. **Nunca** `dangerouslySetInnerHTML`.
 
 ### 05 · Agentes
@@ -219,38 +213,10 @@ Nota: algunas capturas aún muestran aclaraciones y kc-front; ambos se retiraron
 
 - Una tarjeta por agente: estado, descripción, lenguaje/puerto y una pill con su forma de colaborar (raíz, transfiere el control, pregunta y responde). Link a su agent card.
 
-### 06 · Base de datos
 
-![Base de datos](png/06-base-de-datos.png)
 
-- Pills: motor y archivo, **Solo lectura**. Tabs por tabla. Consulta SQL visible y resultado en tabla mono.
-- Solo `SELECT`. La conexión se abre en modo lectura.
 
-### 07 · Memoria vectorizada
 
-![Memoria vectorizada](png/07-memoria.png)
-
-- Buscador, filtros por colección y resultados con fuente, fragmento y puntaje de similitud (barra + número).
-
-### 08 · Herramientas MCP
-
-![Herramientas MCP](png/08-herramientas.png)
-
-- Tabla: herramienta, origen, permiso (permitida / solo lectura / bloqueada).
-
-### 09 · Menú por rol
-
-![Menú por rol](png/09-menu-por-rol.png)
-
-- Una tarjeta por usuario de prueba con sus roles y las opciones que ve. La acción "Aprobar" solo para el rol `autorizar`.
-- Nota: la acción también se valida en el backend.
-
-### 10 · Usuarios y roles
-
-![Usuarios y roles](png/10-usuarios-roles.png)
-
-- Tabla de usuarios, grupo y roles del client. Inspector de token con los claims decodificados.
-- El token solo se decodifica en pantalla; nunca se guarda ni se manda a otro lado.
 
 ### 12 · Finanzas
 
@@ -262,17 +228,9 @@ Nota: algunas capturas aún muestran aclaraciones y kc-front; ambos se retiraron
 - Resumen: 3 KPIs (ingresos del mes, gastos del mes, te queda), ingresos vs. gastos de 6 meses, gastos por categoría, próximos pagos y últimos movimientos con su origen (chat, archivo, notificación o manual). Si faltan los totales mensuales se muestra un solo aviso con su historia, no KPIs vacíos.
 - Panel derecho **Asistente de finanzas** (~384px), plegable y como drawer en pantallas estrechas. Renderiza Markdown con `react-markdown`, incluidas tablas.
 - Para varias transacciones, muestra un preview y una confirmación para el conjunto (**Confirmar las N**). El botón para adjuntar archivos va dentro del composer; finanzas procesa los archivos, nunca se envían al LLM.
-- No hay una caja separada de **Importar CSV**. Inversiones (MX y USA) muestra un estado vacío hasta FIN-04.
-- Implementado en `lara-web` (UI-09): el subtítulo muestra "Actualizado hace…" (se refresca cada 30 s); "Próximo pago" y "en N días" salen del calendario de los próximos 30 días y de la fecha de hoy (la UI solo resta fechas); "Ver calendario" en Resumen lleva a Tarjetas y pagos. Mientras el servicio no entregue los totales del mes, Resumen muestra un solo aviso en lugar de tres KPIs vacíos.
+- No hay una caja separada de **Importar CSV**. Inversiones (MX y USA) muestra un estado vacío.
+- Implementado en `lara-web`: el subtítulo muestra "Actualizado hace…" (se refresca cada 30 s); "Próximo pago" y "en N días" salen del calendario de los próximos 30 días y de la fecha de hoy (la UI solo resta fechas); "Ver calendario" en Resumen lleva a Tarjetas y pagos. Mientras el servicio no entregue los totales del mes, Resumen muestra un solo aviso en lugar de tres KPIs vacíos.
 - Diferencia pendiente: los filtros de la pestaña **Gastos** quedan fuera de esta pasada.
-
-### 13 · Gastos fijos (a futuro)
-
-![Gastos fijos](png/13-gastos-fijos.png)
-
-- Tabla de fijos detectados: confirmados y por confirmar (Confirmar / Descartar).
-- Proyección de 6 meses en barras; el pico se resalta con `chart-4` (más oscuro que el resto de las barras) y su explicación va en texto; no hay un color extra en los tokens.
-- La proyección se calcula en código, no con el LLM.
 
 ### 14 · Tarjetas y pagos
 
@@ -282,14 +240,13 @@ Nota: algunas capturas aún muestran aclaraciones y kc-front; ambos se retiraron
 - **Mis tarjetas** como tiles: alias, ••••, día de corte, día de pago, "Pago en N días", MSI y un toggle para activarla o desactivarla. La inactiva va atenuada, con la etiqueta "Inactiva" y "fuera del calendario". Contador "N activas · N inactivas".
 - Calendario del mes en cuadrícula de 7 columnas: ● pago, ○ corte. El día es seleccionable y su detalle aparece debajo; se navega con teclado (`role="grid"`). Las tarjetas inactivas no se muestran.
 - La entrada lateral anterior `/finanzas/pagos` ahora es esta pestaña.
-- Implementado en `lara-web` (UI-09): la tarjeta inactiva se atenúa con tokens (`muted`, `faint`, borde discontinuo) y no con `opacity`, para mantener el contraste AA; el calendario añade flechas de mes y se carga por mes al servicio; teclas: flechas, Inicio/Fin (lunes/domingo), RePág/AvPág (mes). Con 7 columnas, a 320 px cada día mide ~30 px de ancho (cumple el mínimo de 24 px de WCAG 2.5.8, pero no los 44 px de la navegación).
+- Implementado en `lara-web`: la tarjeta inactiva se atenúa con tokens (`muted`, `faint`, borde discontinuo) y no con `opacity`, para mantener el contraste AA; el calendario añade flechas de mes y se carga por mes al servicio; teclas: flechas, Inicio/Fin (lunes/domingo), RePág/AvPág (mes). Con 7 columnas, a 320 px cada día mide ~30 px de ancho (cumple el mínimo de 24 px de WCAG 2.5.8, pero no los 44 px de la navegación).
 
 ## Reglas para implementar
 
 - Arquitectura hexagonal ligera: `AuthPort`, `AgentePort` y un puerto por fuente de datos de cada vista.
 - Tokens solo en memoria. Nada en `localStorage`, con dos excepciones: la clave `lara.fuente` (fuente elegida en "Apariencia") y la clave `lara.tema` (`sistema` | `claro` | `oscuro`, por defecto `sistema`). Son preferencias visuales, no sensibles, y se usan siempre con `try/catch` y valor por defecto. Ningún otro dato puede ir a `localStorage`.
 - Datos de relleno: un único composition root (`src/infrastructure/composition.ts`) elige los adaptadores. Con `VITE_USE_MOCKS=true` usa los mock de `src/infrastructure/mocks/` (ficticios, solo en memoria, marcados `// MOCK`) para `AuthPort`, `AgentePort`, `ModeloPort`, `EstadoLabPort`, `MenuPort` y `FinanzasPort`, y Lara abre sin Keycloak ni backend con una pill "MOCK" junto al logo. Sin la variable (o con `false`) usa los servicios reales. Para activarlo copia `apps/lara-web/.env.example` a `.env.local` (ignorado por Git) o, en PowerShell, `$env:VITE_USE_MOCKS = "true"; npm run dev`.
-- Vistas de administración (BD, usuarios, herramientas) **solo lectura** desde Lara.
 - Finanzas: datos en el servicio finanzas (Postgres local); al LLM solo le llegan resultados calculados.
 - Botones reales (`<button>`, `<a>`), `aria-label` en botones de solo ícono, contraste AA.
 - Estados comunes de las vistas que cargan datos: carga con esqueletos (`animate-pulse`, quieto con `prefers-reduced-motion`) y un aviso `role="status"` para lectores de pantalla; vacío con una frase en lenguaje claro (nunca claves del backlog ni "Pendiente:"); error con `role="alert"` y botón **Reintentar**.

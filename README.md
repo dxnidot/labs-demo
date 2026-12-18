@@ -11,7 +11,7 @@ Laboratorio personal que corre en local: Keycloak, microservicios Spring Boot, u
 | `services/kc-finanzas/` | API Spring Boot 4 (Java 21) de finanzas personales, con su PostgreSQL (Docker Compose) | 8083 (BD en 5433) |
 | `agents/orquestador/` | Orquestador de agentes (Python, Google ADK) con API protegida por token de Keycloak | 8010 |
 | `apps/lara-web/` | Lara: React + Vite + Tailwind, con login de Keycloak | 5173 |
-| `docs/` | Snapshot del estado, guía visual de Lara y archivo histórico | — |
+| `docs/` | Checkpoint del estado y guía visual de Lara | — |
 
 ## Levantar (Windows, PowerShell)
 
