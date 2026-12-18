@@ -81,6 +81,7 @@ function Marcador({ tipo }: { tipo: "PAGO" | "CORTE" }) {
  * con el teclado (flechas, Inicio, Fin, RePág y AvPág) y su detalle aparece debajo. Solo muestra tarjetas activas.
  * @author Daniel Tovar
  * @since 2026-10-10
+ * @modified Daniel Tovar 2026-10-11 FIN-17: usa evento.ultimos4 del servicio en vez de buscar la tarjeta por alias.
  */
 export function CalendarioPagos({ finanzas, tarjetas, hoy, fechaInicial }: CalendarioPagosProps) {
   const inicial = fechaInicial ?? hoy;
@@ -176,7 +177,7 @@ export function CalendarioPagos({ finanzas, tarjetas, hoy, fechaInicial }: Calen
 
   const delDiaSeleccionado = porDia.get(seleccion) ?? [];
   const botonMes =
-    "inline-flex size-11 items-center justify-center rounded-pill text-muted transition-colors hover:bg-surface-hover hover:text-text shell:size-8 " +
+    "inline-flex size-11 items-center justify-center rounded-pill text-muted-foreground transition-colors hover:bg-surface-hover hover:text-text shell:size-8 " +
     claseFocoInterno;
 
   return (
@@ -208,7 +209,7 @@ export function CalendarioPagos({ finanzas, tarjetas, hoy, fechaInicial }: Calen
             <ChevronRight aria-hidden="true" className="size-4" />
           </button>
         </div>
-        <ul aria-label="Leyenda" className="m-0 flex list-none gap-3.5 p-0 text-xs text-muted">
+        <ul aria-label="Leyenda" className="m-0 flex list-none gap-3.5 p-0 text-xs text-muted-foreground">
           <li className="inline-flex items-center gap-1.5">
             <Marcador tipo="PAGO" />
             pago
@@ -293,11 +294,12 @@ export function CalendarioPagos({ finanzas, tarjetas, hoy, fechaInicial }: Calen
       <div aria-live="polite" className="flex flex-col gap-2 border-t border-border pt-2.5">
         <span className="num pt-2.5 text-xs uppercase tracking-wide text-faint">{fechaConDiaSemana(seleccion)}</span>
         {delDiaSeleccionado.length === 0 ? (
-          <p className="m-0 text-sm text-muted">Sin pagos ni cortes este día.</p>
+          <p className="m-0 text-sm text-muted-foreground">Sin pagos ni cortes este día.</p>
         ) : (
           <ul aria-label="Eventos del día" className="m-0 flex list-none flex-col gap-2 p-0">
             {delDiaSeleccionado.map((evento) => {
-              const tarjeta = tarjetas.find((candidata) => candidata.alias === evento.alias);
+              // "en N días" se calcula contra "hoy" (no contra el "desde" de esta consulta, que es el
+              // día 1 del mes visible): evento.diasRestantes no sirve aquí al navegar otros meses.
               const dias = diasEntre(hoy, evento.fecha);
               return (
                 <li
@@ -307,7 +309,7 @@ export function CalendarioPagos({ finanzas, tarjetas, hoy, fechaInicial }: Calen
                   <Tag suave={evento.tipo === "CORTE"}>{evento.tipo === "PAGO" ? "pago" : "corte"}</Tag>
                   <span>
                     {evento.alias}
-                    {tarjeta && <span className="ml-2 font-mono text-muted">{enmascarar(tarjeta.ultimos4)}</span>}
+                    <span className="ml-2 font-mono text-muted-foreground">{enmascarar(evento.ultimos4)}</span>
                   </span>
                   {dias >= 0 && <span className="num text-xs text-faint">{textoEnDias(dias)}</span>}
                 </li>

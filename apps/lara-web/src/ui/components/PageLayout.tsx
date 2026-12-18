@@ -71,7 +71,7 @@ export function PageLayout({
             <div className={`flex flex-wrap items-end justify-between gap-4 ${columna}`}>
               <div className="flex min-w-0 flex-col gap-2">
                 <h1 className="m-0 text-title font-semibold">{titulo}</h1>
-                {subtitulo && <p className="m-0 text-sm text-muted">{subtitulo}</p>}
+                {subtitulo && <p className="m-0 text-sm text-muted-foreground">{subtitulo}</p>}
               </div>
               {acciones}
             </div>

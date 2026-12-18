@@ -1,6 +1,5 @@
-import { agentesConfig, agentesPendientes } from "../domain/catalogoLab";
+import { agentesConfig } from "../domain/catalogoLab";
 import { Card } from "./components/Card";
-import { EstadoVacio } from "./components/EstadoVacio";
 import { PageLayout } from "./components/PageLayout";
 import { Pill } from "./components/Pill";
 
@@ -18,20 +17,13 @@ export function AgentesPage() {
       subtitulo="Quién atiende, a quién delega y cómo colaboran."
       titulo="Agentes"
     >
-      <div className="grid grid-cols-1 gap-4 shell:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 shell:grid-cols-2">
         {agentesConfig.map((agente) => (
           <Card key={agente.nombre}>
             <h2 className="m-0 text-heading font-semibold">{agente.nombre}</h2>
-            <p className="m-0 text-sm leading-body text-muted">{agente.descripcion}</p>
+            <p className="m-0 text-sm leading-body text-muted-foreground">{agente.descripcion}</p>
             <span className="font-mono text-xs text-text-2">{agente.detalle}</span>
             <Pill className="self-start">{agente.colaboracion}</Pill>
-          </Card>
-        ))}
-        {agentesPendientes.map((agente) => (
-          <Card key={agente.nombre}>
-            <h2 className="m-0 text-heading font-semibold">{agente.nombre}</h2>
-            <span className="font-mono text-xs text-text-2">{agente.detalle}</span>
-            <EstadoVacio mensaje="Este agente aún no está disponible en el lab." />
           </Card>
         ))}
       </div>

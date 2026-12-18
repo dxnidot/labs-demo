@@ -74,20 +74,20 @@ export function EstadoLabPage() {
               <PuntoEstado estado={leyenda[disponibilidad].estado} />
               <span className="font-medium">{servicio.nombre}</span>
             </div>
-            <span className="font-mono text-xs text-muted">{servicio.detalle}</span>
+            <span className="font-mono text-xs text-muted-foreground">{servicio.detalle}</span>
             <span className="text-compact text-text-2">{leyenda[disponibilidad].texto}</span>
           </Card>
         ))}
         {serviciosPendientes.map((servicio) => (
           <Card key={servicio.nombre}>
             <span className="font-medium">{servicio.nombre}</span>
-            <span className="font-mono text-xs text-muted">{servicio.detalle}</span>
+            <span className="font-mono text-xs text-muted-foreground">{servicio.detalle}</span>
             <EstadoVacio mensaje="Aún no hay comprobación de salud para este servicio." />
           </Card>
         ))}
       </div>
 
-      <div className="flex flex-wrap gap-4 text-compact text-muted">
+      <div className="flex flex-wrap gap-4 text-compact text-muted-foreground">
         <span className="inline-flex items-center gap-2"><PuntoEstado estado="ok" />Arriba</span>
         <span className="inline-flex items-center gap-2"><PuntoEstado estado="danger" />Sin respuesta</span>
       </div>
