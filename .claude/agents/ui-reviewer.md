@@ -12,7 +12,7 @@ Always answer in Spanish.
 ## What to compare
 
 - The implemented screen: its code under `apps/lara-web/src/` and, when one exists, its screenshot of the running app in `.capturas/<name>.png` (read it with Read).
-- The mockup: read the PNG from `docs/design/lara/png/<NN>-*.png` with Read for the look, and `docs/design/lara/html/src/<NN>-*.html` with `docs/design/lara/html/src/_shell.css` for exact measurements.
+- The mockup: `docs/design/lara/maqueta/index.html`. Read its HTML and CSS for exact measurements and look.
 
 ## What to report
 
