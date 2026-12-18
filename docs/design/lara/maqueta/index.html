@@ -18,6 +18,26 @@ svg{display:block}
 .soft{background:color-mix(in srgb,var(--text) 7%,var(--base))}
 .t2{color:var(--t2)}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+/* login */
+.lg{flex:1;display:flex;align-items:center;justify-content:center;padding:24px;overflow:auto;position:relative}
+.lg-card{width:100%;max-width:400px;padding:34px 30px 26px;display:flex;flex-direction:column;gap:14px;text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.12)}
+.lg-mark{width:54px;height:54px;border-radius:18px;margin:0 auto;display:flex;align-items:center;justify-content:center;background:var(--acc);color:var(--ink);font-size:26px}
+.lg-card h1{font-size:27px;color:var(--text)}
+.lg-card p{margin:0;color:var(--t2);line-height:1.5}
+.lg-btn{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;padding:13px 16px;min-height:46px;border-radius:999px;background:var(--acc);color:var(--ink);font-weight:700;font-size:14px}
+.lg-btn:disabled{opacity:.75;cursor:progress}
+.lg-btn svg{font-size:18px}
+.lg-sec{background:none;border:1px solid var(--bd);color:var(--text)}
+.lg-note{display:flex;align-items:center;justify-content:center;gap:6px;font-size:11px;color:var(--t2)}
+.lg-meta{font-family:ui-monospace,Consolas,monospace;font-size:11px;color:var(--t2);border-top:1px solid var(--bd);padding-top:12px;display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
+.lg-err{display:flex;gap:10px;text-align:left;padding:11px 12px;border-radius:14px;border:1px dashed var(--bd);background:color-mix(in srgb,var(--text) 6%,transparent)}
+.lg-err svg{font-size:18px;flex:none;margin-top:1px}
+.lg-help{font-size:12px;color:var(--t2);text-align:left}
+.lg-help summary{cursor:pointer;font-weight:600;color:var(--text)}
+.lg-top{position:absolute;top:14px;right:16px}
+.spin{width:16px;height:16px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spin{animation:none;border-right-color:currentColor;opacity:.6}}
 /* sidebar */
 #side{width:196px;flex:none;border-right:1px solid var(--bd);padding:16px 12px;display:flex;flex-direction:column;gap:4px;transition:width .2s ease;position:relative}
 #side.mini{width:68px;align-items:center}
@@ -284,10 +304,10 @@ const i2=n=>`<svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" strok
 const ic=n=>ICONS[n]||(IC2[n]?i2(n):'');
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ORD0={inicio:['pat','pres','tarj','cal','cat','acc'],fin:['fkpi','fbar','fmov','fbud'],cal:['cgrid','cprox','cmeses']};
-const DEF={p:7,hue:220,tone:'normal',m:'l',navHidden:false,chatMode:'open',dockPos:'right',cw:360,ch:260,view:'inicio',favs:['fin'],doc:0,user:false,agendado:false,zoom:1,docMode:'preview',gcal:true,period:'mes',interes:[],
+const DEF={p:7,hue:220,tone:'normal',m:'l',navHidden:false,chatMode:'open',dockPos:'right',cw:360,ch:260,login:'in',view:'inicio',favs:['fin'],doc:0,user:false,agendado:false,zoom:1,docMode:'preview',gcal:true,period:'mes',interes:[],
   hide:{},order:JSON.parse(JSON.stringify(ORD0)),msgs:[]};
 let S=JSON.parse(JSON.stringify(DEF)),DRAFT='';
-try{const s=JSON.parse(localStorage.getItem('lara.maqueta3')||'null');if(s)S=Object.assign(S,s,{user:false,msgs:[]})}catch(e){}
+try{const s=JSON.parse(localStorage.getItem('lara.maqueta3')||'null');if(s)S=Object.assign(S,s,{user:false,msgs:[],login:'in'})}catch(e){}
 const save=()=>{try{localStorage.setItem('lara.maqueta3',JSON.stringify(S))}catch(e){}};
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const NAV=[['inicio','home','Inicio'],['fin','fin','Finanzas'],['cal','cal','Calendario'],['docs','doc','Documentos'],['cont','grid','Contabilidad']];
@@ -412,7 +432,7 @@ function view(){return S.view==='inicio'?vInicio():S.view==='fin'?vFin():S.view=
 function sidebar(peek){
   const mini=!peek&&innerWidth<900;
   const pill=(t,k)=>`<button data-mode="${k}" aria-pressed="${S.m===k}" style="flex:1;padding:4px 0;border-radius:99px;font-size:11px;font-weight:600;${S.m===k?'background:var(--acc);color:var(--ink)':'color:var(--t2)'}">${t}</button>`;
-  const pop=S.user?`<div class="pop" role="menu"><div class="em">ana@ejemplo.com</div><div class="it" style="font-weight:700">${ic('gear')}Configuración</div><div class="cfg soft"><div class="sec">Modo</div><div class="seg" style="padding:2px">${pill('Claro','l')}${pill('Oscuro','d')}${pill('Sistema','s')}</div><div class="sec">Color</div><div class="dots" role="group" aria-label="Colores (desliza para ver más)">${PAL.map(p=>`<button class="dot" data-p="${p.id}" aria-pressed="${p.id===S.p}" aria-label="${p.name}" data-tip="${p.name}" style="--c:${p.sw}"></button>`).join('')}${GEN.map((g,i)=>`<button class="dot" data-p="${11+i}" aria-pressed="${S.p===11+i}" aria-label="${g[0]}" data-tip="${g[0]}" style="--c:${hsl2hex(g[1],72,45)}"></button>`).join('')}<button class="dot" data-p="0" aria-pressed="${S.p===0}" aria-label="Personalizado" data-tip="Personalizado" style="--c:conic-gradient(red,yellow,lime,aqua,blue,magenta,red)"></button></div><div class="sec">Personalizado</div><input id="hue" class="hue" type="range" min="0" max="360" value="${S.hue}" aria-label="Tono del color"><div class="seg" style="padding:2px">${[['pastel','Pastel'],['normal','Normal'],['intenso','Intenso']].map(t=>`<button data-tone="${t[0]}" aria-pressed="${S.tone===t[0]}" style="flex:1;padding:4px 0;border-radius:99px;font-size:11px;font-weight:600;${S.tone===t[0]?'background:var(--acc);color:var(--ink)':'color:var(--t2)'}">${t[1]}</button>`).join('')}</div><div class="hint">Cualquier color se ajusta solo para que se lea bien. O pídeselo a Lara: «azul pastel».</div></div><button class="it">${ic('help')}Ayuda<span class="t2" style="margin-left:auto">›</span></button><hr><button class="it">${ic('send')}Cerrar sesión</button></div>`:'';
+  const pop=S.user?`<div class="pop" role="menu"><div class="em">ana@ejemplo.com</div><div class="it" style="font-weight:700">${ic('gear')}Configuración</div><div class="cfg soft"><div class="sec">Modo</div><div class="seg" style="padding:2px">${pill('Claro','l')}${pill('Oscuro','d')}${pill('Sistema','s')}</div><div class="sec">Color</div><div class="dots" role="group" aria-label="Colores (desliza para ver más)">${PAL.map(p=>`<button class="dot" data-p="${p.id}" aria-pressed="${p.id===S.p}" aria-label="${p.name}" data-tip="${p.name}" style="--c:${p.sw}"></button>`).join('')}${GEN.map((g,i)=>`<button class="dot" data-p="${11+i}" aria-pressed="${S.p===11+i}" aria-label="${g[0]}" data-tip="${g[0]}" style="--c:${hsl2hex(g[1],72,45)}"></button>`).join('')}<button class="dot" data-p="0" aria-pressed="${S.p===0}" aria-label="Personalizado" data-tip="Personalizado" style="--c:conic-gradient(red,yellow,lime,aqua,blue,magenta,red)"></button></div><div class="sec">Personalizado</div><input id="hue" class="hue" type="range" min="0" max="360" value="${S.hue}" aria-label="Tono del color"><div class="seg" style="padding:2px">${[['pastel','Pastel'],['normal','Normal'],['intenso','Intenso']].map(t=>`<button data-tone="${t[0]}" aria-pressed="${S.tone===t[0]}" style="flex:1;padding:4px 0;border-radius:99px;font-size:11px;font-weight:600;${S.tone===t[0]?'background:var(--acc);color:var(--ink)':'color:var(--t2)'}">${t[1]}</button>`).join('')}</div><div class="hint">Cualquier color se ajusta solo para que se lea bien. O pídeselo a Lara: «azul pastel».</div></div><button class="it">${ic('help')}Ayuda<span class="t2" style="margin-left:auto">›</span></button><hr><button class="it" data-logout>${ic('send')}Cerrar sesión</button></div>`:'';
   return `<nav id="side" class="${mini?'mini':''}" aria-label="Principal"><div class="logo">${ic('spark')}<span class="lbl">Lara</span><button class="ib tr" data-nav-toggle data-tip="${peek?'Fijar barra lateral':'Ocultar barra lateral'}" aria-label="${peek?'Fijar barra lateral':'Ocultar barra lateral'}">${ic('side')}</button></div>
   <button class="search" title="Buscar (⌘K)">${ic('search')}<span class="lbl">Buscar</span><kbd class="lbl">⌘K</kbd></button>
   ${NAV.map(n=>{const fav=S.favs.includes(n[0]);return `<div class="navrow"><button class="nav ${S.view===n[0]?'on':''}" data-nav="${n[0]}" title="${n[2]}">${ic(n[1])}<span class="lbl">${n[2]}</span></button>${n[0]==='inicio'?'':`<button class="star ${fav?'fav':''}" data-fav="${n[0]}" aria-pressed="${fav}" aria-label="${fav?'Quitar de favoritos':'Añadir a favoritos'}: ${n[2]}">${ic('star')}</button>`}</div>`}).join('')}
@@ -435,8 +455,22 @@ function chat(lay){
   ${S.msgs.length?'':`<div class="sugs">${['Pon el calendario arriba','Modo oscuro','Color azul','Resumen anual'].map(t=>`<button data-sug="${t}">${t}</button>`).join('')}</div>`}
   <form class="comp" data-form><input id="inp" autocomplete="off" aria-label="Mensaje para Lara" placeholder="Pídele a Lara… «pon el calendario arriba»" value="${esc(DRAFT)}"><button aria-label="Enviar">${ic('send')}</button></form></section>`;
 }
+function loginView(){
+  const wait=S.login==='wait',err=S.login==='err';
+  const seg=[['l','Claro'],['d','Oscuro'],['s','Sistema']].map(m=>`<button data-mode="${m[0]}" aria-pressed="${S.m===m[0]}">${m[1]}</button>`).join('');
+  return `<main class="lg"><div class="seg lg-top" role="group" aria-label="Modo">${seg}</div>
+  <section class="glass lg-card" aria-labelledby="lgt"><div class="lg-mark">${ic('spark')}</div>
+  <div><h1 id="lgt">Inicia sesión</h1><p>Entra a Lara para ver tus finanzas y hablar con tu asistente.</p></div>
+  ${err?`<div class="lg-err" role="alert">${ic('help')}<div><b>No pude contactar a Keycloak.</b><br><span class="t2">Revisa que el servicio esté encendido e inténtalo de nuevo.</span></div></div>`:''}
+  <button class="lg-btn" data-login ${wait?'disabled aria-busy="true"':''}>${wait?'<span class="spin" aria-hidden="true"></span>Redirigiendo a Keycloak…':ic('send')+(err?'Reintentar':'Continuar con Keycloak')}</button>
+  <p class="lg-note">${ic('help')}No escribes tu contraseña aquí: la pide Keycloak.</p>
+  <details class="lg-help"><summary>¿Problemas para entrar?</summary><p style="margin-top:6px">Si Keycloak no responde, enciende el laboratorio y recarga. Si tu cuenta no tiene permiso, pide acceso a quien administra Lara.</p></details>
+  <div class="lg-meta"><span>realm: lab</span><span>cliente: lara-web</span><span>flujo: PKCE</span></div>
+  <button class="lg-note" style="margin:0 auto;text-decoration:underline" data-login-err>Ver estado de error (solo diseño)</button></section></main>`;
+}
 function render(){
   applyTheme();
+  if(S.login!==false){$('#app').className='';$('#app').innerHTML=loginView();save();return}
   const lay=layout(),full=lay==='full';
   const mainH=`<div id="main"><div class="top"><span style="flex:1"></span><button class="ib" aria-label="Notificaciones">${ic('bell')}</button></div><div class="content">${view()}</div>${dock()}</div>`;
   let body;
@@ -493,7 +527,10 @@ function move(view,id,dir){
 }
 document.addEventListener('click',e=>{
   const t=e.target,g=s=>t.closest(s);let x;
-  if(x=g('[data-nav]')){S.view=x.dataset.nav;S.user=false;render()}
+  if(g('[data-login-err]')){S.login='err';render()}
+  else if(g('[data-login]')){S.login='wait';render();setTimeout(()=>{if(S.login==='wait'){S.login=false;render()}},1200)}
+  else if(x=g('[data-logout]')){S.user=false;S.login='in';render()}
+  else if(x=g('[data-nav]')){S.view=x.dataset.nav;S.user=false;render()}
   else if(x=g('[data-fav]')){const k=x.dataset.fav;S.favs=S.favs.includes(k)?S.favs.filter(f=>f!==k):[...S.favs,k];render()}
   else if(g('[data-nav-toggle]')){S.navHidden=!S.navHidden;render()}
   else if(x=g('[data-per]')){S.period=x.dataset.per;render()}
