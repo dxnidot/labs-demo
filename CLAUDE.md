@@ -18,3 +18,7 @@ Motion: CSS, duraciones cortas, easing coherente y respeto a `prefers-reduced-mo
 Verificación visual: compara antes y después con capturas en .capturas/ cuando sea posible.
 
 No subas capturas, videos ni trazas a PRs, issues ni al repo; viven en `.capturas/` (ignorada).
+
+## Skills
+
+Instaladas en `.claude/skills/`: `vercel-react-best-practices`, `vercel-composition-patterns`, `web-design-guidelines` y `frontend-design` (fuentes: vercel-labs/agent-skills y anthropics/skills). La guía visual de Lara (README, PNG de mockups, tokens de `index.css`) manda sobre cualquier skill; si una skill la contradice, repórtalo y pregunta antes de aplicar.
