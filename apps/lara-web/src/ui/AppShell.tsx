@@ -2,18 +2,12 @@ import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from "rea
 import {
   ArrowDownRight,
   ArrowUpLeft,
-  Calendar,
   CreditCard,
-  Database,
   LayoutDashboard,
   LayoutGrid,
   MessageCircle,
   Network,
-  TextAlignStart,
   TrendingUp,
-  Users,
-  Waypoints,
-  Wrench,
 } from "lucide-react";
 import { Navigate, Route, Routes, useLocation, useNavigate } from "react-router";
 import type { Usuario } from "../domain/Usuario";
@@ -43,24 +37,8 @@ import { tituloDeRuta, useTituloDocumento } from "./tituloDocumento";
 import { useVistaEstrecha } from "./useVistaEstrecha";
 
 const AgentesPage = lazy(() => import("./AgentesPage").then((m) => ({ default: m.AgentesPage })));
-const BaseDeDatosPage = lazy(() =>
-  import("./BaseDeDatosPage").then((m) => ({ default: m.BaseDeDatosPage })),
-);
 const EstadoLabPage = lazy(() =>
   import("./EstadoLabPage").then((m) => ({ default: m.EstadoLabPage })),
-);
-const GastosFijosPage = lazy(() =>
-  import("./GastosFijosPage").then((m) => ({ default: m.GastosFijosPage })),
-);
-const HerramientasPage = lazy(() =>
-  import("./HerramientasPage").then((m) => ({ default: m.HerramientasPage })),
-);
-const MemoriaPage = lazy(() => import("./MemoriaPage").then((m) => ({ default: m.MemoriaPage })));
-const MenuPorRolPage = lazy(() =>
-  import("./MenuPorRolPage").then((m) => ({ default: m.MenuPorRolPage })),
-);
-const UsuariosRolesPage = lazy(() =>
-  import("./UsuariosRolesPage").then((m) => ({ default: m.UsuariosRolesPage })),
 );
 
 const iniciarSesion = new IniciarSesion(adaptadores.auth);
@@ -191,7 +169,6 @@ function AppShellLayout({ usuario }: AppShellLayoutProps) {
   const [aparienciaAbierta, setAparienciaAbierta] = useState(false);
   useTituloDocumento(tituloDeRuta(pathname));
   const puedeVerAgentes = useHasRole(usuario, ["ver_agentes", "admin"]);
-  const puedeVerIdentidad = useHasRole(usuario, ["ver_identidad", "admin"]);
   const puedeVerFinanzas = useHasRole(usuario, ["ver-finanzas", "admin"]);
 
   const contenidoPrincipal = useRef<HTMLElement | null>(null);
@@ -223,9 +200,6 @@ function AppShellLayout({ usuario }: AppShellLayoutProps) {
 
   const protegido = (permitido: boolean, elemento: ReactNode) =>
     permitido ? elemento : <AccesoDenegado />;
-
-  // Grupo "Pruebas" (Identidad): oculto por defecto, se activa con VITE_MOSTRAR_PRUEBAS=true en .env.local.
-  const mostrarPruebas = import.meta.env.VITE_MOSTRAR_PRUEBAS === "true";
 
   const grupoConversacion: GrupoNavSidebar = {
     titulo: "Conversación",
@@ -262,11 +236,6 @@ function AppShellLayout({ usuario }: AppShellLayoutProps) {
           ruta: "/finanzas/gastos",
         },
         {
-          etiqueta: "Gastos fijos",
-          icono: <Calendar aria-hidden="true" className={iconoNav} />,
-          ruta: "/gastos-fijos",
-        },
-        {
           etiqueta: "Ingresos",
           icono: <ArrowUpLeft aria-hidden="true" className={iconoNav} />,
           ruta: "/finanzas/ingresos",
@@ -295,45 +264,13 @@ function AppShellLayout({ usuario }: AppShellLayoutProps) {
           icono: <Network aria-hidden="true" className={iconoNav} />,
           ruta: "/agentes",
         },
-        {
-          etiqueta: "Base de datos",
-          icono: <Database aria-hidden="true" className={iconoNav} />,
-          ruta: "/base-de-datos",
-        },
-        {
-          etiqueta: "Memoria vectorizada",
-          icono: <Waypoints aria-hidden="true" className={iconoNav} />,
-          ruta: "/memoria",
-        },
-        {
-          etiqueta: "Herramientas MCP",
-          icono: <Wrench aria-hidden="true" className={iconoNav} />,
-          ruta: "/herramientas",
-        },
       ]
     : [];
-
-  const itemsPruebas: EntradaNavSidebar[] =
-    puedeVerIdentidad && mostrarPruebas
-      ? [
-          {
-            etiqueta: "Menú por rol",
-            icono: <TextAlignStart aria-hidden="true" className={iconoNav} />,
-            ruta: "/menu-por-rol",
-          },
-          {
-            etiqueta: "Usuarios y roles",
-            icono: <Users aria-hidden="true" className={iconoNav} />,
-            ruta: "/usuarios",
-          },
-        ]
-      : [];
 
   const grupos: GrupoNavSidebar[] = [
     grupoConversacion,
     ...(itemsFinanzas.length > 0 ? [{ titulo: "Finanzas", items: itemsFinanzas }] : []),
     ...(itemsAgente.length > 0 ? [{ titulo: "Agente", items: itemsAgente }] : []),
-    ...(itemsPruebas.length > 0 ? [{ titulo: "Pruebas", items: itemsPruebas }] : []),
   ];
 
   const barraSuperior = estrecha && (
@@ -399,39 +336,6 @@ function AppShellLayout({ usuario }: AppShellLayoutProps) {
                 <Route path="/chat" element={<ChatPage usuario={usuario} />} />
                 <Route path="/estado" element={<EstadoLabPage />} />
                 <Route path="/agentes" element={protegido(puedeVerAgentes, <AgentesPage />)} />
-                <Route
-                  path="/base-de-datos"
-                  element={protegido(
-                    puedeVerAgentes,
-                    <BaseDeDatosPage baseDatos={adaptadores.baseDatos} usuario={usuario} />,
-                  )}
-                />
-                <Route
-                  path="/memoria"
-                  element={protegido(puedeVerAgentes, <MemoriaPage memoria={adaptadores.memoria} />)}
-                />
-                <Route path="/herramientas" element={protegido(puedeVerAgentes, <HerramientasPage />)} />
-                <Route
-                  path="/menu-por-rol"
-                  element={protegido(
-                    puedeVerIdentidad,
-                    <MenuPorRolPage menuPorRol={adaptadores.menuPorRol} usuario={usuario} />,
-                  )}
-                />
-                <Route
-                  path="/usuarios"
-                  element={protegido(
-                    puedeVerIdentidad,
-                    <UsuariosRolesPage usuariosRealm={adaptadores.usuariosRealm} />,
-                  )}
-                />
-                <Route
-                  path="/gastos-fijos"
-                  element={protegido(
-                    puedeVerFinanzas,
-                    <GastosFijosPage gastosFijos={adaptadores.gastosFijos} />,
-                  )}
-                />
                 <Route
                   path="/finanzas"
                   element={protegido(puedeVerFinanzas, <Navigate replace to="/finanzas/resumen" />)}

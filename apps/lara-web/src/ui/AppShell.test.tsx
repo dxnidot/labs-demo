@@ -76,15 +76,6 @@ const vistas = [{ ruta: "/estado", enlace: "Estado del lab", titulo: "Estado del
 // Vistas de "Agente": grupo siempre visible en el sidebar (con el rol ver_agentes).
 const vistasAgente = [
   { ruta: "/agentes", enlace: "Agentes", titulo: "Agentes" },
-  { ruta: "/base-de-datos", enlace: "Base de datos", titulo: "Base de datos" },
-  { ruta: "/memoria", enlace: "Memoria vectorizada", titulo: "Memoria vectorizada" },
-  { ruta: "/herramientas", enlace: "Herramientas MCP", titulo: "Herramientas MCP" },
-];
-
-// Vistas de "Pruebas" (Identidad): ocultas por defecto, solo con VITE_MOSTRAR_PRUEBAS=true.
-const vistasPruebas = [
-  { ruta: "/menu-por-rol", enlace: "Menú por rol", titulo: "Menú por rol" },
-  { ruta: "/usuarios", enlace: "Usuarios y roles", titulo: "Usuarios y roles" },
 ];
 
 // Vistas de "Finanzas": grupo siempre visible (con el rol ver-finanzas). Inversiones (siempre con MX/USA
@@ -92,7 +83,6 @@ const vistasPruebas = [
 const vistasFinanzas = [
   { ruta: "/finanzas/resumen", enlace: "Resumen", titulo: "Finanzas" },
   { ruta: "/finanzas/gastos", enlace: "Gastos", titulo: "Finanzas" },
-  { ruta: "/gastos-fijos", enlace: "Gastos fijos", titulo: "Gastos fijos" },
   { ruta: "/finanzas/ingresos", enlace: "Ingresos", titulo: "Finanzas" },
   { ruta: "/finanzas/tarjetas", enlace: "Tarjetas y pagos", titulo: "Finanzas" },
 ];
@@ -167,59 +157,6 @@ describe("estados de carga y error con reintento", () => {
     expect(document.querySelectorAll("main .animate-pulse").length).toBeGreaterThan(0);
   });
 
-  it("Base de datos: si falla la carga ofrece Reintentar y luego muestra las sesiones", async () => {
-    let llamadas = 0;
-    vi.stubGlobal(
-      "fetch",
-      vi.fn(async (input: RequestInfo | URL) => {
-        if (String(input).endsWith("/sessions")) {
-          llamadas += 1;
-          // Las dos primeras llamadas son la del historial del shell y la de la página; fallan ambas.
-          return llamadas <= 2
-            ? new Response("", { status: 500 })
-            : new Response(
-                JSON.stringify([{ id: "3f9c0000000000000000a21e", lastUpdateTime: 1_790_000_000, state: { titulo: "Sesión recuperada" } }]),
-                { status: 200 },
-              );
-        }
-        return new Response("[]", { status: 200 });
-      }),
-    );
-
-    montar("/base-de-datos");
-
-    const panel = await screen.findByRole("tabpanel");
-    const alerta = await within(panel).findByRole("alert");
-    expect(alerta.textContent).toBeTruthy();
-    fireEvent.click(within(panel).getByRole("button", { name: "Reintentar" }));
-
-    expect(await within(panel).findByText("Sesión recuperada")).toBeTruthy();
-    expect(within(panel).queryByRole("alert")).toBeNull();
-  });
-
-  it("Menú por rol: si falla ofrece Reintentar y luego muestra las opciones", async () => {
-    let llamadas = 0;
-    vi.stubGlobal(
-      "fetch",
-      vi.fn(async (input: RequestInfo | URL) => {
-        if (String(input) === "/api/menu") {
-          llamadas += 1;
-          return llamadas === 1 ? new Response("", { status: 503 }) : new Response(JSON.stringify(menu), { status: 200 });
-        }
-        return new Response("[]", { status: 200 });
-      }),
-    );
-
-    montar("/menu-por-rol");
-
-    expect(await screen.findByRole("alert")).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Reintentar" }));
-
-    const menuUsuario = await screen.findByRole("region", { name: "Menú de ana" });
-    expect(await within(menuUsuario).findByText("Reportes")).toBeTruthy();
-    expect(within(menuUsuario).queryByRole("alert")).toBeNull();
-  });
-
   it("Recientes: si falla el historial ofrece Reintentar y lo recupera", async () => {
     let llamadas = 0;
     vi.stubGlobal(
@@ -282,25 +219,6 @@ describe("accesibilidad del shell", () => {
     expect(document.title).toBe("Iniciar sesión · Lara");
   });
 
-  it("las pestañas de tablas de Base de datos usan tabindex itinerante, flechas y relación con su panel", async () => {
-    prepararFetch();
-
-    montar("/base-de-datos");
-
-    const lista = await screen.findByRole("tablist", { name: "Tablas" });
-    const [sessions, events] = within(lista).getAllByRole("tab");
-    expect(sessions.getAttribute("tabindex")).toBe("0");
-    expect(events.getAttribute("tabindex")).toBe("-1");
-
-    sessions.focus();
-    fireEvent.keyDown(sessions, { key: "ArrowRight" });
-
-    expect(events.getAttribute("aria-selected")).toBe("true");
-    expect(document.activeElement).toBe(events);
-    const panel = screen.getByRole("tabpanel");
-    expect(panel.getAttribute("aria-labelledby")).toBe(events.id);
-    expect(events.getAttribute("aria-controls")).toBe(panel.id);
-  });
 });
 
 describe("aviso de ADR-0007 junto al campo del chat", () => {
@@ -362,31 +280,6 @@ describe("sidebar y rutas", () => {
       expect(screen.getByRole("heading", { name: "Agente", level: 2 })).toBeTruthy();
     },
   );
-
-  it.each(vistasPruebas)(
-    "Pruebas (tras VITE_MOSTRAR_PRUEBAS): la entrada $enlace abre su vista y marca aria-current",
-    async (vista) => {
-      vi.stubEnv("VITE_MOSTRAR_PRUEBAS", "true");
-      prepararFetch();
-
-      montar(vista.ruta);
-
-      expect(await screen.findByRole("heading", { name: vista.titulo, level: 1 })).toBeTruthy();
-      expect(screen.getByRole("link", { name: vista.enlace }).getAttribute("aria-current")).toBe("page");
-      expect(screen.getByRole("heading", { name: "Pruebas", level: 2 })).toBeTruthy();
-    },
-  );
-
-  it("sin VITE_MOSTRAR_PRUEBAS el grupo Pruebas no aparece en el sidebar", async () => {
-    prepararFetch();
-
-    montar("/chat");
-    await screen.findByRole("heading", { name: /Hola, ana/ });
-
-    expect(screen.queryByRole("heading", { name: "Pruebas" })).toBeNull();
-    expect(screen.queryByRole("link", { name: "Menú por rol" })).toBeNull();
-    expect(screen.queryByRole("link", { name: "Usuarios y roles" })).toBeNull();
-  });
 
   it.each(vistasFinanzas)(
     "Finanzas: la entrada $enlace abre su vista y marca aria-current",
@@ -545,7 +438,7 @@ describe("sidebar y rutas", () => {
     await waitFor(() => expect(document.title).toBe("Finanzas · Inversiones · Lara"));
   });
 
-  it("sin ver_agentes, ver_identidad ni ver-finanzas no renderiza esas secciones en el DOM", async () => {
+  it("sin ver_agentes ni ver-finanzas no renderiza esas secciones en el DOM", async () => {
     auth.init.mockResolvedValue(usuarioSinRolesPrivilegiados);
     prepararFetch();
 
@@ -553,25 +446,19 @@ describe("sidebar y rutas", () => {
 
     expect(await screen.findByRole("heading", { name: /Hola, beto/ })).toBeTruthy();
     expect(screen.getByText("Estado del lab")).toBeTruthy();
-    for (const titulo of ["Agente", "Finanzas", "Pruebas"]) {
+    for (const titulo of ["Agente", "Finanzas"]) {
       expect(screen.queryByRole("heading", { name: titulo })).toBeNull();
     }
     for (const enlace of [
       "Agentes",
-      "Base de datos",
-      "Memoria vectorizada",
-      "Herramientas MCP",
-      "Menú por rol",
-      "Usuarios y roles",
       "Resumen",
       "Chat de Finanzas",
-      "Gastos fijos",
     ]) {
       expect(screen.queryByRole("link", { name: enlace })).toBeNull();
     }
   });
 
-  it.each(["/agentes", "/finanzas/resumen", "/usuarios"])(
+  it.each(["/agentes", "/finanzas/resumen"])(
     "sin el rol requerido, entrar por URL a %s muestra Acceso denegado en vez de la vista",
     async (ruta) => {
       auth.init.mockResolvedValue(usuarioSinRolesPrivilegiados);
@@ -582,7 +469,6 @@ describe("sidebar y rutas", () => {
       expect(await screen.findByText("No tienes permiso para ver esta sección.")).toBeTruthy();
       expect(screen.queryByRole("heading", { name: "Agentes" })).toBeNull();
       expect(screen.queryByRole("heading", { name: "Finanzas" })).toBeNull();
-      expect(screen.queryByRole("heading", { name: "Usuarios y roles" })).toBeNull();
     },
   );
 
@@ -601,29 +487,9 @@ describe("sidebar y rutas", () => {
 });
 
 describe("pantallas con datos", () => {
-  it("los estados vacíos explican la carencia en lenguaje claro", async () => {
-    prepararFetch();
-
-    montar("/memoria");
-
-    const campo = await screen.findByPlaceholderText("¿Qué quieres encontrar?");
-    fireEvent.change(campo, { target: { value: "zzz-sin-resultados" } });
-    fireEvent.submit(campo.closest("form")!);
-
-    expect(
-      await screen.findByText("No encontramos fragmentos relacionados. Prueba con otras palabras o colecciones."),
-    ).toBeTruthy();
-  });
-
   it.each([
     "/estado",
     "/agentes",
-    "/base-de-datos",
-    "/memoria",
-    "/herramientas",
-    "/menu-por-rol",
-    "/usuarios",
-    "/gastos-fijos",
     "/finanzas/resumen",
   ])("%s no muestra claves del backlog ni 'Pendiente:' al usuario", async (ruta) => {
     prepararFetch();
@@ -663,54 +529,6 @@ describe("pantallas con datos", () => {
     expect(screen.getAllByText("Aún no hay comprobación de salud para este servicio.")).toHaveLength(3);
   });
 
-  it("Base de datos lista las sesiones del usuario y deja vacías las demás tablas", async () => {
-    prepararFetch([
-      {
-        id: "3f9c0000000000000000a21e",
-        lastUpdateTime: 1_790_000_000,
-        state: { titulo: "Gastos de septiembre" },
-      },
-    ]);
-
-    montar("/base-de-datos");
-
-    const panel = await screen.findByRole("tabpanel");
-    expect(await within(panel).findByText("Gastos de septiembre")).toBeTruthy();
-    expect(within(panel).getByText("3f9c…a21e")).toBeTruthy();
-    expect(screen.getByText("Solo lectura")).toBeTruthy();
-    expect(screen.queryByText(/SELECT/)).toBeNull();
-
-    fireEvent.click(screen.getByRole("tab", { name: "events" }));
-
-    expect(
-      await screen.findByText("SELECT id, session_id, author, timestamp, content FROM events ORDER BY timestamp DESC LIMIT 20;"),
-    ).toBeTruthy();
-    expect(screen.getByText("evt_demo_001")).toBeTruthy();
-  });
-
-  it("Menú por rol muestra las opciones de /api/menu del usuario actual", async () => {
-    const fetchMock = prepararFetch([], menu);
-
-    montar("/menu-por-rol");
-
-    const menuUsuario = await screen.findByRole("region", { name: "Menú de ana" });
-    expect(await within(menuUsuario).findByText("Reportes")).toBeTruthy();
-    expect(within(menuUsuario).getByText("consultar")).toBeTruthy();
-    expect(within(menuUsuario).getByText("exportar")).toBeTruthy();
-    expect(within(menuUsuario).getByText("roles: ver-menu")).toBeTruthy();
-    expect(screen.getByText("La acción también se valida en el backend.")).toBeTruthy();
-    expect(fetchMock.mock.calls.filter(([url]) => url === "/api/menu")).toHaveLength(1);
-  });
-
-  it("Usuarios y roles muestra los claims sin el token crudo", async () => {
-    prepararFetch();
-
-    const { container } = montar("/usuarios");
-
-    expect(await screen.findByText(/"azp": "lara-web"/)).toBeTruthy();
-    expect(screen.getByText(/"preferred_username": "ana"/)).toBeTruthy();
-    expect(container.textContent).not.toContain(tokenCrudo);
-  });
 });
 
 function prepararFetch(sesiones: unknown[] = [], opcionesMenu: MenuOpcion[] = []) {

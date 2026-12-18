@@ -19,7 +19,6 @@ const datosLogin = [
 const areas = [
   { nombre: "Agentes", color: "text-accent" },
   { nombre: "Identidad", color: "text-highlight" },
-  { nombre: "Memoria", color: "text-faint" },
   { nombre: "Finanzas", color: "text-text-2" },
 ] as const;
 

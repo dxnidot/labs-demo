@@ -63,12 +63,6 @@ function simularVistaEstrecha() {
 const rutas = [
   { ruta: "/estado", titulo: "Estado del lab" },
   { ruta: "/agentes", titulo: "Agentes" },
-  { ruta: "/base-de-datos", titulo: "Base de datos" },
-  { ruta: "/memoria", titulo: "Memoria vectorizada" },
-  { ruta: "/herramientas", titulo: "Herramientas MCP" },
-  { ruta: "/menu-por-rol", titulo: "Menú por rol" },
-  { ruta: "/usuarios", titulo: "Usuarios y roles" },
-  { ruta: "/gastos-fijos", titulo: "Gastos fijos" },
   { ruta: "/finanzas/resumen", titulo: "Finanzas" },
   { ruta: "/finanzas/gastos", titulo: "Finanzas" },
   { ruta: "/finanzas/ingresos", titulo: "Finanzas" },

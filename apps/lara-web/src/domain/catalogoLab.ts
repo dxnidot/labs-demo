@@ -43,8 +43,3 @@ export const herramientasConfig: readonly HerramientaConfig[] = [
   { nombre: "consultar_calendario", origen: "function tool · finanzas", permiso: "solo lectura" },
 ];
 
-/** Agentes del plan que aún no existen: la vista muestra su tarjeta vacía con la historia que los habilita. */
-export const agentesPendientes = [
-  { nombre: "calculos-financieros", detalle: "Java · A2A · :8002" },
-  { nombre: "traductor", detalle: "TypeScript · A2A · :8003" },
-] as const;

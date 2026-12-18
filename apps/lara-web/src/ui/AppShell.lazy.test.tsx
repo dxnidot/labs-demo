@@ -32,7 +32,7 @@ vi.mock("../infrastructure/adapters/KeycloakAuthAdapter", () => ({
   keycloakAuthAdapter: auth,
 }));
 
-vi.mock("./MemoriaPage", async (importarOriginal) => {
+vi.mock("./AgentesPage", async (importarOriginal) => {
   await compuerta.promesa;
   return importarOriginal();
 });
@@ -54,19 +54,19 @@ afterEach(() => {
 describe("carga diferida de vistas", () => {
   it("una ruta diferida muestra el estado de carga accesible y luego la vista", async () => {
     render(
-      <MemoryRouter initialEntries={["/memoria"]}>
+      <MemoryRouter initialEntries={["/agentes"]}>
         <AppShell />
       </MemoryRouter>,
     );
 
     const estado = await screen.findByText("Cargando vista…");
     expect(estado.getAttribute("role")).toBe("status");
-    expect(screen.queryByRole("heading", { name: "Memoria vectorizada" })).toBeNull();
+    expect(screen.queryByRole("heading", { name: "Agentes" })).toBeNull();
 
     compuerta.abrir();
 
     expect(
-      await screen.findByRole("heading", { name: "Memoria vectorizada", level: 1 }),
+      await screen.findByRole("heading", { name: "Agentes", level: 1 }),
     ).toBeTruthy();
     expect(screen.queryByText("Cargando vista…")).toBeNull();
   });
