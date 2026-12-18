@@ -29,7 +29,7 @@ export function HerramientasPage() {
             <tr>
               {["herramienta", "origen", "permiso"].map((columna) => (
                 <th
-                  className="border-b border-border bg-surface px-3.5 py-2.5 text-left font-medium text-muted"
+                  className="border-b border-border bg-surface px-3.5 py-2.5 text-left font-medium text-muted-foreground"
                   key={columna}
                   scope="col"
                 >

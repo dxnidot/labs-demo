@@ -184,7 +184,7 @@
   --secondary: var(--color-surface-hover);
   --secondary-foreground: var(--color-text);
   --muted: var(--color-surface-hover);
-  --muted-foreground: var(--color-muted);
+  --muted-foreground: light-dark(var(--color-azul-oscuro), var(--color-mono-acento));
   --accent: var(--color-surface-active);
   --accent-foreground: var(--color-text);
   --destructive: var(--color-danger);
@@ -278,18 +278,10 @@ textarea {
   --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
   --color-sidebar-primary: var(--sidebar-primary);
   --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar: var(--sidebar);
-  --color-chart-5: var(--chart-5);
-  --color-chart-4: var(--chart-4);
-  --color-chart-3: var(--chart-3);
-  --color-chart-2: var(--chart-2);
-  --color-chart-1: var(--chart-1);
   --color-ring: var(--ring);
   --color-input: var(--input);
-  --color-border: var(--border);
   --color-destructive: var(--destructive);
   --color-accent-foreground: var(--accent-foreground);
-  --color-accent: var(--accent);
   --color-muted-foreground: var(--muted-foreground);
   --color-muted: var(--muted);
   --color-secondary-foreground: var(--secondary-foreground);

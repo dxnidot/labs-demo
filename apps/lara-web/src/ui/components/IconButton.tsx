@@ -9,7 +9,7 @@ interface IconButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 
 }
 
 const clasesTamano = { normal: "size-11", compacto: "size-11 shell:size-10" } as const;
-const clasesTono = { normal: "text-text-2", atenuado: "text-muted" } as const;
+const clasesTono = { normal: "text-text-2", atenuado: "text-muted-foreground" } as const;
 
 /**
  * Botón compacto para controles que se representan con un icono.

@@ -8,7 +8,7 @@ interface SelectorPeriodoProps {
   onCambiar: (periodo: string) => void;
 }
 
-const claseFlecha = `inline-flex size-11 items-center justify-center rounded-pill text-muted transition-colors hover:bg-surface-hover hover:text-text shell:size-7.5 ${claseFocoInterno}`;
+const claseFlecha = `inline-flex size-11 items-center justify-center rounded-pill text-muted-foreground transition-colors hover:bg-surface-hover hover:text-text shell:size-7.5 ${claseFocoInterno}`;
 
 /**
  * Selector de periodo con flechas "Mes anterior" y "Mes siguiente" y el mes en texto ("Septiembre 2026").

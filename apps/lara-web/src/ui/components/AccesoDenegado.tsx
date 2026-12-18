@@ -13,7 +13,7 @@ export function AccesoDenegado({ mensaje = "No tienes permiso para ver esta secc
   return (
     <div className="flex flex-1 flex-col items-center justify-center gap-3 p-8 text-center">
       <ShieldAlert aria-hidden="true" className="size-8 text-faint" />
-      <p className="m-0 text-sm text-muted" role="alert">
+      <p className="m-0 text-sm text-muted-foreground" role="alert">
         {mensaje}
       </p>
     </div>

@@ -177,7 +177,7 @@ export function CalendarioPagos({ finanzas, tarjetas, hoy, fechaInicial }: Calen
 
   const delDiaSeleccionado = porDia.get(seleccion) ?? [];
   const botonMes =
-    "inline-flex size-11 items-center justify-center rounded-pill text-muted transition-colors hover:bg-surface-hover hover:text-text shell:size-8 " +
+    "inline-flex size-11 items-center justify-center rounded-pill text-muted-foreground transition-colors hover:bg-surface-hover hover:text-text shell:size-8 " +
     claseFocoInterno;
 
   return (
@@ -209,7 +209,7 @@ export function CalendarioPagos({ finanzas, tarjetas, hoy, fechaInicial }: Calen
             <ChevronRight aria-hidden="true" className="size-4" />
           </button>
         </div>
-        <ul aria-label="Leyenda" className="m-0 flex list-none gap-3.5 p-0 text-xs text-muted">
+        <ul aria-label="Leyenda" className="m-0 flex list-none gap-3.5 p-0 text-xs text-muted-foreground">
           <li className="inline-flex items-center gap-1.5">
             <Marcador tipo="PAGO" />
             pago
@@ -294,7 +294,7 @@ export function CalendarioPagos({ finanzas, tarjetas, hoy, fechaInicial }: Calen
       <div aria-live="polite" className="flex flex-col gap-2 border-t border-border pt-2.5">
         <span className="num pt-2.5 text-xs uppercase tracking-wide text-faint">{fechaConDiaSemana(seleccion)}</span>
         {delDiaSeleccionado.length === 0 ? (
-          <p className="m-0 text-sm text-muted">Sin pagos ni cortes este día.</p>
+          <p className="m-0 text-sm text-muted-foreground">Sin pagos ni cortes este día.</p>
         ) : (
           <ul aria-label="Eventos del día" className="m-0 flex list-none flex-col gap-2 p-0">
             {delDiaSeleccionado.map((evento) => {
@@ -309,7 +309,7 @@ export function CalendarioPagos({ finanzas, tarjetas, hoy, fechaInicial }: Calen
                   <Tag suave={evento.tipo === "CORTE"}>{evento.tipo === "PAGO" ? "pago" : "corte"}</Tag>
                   <span>
                     {evento.alias}
-                    <span className="ml-2 font-mono text-muted">{enmascarar(evento.ultimos4)}</span>
+                    <span className="ml-2 font-mono text-muted-foreground">{enmascarar(evento.ultimos4)}</span>
                   </span>
                   {dias >= 0 && <span className="num text-xs text-faint">{textoEnDias(dias)}</span>}
                 </li>

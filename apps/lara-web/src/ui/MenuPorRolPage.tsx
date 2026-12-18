@@ -98,10 +98,10 @@ export function MenuPorRolPage({ usuario, menuPorRol }: { usuario: Usuario; menu
             </span>
             <div className="flex flex-col">
               <span className="font-semibold">{usuario.username}</span>
-              <span className="text-compact text-muted">usuario actual</span>
+              <span className="text-compact text-muted-foreground">usuario actual</span>
             </div>
           </div>
-          <div className="font-mono text-xs text-muted">
+          <div className="font-mono text-xs text-muted-foreground">
             {`roles: ${usuario.kcMenuRoles.length > 0 ? usuario.kcMenuRoles.join(", ") : "sin roles de kc-menu"}`}
           </div>
           {error && <EstadoError mensaje={error} onReintentar={reintentar} />}
@@ -112,7 +112,7 @@ export function MenuPorRolPage({ usuario, menuPorRol }: { usuario: Usuario; menu
             </>
           )}
           {opciones?.length === 0 && (
-            <p className="m-0 text-sm text-muted">El backend no devolvió opciones para este usuario.</p>
+            <p className="m-0 text-sm text-muted-foreground">El backend no devolvió opciones para este usuario.</p>
           )}
           {opciones && opciones.length > 0 && (
             <ul className="m-0 flex list-none flex-col overflow-hidden rounded-button border border-border p-0">
@@ -125,7 +125,7 @@ export function MenuPorRolPage({ usuario, menuPorRol }: { usuario: Usuario; menu
                   <span className="flex flex-wrap gap-1.5">
                     {opcion.acciones.map((accion) => (
                       <span
-                        className="rounded-md bg-surface-active px-2 py-0.5 font-mono text-xs text-muted"
+                        className="rounded-md bg-surface-active px-2 py-0.5 font-mono text-xs text-muted-foreground"
                         key={accion}
                       >
                         {accion}
@@ -155,10 +155,10 @@ export function MenuPorRolPage({ usuario, menuPorRol }: { usuario: Usuario; menu
                 </span>
                 <div className="flex flex-col">
                   <span className="font-semibold">{usuarioPrueba.username}</span>
-                  <span className="text-compact text-muted">usuario de prueba</span>
+                  <span className="text-compact text-muted-foreground">usuario de prueba</span>
                 </div>
               </div>
-              <div className="font-mono text-xs text-muted">{`roles: ${usuarioPrueba.roles.length ? usuarioPrueba.roles.join(", ") : "sin roles"}`}</div>
+              <div className="font-mono text-xs text-muted-foreground">{`roles: ${usuarioPrueba.roles.length ? usuarioPrueba.roles.join(", ") : "sin roles"}`}</div>
               <ul className="m-0 flex list-none flex-col overflow-hidden rounded-button border border-border p-0">
                 {usuarioPrueba.opciones.map((opcion) => (
                   <li className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-4 py-3 text-sm last:border-b-0" key={opcion.clave}>
@@ -167,7 +167,7 @@ export function MenuPorRolPage({ usuario, menuPorRol }: { usuario: Usuario; menu
                       {opcion.acciones
                         .filter((accion) => accion.toLowerCase() !== "aprobar" || usuarioPrueba.roles.includes("autorizar"))
                         .map((accion) => (
-                          <span className="rounded-md bg-surface-active px-2 py-0.5 font-mono text-xs text-muted" key={accion}>{accion}</span>
+                          <span className="rounded-md bg-surface-active px-2 py-0.5 font-mono text-xs text-muted-foreground" key={accion}>{accion}</span>
                         ))}
                     </span>
                   </li>

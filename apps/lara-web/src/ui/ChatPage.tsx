@@ -279,7 +279,7 @@ export function ChatPage({ usuario }: { usuario: Usuario }) {
               <h1 className="m-0 truncate text-body font-medium">
                 {sesionActiva?.titulo ?? "Nuevo chat"}
               </h1>
-              <span className="whitespace-nowrap rounded-pill border border-border bg-surface px-2.5 py-0.5 font-mono text-xs text-muted">
+              <span className="whitespace-nowrap rounded-pill border border-border bg-surface px-2.5 py-0.5 font-mono text-xs text-muted-foreground">
                 orquestador
               </span>
             </div>
@@ -415,7 +415,7 @@ export function ChatPage({ usuario }: { usuario: Usuario }) {
           );
         })}
 
-        {estado && <p className="mx-auto font-mono text-xs text-muted">{estado}</p>}
+        {estado && <p className="mx-auto font-mono text-xs text-muted-foreground">{estado}</p>}
         <p aria-live="polite" className="sr-only">
           {anuncio}
         </p>

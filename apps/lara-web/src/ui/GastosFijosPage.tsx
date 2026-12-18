@@ -94,7 +94,7 @@ export function GastosFijosPage({ gastosFijos }: GastosFijosPageProps) {
                 <div className="-mx-5 overflow-x-auto px-5">
                   <table className="w-full border-collapse text-left text-sm" role="table">
                     <thead>
-                      <tr className="border-b border-border text-label uppercase text-muted">
+                      <tr className="border-b border-border text-label uppercase text-muted-foreground">
                         <th className="px-2 py-3 font-medium" scope="col">Concepto</th>
                         <th className="px-2 py-3 font-medium" scope="col">Día</th>
                         <th className="px-2 py-3 text-right font-medium" scope="col">Monto</th>
@@ -106,13 +106,13 @@ export function GastosFijosPage({ gastosFijos }: GastosFijosPageProps) {
                         <tr className="border-b border-border last:border-0" key={gasto.id}>
                           <td className="px-2 py-3.5">
                             {gasto.concepto}
-                            {gasto.origen && <span className="text-xs text-muted"> · {gasto.origen}</span>}
+                            {gasto.origen && <span className="text-xs text-muted-foreground"> · {gasto.origen}</span>}
                           </td>
                           <td className="num px-2 py-3.5">{gasto.origen === "anual" ? "dic" : gasto.dia}</td>
                           <td className="num px-2 py-3.5 text-right">{formatoMoneda.MXN.format(gasto.monto)}</td>
                           <td className="px-2 py-3.5">
                             {gasto.confirmado ? (
-                              <span className="text-sm text-muted">confirmado</span>
+                              <span className="text-sm text-muted-foreground">confirmado</span>
                             ) : (
                               <div className="flex flex-wrap gap-2">
                                 <button
@@ -141,7 +141,7 @@ export function GastosFijosPage({ gastosFijos }: GastosFijosPageProps) {
             <Card aria-labelledby="titulo-proyeccion">
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <h2 className="m-0 text-base font-semibold" id="titulo-proyeccion">Proyección 6 meses</h2>
-                <span className="font-mono text-xs text-muted">calculada en código</span>
+                <span className="font-mono text-xs text-muted-foreground">calculada en código</span>
               </div>
               {proyeccion.length === 0 ? (
                 <EstadoVacio mensaje="La proyección estará disponible cuando haya gastos fijos para calcular." />
@@ -151,7 +151,7 @@ export function GastosFijosPage({ gastosFijos }: GastosFijosPageProps) {
                     <div className="flex h-52 items-end gap-3 border-b border-border pt-5" role="img">
                       {proyeccion.map((mes) => (
                         <div className="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-1.5" key={mes.mes}>
-                          <span className={`num text-center text-xs ${mes.esPico ? "text-chart-4" : "text-muted"}`}>
+                          <span className={`num text-center text-xs ${mes.esPico ? "text-chart-4" : "text-muted-foreground"}`}>
                             {new Intl.NumberFormat("es-MX", { notation: "compact", maximumFractionDigits: 1 }).format(mes.total)}
                           </span>
                           <div
@@ -163,7 +163,7 @@ export function GastosFijosPage({ gastosFijos }: GastosFijosPageProps) {
                         </div>
                       ))}
                     </div>
-                    <figcaption className="flex gap-3 pt-2 font-mono text-xs text-muted">
+                    <figcaption className="flex gap-3 pt-2 font-mono text-xs text-muted-foreground">
                       {proyeccion.map((mes) => <span className="flex-1 text-center" key={mes.mes}>{mes.mes}</span>)}
                     </figcaption>
                   </figure>

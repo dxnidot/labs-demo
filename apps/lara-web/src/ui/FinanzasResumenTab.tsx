@@ -89,7 +89,7 @@ export function FinanzasResumenTab({ datos, moneda, periodo }: FinanzasResumenTa
             <h2 className="m-0 text-base font-semibold" id="serie-titulo">
               Ingresos vs gastos · 6 meses
             </h2>
-            <ul className="m-0 flex list-none gap-3.5 p-0 text-xs text-muted">
+            <ul className="m-0 flex list-none gap-3.5 p-0 text-xs text-muted-foreground">
               <li className="inline-flex items-center gap-1.5">
                 <span aria-hidden="true" className="size-2.5 rounded-sm bg-chart-1" />
                 Ingresos
@@ -101,7 +101,7 @@ export function FinanzasResumenTab({ datos, moneda, periodo }: FinanzasResumenTa
             </ul>
           </div>
           {serie.every((punto) => punto.ingresos === 0 && punto.gastos === 0) ? (
-            <p className="m-0 text-sm text-muted">
+            <p className="m-0 text-sm text-muted-foreground">
               No hay movimientos en {moneda} en los últimos 6 meses.
             </p>
           ) : (
@@ -142,7 +142,7 @@ export function FinanzasResumenTab({ datos, moneda, periodo }: FinanzasResumenTa
             Gastos por categoría
           </h2>
           {categorias.length === 0 ? (
-            <p className="m-0 text-sm text-muted">
+            <p className="m-0 text-sm text-muted-foreground">
               No hay gastos por categoría en {moneda} para este periodo.
             </p>
           ) : (
@@ -183,7 +183,7 @@ export function FinanzasResumenTab({ datos, moneda, periodo }: FinanzasResumenTa
             </Link>
           </div>
           {datos.eventos.length === 0 ? (
-            <p className="m-0 text-sm text-muted">
+            <p className="m-0 text-sm text-muted-foreground">
               No hay cortes ni pagos en los próximos 30 días.
             </p>
           ) : (
@@ -193,7 +193,7 @@ export function FinanzasResumenTab({ datos, moneda, periodo }: FinanzasResumenTa
                   className="grid grid-cols-[64px_minmax(0,1fr)_auto] items-center gap-3 border-b border-divider py-2.5 text-sm last:border-0"
                   key={`${evento.fecha}-${evento.tipo}-${evento.alias}-${indice}`}
                 >
-                  <span className="font-mono text-muted">{fechaCorta(evento.fecha)}</span>
+                  <span className="font-mono text-muted-foreground">{fechaCorta(evento.fecha)}</span>
                   <span className="truncate">
                     {evento.tipo === "PAGO" ? "Pago" : "Corte"} · {evento.alias}
                   </span>
@@ -216,14 +216,14 @@ export function FinanzasResumenTab({ datos, moneda, periodo }: FinanzasResumenTa
             </Link>
           </div>
           {ultimos.length === 0 ? (
-            <p className="m-0 text-sm text-muted">
+            <p className="m-0 text-sm text-muted-foreground">
               No hay movimientos en {moneda} para este periodo.
             </p>
           ) : (
             <table className="w-full border-collapse text-left text-compact">
               <caption className="sr-only">Últimos movimientos en {moneda}</caption>
               <thead className="bg-surface">
-                <tr className="border-b border-divider text-muted">
+                <tr className="border-b border-divider text-muted-foreground">
                   <th className="px-2 py-2.5 font-medium" scope="col">fecha</th>
                   <th className="px-2 py-2.5 font-medium" scope="col">concepto</th>
                   <th className="px-2 py-2.5 text-right font-medium" scope="col">monto</th>

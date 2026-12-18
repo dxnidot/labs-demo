@@ -19,7 +19,7 @@ const tablas = ["sessions", "events", "app_states", "user_states"] as const;
 type Tabla = (typeof tablas)[number];
 const columnas = ["id", "título", "origen", "última actualización"];
 const celda = "border-b border-border px-3.5 py-3 text-text-2";
-const encabezado = "border-b border-border bg-surface px-3.5 py-2.5 text-left font-medium text-muted";
+const encabezado = "border-b border-border bg-surface px-3.5 py-2.5 text-left font-medium text-muted-foreground";
 
 function abreviar(id: string): string {
   return id.length > 9 ? `${id.slice(0, 4)}…${id.slice(-4)}` : id;
@@ -119,7 +119,7 @@ export function BaseDeDatosPage({ usuario, baseDatos }: { usuario: Usuario; base
                 aria-controls="panel-tablas"
                 aria-selected={tabla === nombre}
                 className={`min-h-11 shrink-0 whitespace-nowrap rounded-button px-3.5 font-mono text-compact shell:min-h-9 ${claseFocoInterno} ${
-                  tabla === nombre ? "bg-surface-active text-text" : "text-muted"
+                  tabla === nombre ? "bg-surface-active text-text" : "text-muted-foreground"
                 }`}
                 id={`pestana-tabla-${nombre}`}
                 key={nombre}

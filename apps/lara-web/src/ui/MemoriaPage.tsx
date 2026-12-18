@@ -71,7 +71,7 @@ export function MemoriaPage({ memoria }: MemoriaPageProps) {
       >
         <label className="sr-only" htmlFor="consulta-memoria">Buscar en memoria</label>
         <input
-          className={`min-h-11 min-w-0 flex-1 bg-transparent text-sm text-text outline-none placeholder:text-muted ${claseFoco}`}
+          className={`min-h-11 min-w-0 flex-1 bg-transparent text-sm text-text outline-none placeholder:text-muted-foreground ${claseFoco}`}
           id="consulta-memoria"
           onChange={(evento) => setConsulta(evento.currentTarget.value)}
           placeholder="¿Qué quieres encontrar?"

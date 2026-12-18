@@ -14,7 +14,7 @@ export function Tag({ children, suave = false }: TagProps) {
   return (
     <span
       className={`inline-flex items-center whitespace-nowrap rounded-md px-2 py-0.5 text-xs ${
-        suave ? "border border-border text-muted" : "bg-surface-active text-highlight"
+        suave ? "border border-border text-muted-foreground" : "bg-surface-active text-highlight"
       }`}
     >
       {children}

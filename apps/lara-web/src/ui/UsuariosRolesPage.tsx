@@ -79,7 +79,7 @@ export function UsuariosRolesPage({ usuariosRealm }: { usuariosRealm: UsuariosRe
                   <tr>
                     {["usuario", "grupo", "roles chat-api"].map((columna) => (
                       <th
-                        className="border-b border-border bg-surface px-3.5 py-2.5 text-left font-medium text-muted"
+                        className="border-b border-border bg-surface px-3.5 py-2.5 text-left font-medium text-muted-foreground"
                         key={columna}
                         scope="col"
                       >
@@ -102,7 +102,7 @@ export function UsuariosRolesPage({ usuariosRealm }: { usuariosRealm: UsuariosRe
                           <ul aria-label={`Roles de ${usuario.username}`} className="m-0 flex list-none flex-wrap gap-2 p-0">
                             {usuario.roles.map((rol) => (
                               <li
-                                className="rounded-button bg-surface-active px-2 py-0.5 font-mono text-xs text-muted"
+                                className="rounded-button bg-surface-active px-2 py-0.5 font-mono text-xs text-muted-foreground"
                                 key={rol}
                               >
                                 {rol}
@@ -110,7 +110,7 @@ export function UsuariosRolesPage({ usuariosRealm }: { usuariosRealm: UsuariosRe
                             ))}
                           </ul>
                         ) : (
-                          <span className="text-muted">Sin roles</span>
+                          <span className="text-muted-foreground">Sin roles</span>
                         )}
                       </td>
                     </tr>
@@ -123,14 +123,14 @@ export function UsuariosRolesPage({ usuariosRealm }: { usuariosRealm: UsuariosRe
         <Card>
           <div className="flex items-center justify-between gap-3">
             <h2 className="m-0 text-base font-semibold">Inspector de token</h2>
-            <span className="font-mono text-xs text-muted">{`${usuario} · access token`}</span>
+            <span className="font-mono text-xs text-muted-foreground">{`${usuario} · access token`}</span>
           </div>
           {claims ? (
             <pre className="m-0 overflow-auto whitespace-pre-wrap break-all rounded-button bg-bg p-4 font-mono text-compact leading-body text-text-2">
               {JSON.stringify(claims, null, 2)}
             </pre>
           ) : (
-            <p className="m-0 text-sm text-muted">No hay token en memoria.</p>
+            <p className="m-0 text-sm text-muted-foreground">No hay token en memoria.</p>
           )}
           <p className="m-0 text-compact text-faint">
             Solo se decodifica en pantalla. El token nunca se guarda.

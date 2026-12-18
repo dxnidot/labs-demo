@@ -43,7 +43,7 @@ export function LoginPage({ comprobando, error, onLogin }: LoginPageProps) {
               LOCAL
             </Pill>
             <h1 className="m-0 text-3xl font-semibold tracking-tight">Inicia sesión</h1>
-            <p className="m-0 text-body text-muted">
+            <p className="m-0 text-body text-muted-foreground">
               Usa tu cuenta del realm lab. Te llevamos a Keycloak y regresas aquí con tu sesión
               lista.
             </p>
@@ -58,7 +58,7 @@ export function LoginPage({ comprobando, error, onLogin }: LoginPageProps) {
             Continuar con Keycloak
           </button>
           {comprobando && (
-            <p className="m-0 text-compact text-muted" role="status">
+            <p className="m-0 text-compact text-muted-foreground" role="status">
               Comprobando tu sesión…
             </p>
           )}
@@ -73,7 +73,7 @@ export function LoginPage({ comprobando, error, onLogin }: LoginPageProps) {
                 className="flex justify-between border-b border-border px-4 py-3 text-compact last:border-b-0"
                 key={etiqueta}
               >
-                <dt className="text-muted">{etiqueta}</dt>
+                <dt className="text-muted-foreground">{etiqueta}</dt>
                 <dd className="m-0 font-mono">{valor}</dd>
               </div>
             ))}
@@ -93,7 +93,7 @@ export function LoginPage({ comprobando, error, onLogin }: LoginPageProps) {
           <p className="m-0 text-display font-medium leading-display tracking-tight">
             Tus agentes, tu memoria y tus datos en un solo lugar.
           </p>
-          <p className="m-0 text-heading leading-body text-muted">
+          <p className="m-0 text-heading leading-body text-muted-foreground">
             Platica con el orquestador, revisa tu lab de identidad y lleva tus finanzas
             personales, todo corriendo en tu PC.
           </p>

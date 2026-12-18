@@ -122,7 +122,7 @@ export function FinanzasTarjetasTab({
                   key={tarjeta.id}
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <h3 className={`m-0 text-body font-semibold ${tarjeta.activa ? "" : "text-muted"}`}>
+                    <h3 className={`m-0 text-body font-semibold ${tarjeta.activa ? "" : "text-muted-foreground"}`}>
                       {tarjeta.alias}
                     </h3>
                     <Switch
@@ -138,11 +138,11 @@ export function FinanzasTarjetasTab({
                   <dl className="m-0 grid grid-cols-2 gap-2 text-sm">
                     <div className="flex flex-col gap-0.5">
                       <dt className="text-label uppercase text-faint">Corte</dt>
-                      <dd className={`num m-0 ${tarjeta.activa ? "" : "text-muted"}`}>día {tarjeta.diaCorte}</dd>
+                      <dd className={`num m-0 ${tarjeta.activa ? "" : "text-muted-foreground"}`}>día {tarjeta.diaCorte}</dd>
                     </div>
                     <div className="flex flex-col gap-0.5">
                       <dt className="text-label uppercase text-faint">Pago</dt>
-                      <dd className={`num m-0 ${tarjeta.activa ? "" : "text-muted"}`}>día {tarjeta.diaPago}</dd>
+                      <dd className={`num m-0 ${tarjeta.activa ? "" : "text-muted-foreground"}`}>día {tarjeta.diaPago}</dd>
                     </div>
                   </dl>
                   <div className="flex items-center justify-between gap-2 border-t border-border pt-2.5">

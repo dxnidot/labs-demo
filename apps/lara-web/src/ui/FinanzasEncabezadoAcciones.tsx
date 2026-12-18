@@ -35,7 +35,7 @@ export function FinanzasEncabezadoAcciones({
           <button
             aria-pressed={moneda === opcion}
             className={`min-h-11 min-w-11 rounded-pill px-3 font-mono text-xs shell:min-h-7.5 shell:min-w-0 ${claseFocoInterno} ${
-              moneda === opcion ? "bg-accent text-accent-ink" : "text-muted"
+              moneda === opcion ? "bg-accent text-accent-ink" : "text-muted-foreground"
             }`}
             key={opcion}
             onClick={() => onCambiarMoneda(opcion)}

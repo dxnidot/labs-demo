@@ -17,7 +17,7 @@ export function SelectorModelo({ modelos, seleccionado, onCambiar }: SelectorMod
     <label className="inline-flex items-center gap-2">
       <span className="sr-only">Modelo</span>
       <select
-        className={`rounded-button border border-border bg-surface px-2.5 py-1.5 font-mono text-xs text-muted outline-none hover:bg-surface-hover ${claseFoco}`}
+        className={`rounded-button border border-border bg-surface px-2.5 py-1.5 font-mono text-xs text-muted-foreground outline-none hover:bg-surface-hover ${claseFoco}`}
         onChange={(event) => onCambiar(event.target.value)}
         value={seleccionado}
       >

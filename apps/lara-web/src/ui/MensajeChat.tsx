@@ -37,7 +37,7 @@ const componentesMarkdown: Components = {
   ),
   td: ({ children }) => <td className="border border-border px-3 py-2">{children}</td>,
   blockquote: ({ children }) => (
-    <blockquote className="my-3 border-l-2 border-accent pl-4 text-muted">
+    <blockquote className="my-3 border-l-2 border-accent pl-4 text-muted-foreground">
       {children}
     </blockquote>
   ),
@@ -111,7 +111,7 @@ export const MensajeConversacion = memo(function MensajeConversacion({
                 {mensaje.texto}
               </ReactMarkdown>
             ) : (
-              pendiente && <span className="text-muted">…</span>
+              pendiente && <span className="text-muted-foreground">…</span>
             )}
           </div>
         )}

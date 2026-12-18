@@ -62,7 +62,7 @@ const componentesMarkdown: Components = {
     </div>
   ),
   th: ({ children }) => (
-    <th className="border-b border-border bg-surface px-3.5 py-2.5 font-medium text-muted">
+    <th className="border-b border-border bg-surface px-3.5 py-2.5 font-medium text-muted-foreground">
       {children}
     </th>
   ),
@@ -447,7 +447,7 @@ export function FinanzasChatPanel({
               />
             )}
             {mensajes.length === 0 && !cargandoSesion && !importacion && (
-              <p className="m-0 text-sm text-muted">
+              <p className="m-0 text-sm text-muted-foreground">
                 Pregunta sobre tus finanzas o adjunta un CSV. El archivo no se envía al agente.
               </p>
             )}
@@ -471,7 +471,7 @@ export function FinanzasChatPanel({
                       {mensaje.texto}
                     </ReactMarkdown>
                   ) : (
-                    cargandoChat && <span className="text-muted">…</span>
+                    cargandoChat && <span className="text-muted-foreground">…</span>
                   )}
                 </article>
               ),
@@ -484,7 +484,7 @@ export function FinanzasChatPanel({
                   <span className="font-mono">{importacion.nombre}</span>
                 </div>
                 {!preview && (
-                  <p className="m-0 text-sm text-muted" role="status">Previsualizando…</p>
+                  <p className="m-0 text-sm text-muted-foreground" role="status">Previsualizando…</p>
                 )}
                 {preview && (
                   <div className="flex flex-col gap-2.5 text-sm leading-body">
@@ -494,7 +494,7 @@ export function FinanzasChatPanel({
                       <strong>no se ha guardado nada</strong>:
                     </p>
                     {preview.movimientos.length === 0 ? (
-                      <p className="m-0 text-muted">No hay filas para previsualizar.</p>
+                      <p className="m-0 text-muted-foreground">No hay filas para previsualizar.</p>
                     ) : (
                       <TablaPreview movimientos={preview.movimientos} />
                     )}
@@ -531,7 +531,7 @@ export function FinanzasChatPanel({
             {errorImportacion && (
               <p className="m-0 text-sm text-danger" role="alert">{errorImportacion}</p>
             )}
-            {estadoChat && <p className="m-0 text-xs text-muted" role="status">{estadoChat}</p>}
+            {estadoChat && <p className="m-0 text-xs text-muted-foreground" role="status">{estadoChat}</p>}
             {errorChat && <p className="m-0 text-sm text-danger" role="alert">{errorChat}</p>}
           </div>
         </PageLayout>
@@ -549,7 +549,7 @@ function TablaPreview({ movimientos }: TablaPreviewProps) {
     <div className="max-h-64 shrink-0 overflow-auto rounded-button border border-border">
       <table className="w-full min-w-105 border-collapse text-left text-xs">
         <caption className="sr-only">Previsualización de movimientos</caption>
-        <thead className="sticky top-0 bg-surface text-muted">
+        <thead className="sticky top-0 bg-surface text-muted-foreground">
           <tr>
             <th className="px-3 py-2 font-medium" scope="col">fecha</th>
             <th className="px-3 py-2 font-medium" scope="col">comercio</th>

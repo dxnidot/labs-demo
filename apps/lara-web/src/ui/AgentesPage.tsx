@@ -22,7 +22,7 @@ export function AgentesPage() {
         {agentesConfig.map((agente) => (
           <Card key={agente.nombre}>
             <h2 className="m-0 text-heading font-semibold">{agente.nombre}</h2>
-            <p className="m-0 text-sm leading-body text-muted">{agente.descripcion}</p>
+            <p className="m-0 text-sm leading-body text-muted-foreground">{agente.descripcion}</p>
             <span className="font-mono text-xs text-text-2">{agente.detalle}</span>
             <Pill className="self-start">{agente.colaboracion}</Pill>
           </Card>

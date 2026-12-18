@@ -62,7 +62,7 @@ export function FinanzasInversionesTab({ cuenta }: FinanzasInversionesTabProps) 
           <Link
             aria-current={cuenta === opcion.id ? "page" : undefined}
             className={`min-h-11 rounded-pill px-3 font-mono text-xs shell:min-h-7.5 ${claseFocoInterno} ${
-              cuenta === opcion.id ? "bg-accent text-accent-ink" : "text-muted"
+              cuenta === opcion.id ? "bg-accent text-accent-ink" : "text-muted-foreground"
             }`}
             key={opcion.id}
             to={opcion.ruta}
@@ -74,7 +74,7 @@ export function FinanzasInversionesTab({ cuenta }: FinanzasInversionesTabProps) 
       <Card className="items-start" espacio="amplio" relleno="amplio">
         <Tag>{texto.etiqueta}</Tag>
         <h2 className="m-0 text-xl font-semibold">{texto.titulo}</h2>
-        <p className="m-0 max-w-140 text-sm leading-relaxed text-muted">{texto.descripcion}</p>
+        <p className="m-0 max-w-140 text-sm leading-relaxed text-muted-foreground">{texto.descripcion}</p>
         <ul className="m-0 flex list-disc flex-col gap-1.5 pl-5 text-sm text-text-2">
           {texto.puntos.map((punto) => (
             <li key={punto}>{punto}</li>

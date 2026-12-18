@@ -37,7 +37,7 @@ export function FinanzasMovimientosTab({
   if (filas.length === 0) {
     return (
       <Card>
-        <p className="m-0 text-sm text-muted">
+        <p className="m-0 text-sm text-muted-foreground">
           No hay {esGasto ? "gastos" : "ingresos"} en {moneda} para este periodo.
         </p>
       </Card>
@@ -52,7 +52,7 @@ export function FinanzasMovimientosTab({
             {esGasto ? "Gastos" : "Ingresos"} del periodo en {moneda}
           </caption>
           <thead>
-            <tr className="border-b border-divider bg-surface text-muted">
+            <tr className="border-b border-divider bg-surface text-muted-foreground">
               <th className="px-3.5 py-2.5 font-medium" scope="col">fecha</th>
               <th className="px-3.5 py-2.5 font-medium" scope="col">
                 {esGasto ? "comercio" : "concepto"}
