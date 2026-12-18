@@ -17,7 +17,7 @@ Laboratorio personal en Windows (`D:\dev\labs`, PowerShell). Repo **público**. 
 
 - Muestra el plan o el diff **antes** de crear o modificar archivos. Espera aprobación, salvo que el prompt de la tarea defina otro flujo de forma explícita.
 - **Nunca** hagas commit ni push, salvo que el prompt de la tarea lo autorice de forma explícita (solo en la rama indicada).
-- Antes de afirmar cómo funciona una librería, verifica la versión instalada y la doc oficial (skill `verificar-docs-oficiales`). Di qué URL usaste.
+- Antes de afirmar cómo funciona una librería, verifica la versión instalada y la doc oficial. Di qué URL usaste.
 - Separa lo **Confirmado**, lo **Inferido** y lo **Pendiente**.
 - Propón primero la solución más simple y mantenible. Si comparas opciones, di cuál conviene y por qué.
 - Código limpio para Sonar: sin código muerto, sin `if` anidados innecesarios, nombres claros.
@@ -26,7 +26,6 @@ Laboratorio personal en Windows (`D:\dev\labs`, PowerShell). Repo **público**. 
 ## Arquitectura
 
 - Convención del lab: **hexagonal ligera** (puertos y adaptadores): `domain/`, `application/ports`, `application/use-cases`, `infrastructure/adapters`, `ui/`.
-- La skill `clean-architecture` es referencia de principios; si choca con esta convención, gana la convención.
 - En React: la hexagonal aplica a la capa de datos (puertos como `AuthPort`, `AgentePort`; adaptadores para Keycloak y ADK). Los componentes siguen siendo React normal (componentes + hooks); no crear capas extra en la UI.
 
 ## UI de Lara y datos de relleno
@@ -58,23 +57,6 @@ No la leas completa; abre solo el archivo que la tarea necesita.
 
 - Estado del proyecto: `docs/checkpoint-<fecha>.md` (el más reciente).
 - Guía visual de Lara: `docs/design/lara/README.md`.
-
-## Skills disponibles (`.github/skills/`)
-
-| Skill                         | Úsala cuando                                                                  |
-| ----------------------------- | ----------------------------------------------------------------------------- |
-| `keycloak-lab`                | Levantar o detener el lab, puertos, realm, usuarios, sacar tokens             |
-| `verificar-docs-oficiales`    | Antes de afirmar versiones, APIs o comandos de cualquier librería             |
-| `java-springboot`             | Código en `kc-menu` o `kc-finanzas`               |
-| `clean-architecture`          | Diseñar capas, puertos y dependencias (respetando la convención hexagonal)    |
-| `system-design`               | Decisiones entre servicios: A2A, API server, persistencia, flujos             |
-| `python-design-patterns`      | Código del orquestador y agentes en Python                                    |
-| `typescript-advanced-types`   | Tipos en `lara-web` o el agente TypeScript                                    |
-| `vercel-react-best-practices` | Componentes, hooks y rendimiento en `lara-web`                                |
-| `finanzas-dominio`            | Reglas de finanzas personales para el servicio, vistas y herramientas de Lara |
-| `find-skills`                 | Buscar una skill nueva cuando ninguna de estas aplica                         |
-
-Las skills de diseño (Impeccable, nueve de Emil Kowalski y, de Taste, `redesign-existing-projects` y `full-output-enforcement`) viven en `.claude/skills/`, están versionadas y registradas en `skills-lock.json`, y son para Claude Code; el comando de contexto de Impeccable es `impeccable context` (`.claude/skills/impeccable/scripts/impeccable`) y sus reglas de uso están en `CLAUDE.md`. La guía visual de Lara (README, PNG de mockups y tokens de `index.css`) manda sobre cualquier skill.
 
 ## Commits (cuando el autor los pida o el prompt de la tarea los autorice)
 
