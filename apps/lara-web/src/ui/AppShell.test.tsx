@@ -297,27 +297,6 @@ describe("sidebar y rutas", () => {
     expect(screen.getByRole("link", { name: "MX · MXN" }).getAttribute("aria-current")).toBe("page");
   });
 
-  it.each([
-    ["/finanzas/gastos", "/finanzas/chat"],
-    ["/calendario", "/chat"],
-  ])("el botón Lara en %s lleva a %s", async (ruta, destino) => {
-    prepararFetch();
-
-    montar(ruta);
-
-    expect((await screen.findByRole("link", { name: "Lara" })).getAttribute("href")).toBe(destino);
-  });
-
-  it("el botón Lara abre el asistente de Finanzas y allí ya no se muestra", async () => {
-    prepararFetch();
-
-    montar("/finanzas/resumen");
-    fireEvent.click(await screen.findByRole("link", { name: "Lara" }));
-
-    expect(await screen.findByRole("heading", { name: "Asistente de finanzas", level: 2 })).toBeTruthy();
-    expect(screen.queryByRole("link", { name: "Lara" })).toBeNull();
-  });
-
   it.each(entradasAdministracion)(
     "administración: $enlace se abre desde el menú del nombre",
     async (entrada) => {
@@ -380,7 +359,7 @@ describe("sidebar y rutas", () => {
   it("la barra inferior solo aparece cuando hay un favorito", async () => {
     prepararFetch();
 
-    montar("/chat");
+    montar("/calendario");
     const estrella = await screen.findByRole("button", { name: "Favorito: Finanzas" });
     expect(screen.queryByRole("navigation", { name: "Favoritos" })).toBeNull();
 
@@ -398,7 +377,7 @@ describe("sidebar y rutas", () => {
 
   it("la barra oculta se asoma con el puntero o el foco y Escape la cierra", async () => {
     prepararFetch();
-    await adaptadores.preferenciasUi.guardar({ favoritos: [], barraOculta: true });
+    await adaptadores.preferenciasUi.guardar({ ...preferenciasUiPorDefecto, barraOculta: true });
 
     montar("/chat");
     const mostrar = await screen.findByRole("button", { name: "Mostrar barra lateral" });
@@ -615,3 +594,131 @@ function prepararFetch(sesiones: unknown[] = [], opcionesMenu: MenuOpcion[] = []
   vi.stubGlobal("fetch", fetchMock);
   return fetchMock;
 }
+
+describe("panel de chat", () => {
+  const panel = () => screen.getByRole("region", { name: "Chat con Lara" });
+  const ventana = () =>
+    within(screen.getByRole("group", { name: "Ventana del chat" }))
+      .getAllByRole("button")
+      .map((boton) => boton.getAttribute("aria-label"));
+
+  it("acompaña a las vistas con solo dos botones de ventana", async () => {
+    prepararFetch();
+
+    montar("/calendario");
+
+    await screen.findByRole("heading", { name: "Calendario", level: 1 });
+    expect(await within(panel()).findByRole("textbox", { name: "Mensaje para Lara" })).toBeTruthy();
+    expect(ventana()).toEqual(["Pantalla completa", "Ocultar chat"]);
+    expect(screen.queryByRole("button", { name: "Lara" })).toBeNull();
+  });
+
+  it("dentro de Finanzas es el asistente de finanzas y conserva la importación", async () => {
+    prepararFetch();
+
+    montar("/finanzas/resumen");
+
+    expect(await screen.findByRole("heading", { name: "Asistente de finanzas", level: 2 })).toBeTruthy();
+    expect(within(panel()).getByRole("button", { name: "Adjuntar archivo" })).toBeTruthy();
+    expect(screen.queryByRole("textbox", { name: "Mensaje para Lara" })).toBeNull();
+  });
+
+  it("pantalla completa lleva a la ruta del chat y al salir vuelve a la vista", async () => {
+    prepararFetch();
+
+    montar("/calendario");
+    fireEvent.click(await screen.findByRole("button", { name: "Pantalla completa" }));
+
+    expect(await screen.findByRole("heading", { name: /Hola, ana\. ¿En qué te ayudo/ })).toBeTruthy();
+    expect(screen.queryByRole("heading", { name: "Calendario" })).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: "Salir de pantalla completa" }));
+
+    expect(await screen.findByRole("heading", { name: "Calendario", level: 1 })).toBeTruthy();
+  });
+
+  it("al ocultarlo queda el botón Lara con el foco, y lo vuelve a abrir", async () => {
+    prepararFetch();
+
+    montar("/calendario");
+    fireEvent.click(await screen.findByRole("button", { name: "Ocultar chat" }));
+
+    const lara = screen.getByRole("button", { name: "Lara" });
+    expect(document.activeElement).toBe(lara);
+    expect(screen.queryByRole("region", { name: "Chat con Lara" })).toBeNull();
+
+    fireEvent.click(lara);
+
+    expect(panel()).toBeTruthy();
+  });
+
+  it("conserva el borrador al cambiar de vista y al ocultarlo", async () => {
+    prepararFetch();
+
+    montar("/calendario");
+    const campo = await screen.findByRole("textbox", { name: "Mensaje para Lara" });
+    fireEvent.change(campo, { target: { value: "borrador de ejemplo" } });
+    fireEvent.click(screen.getByRole("button", { name: "Ocultar chat" }));
+    fireEvent.click(screen.getByRole("link", { name: "Documentos" }));
+    fireEvent.click(screen.getByRole("button", { name: "Lara" }));
+
+    expect(screen.getByRole<HTMLTextAreaElement>("textbox", { name: "Mensaje para Lara" }).value).toBe(
+      "borrador de ejemplo",
+    );
+  });
+
+  it("el borde cambia el ancho con las flechas, dentro de sus límites", async () => {
+    prepararFetch();
+
+    montar("/calendario");
+    const borde = await screen.findByRole("separator", { name: "Ajustar ancho del chat" });
+    expect(borde.getAttribute("aria-valuenow")).toBe("360");
+
+    fireEvent.keyDown(borde, { key: "ArrowLeft" });
+    expect(borde.getAttribute("aria-valuenow")).toBe("390");
+
+    for (let i = 0; i < 20; i += 1) {
+      fireEvent.keyDown(borde, { key: "ArrowRight" });
+    }
+    expect(borde.getAttribute("aria-valuenow")).toBe("260");
+  });
+
+  it("el título lo mueve abajo y a la derecha con las flechas", async () => {
+    prepararFetch();
+
+    montar("/calendario");
+    fireEvent.keyDown(await screen.findByRole("button", { name: /^Mover el chat/ }), { key: "ArrowDown" });
+    expect(screen.getByRole("separator", { name: "Ajustar alto del chat" })).toBeTruthy();
+
+    fireEvent.keyDown(screen.getByRole("button", { name: /^Mover el chat/ }), { key: "ArrowRight" });
+    expect(screen.getByRole("separator", { name: "Ajustar ancho del chat" })).toBeTruthy();
+  });
+
+  it.each([
+    ["(width < 62.5rem)", "abajo"],
+    ["(width < 47.5rem)", "oculto"],
+  ])("con %s queda %s", async (consultaActiva, estado) => {
+    vi.stubGlobal(
+      "matchMedia",
+      vi.fn((consulta: string) => ({
+        matches: consulta === consultaActiva,
+        media: consulta,
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+      })),
+    );
+    prepararFetch();
+
+    montar("/calendario");
+    await screen.findByRole("heading", { name: "Calendario", level: 1 });
+
+    if (estado === "abajo") {
+      expect(await screen.findByRole("separator", { name: "Ajustar alto del chat" })).toBeTruthy();
+      expect(screen.queryByRole("button", { name: /^Mover el chat/ })).toBeNull();
+    } else {
+      expect(screen.queryByRole("region", { name: "Chat con Lara" })).toBeNull();
+      fireEvent.click(screen.getByRole("button", { name: "Lara" }));
+      expect(await screen.findByRole("button", { name: "Salir de pantalla completa" })).toBeTruthy();
+    }
+  });
+});

@@ -1,6 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { PanelLeft, X } from "lucide-react";
-import { Navigate, Route, Routes, useLocation } from "react-router";
+import { Navigate, Route, Routes, useLocation, useNavigate } from "react-router";
 import type { Usuario } from "../domain/Usuario";
 import { IniciarSesion } from "../application/use-cases/IniciarSesion";
 import { adaptadores, usarMocks } from "../infrastructure/composition";
@@ -20,8 +20,9 @@ import { IndicadorMock } from "./components/IndicadorMock";
 import { claseFoco } from "./components/foco";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "../components/ui/sheet";
 import { focoAplicable, type DestinoFocoBarra } from "./focoBarra";
+import { PanelChat, type ModoChat } from "./chat/PanelChat";
 import { ChatPage } from "./ChatPage";
-import { FinanzasChatPage } from "./FinanzasChatPage";
+import { FinanzasChatPanel } from "./FinanzasChatPanel";
 import { FinanzasGastosPage } from "./FinanzasGastosPage";
 import { FinanzasIngresosPage } from "./FinanzasIngresosPage";
 import { FinanzasInversionesPage } from "./FinanzasInversionesPage";
@@ -34,7 +35,7 @@ import { useHasRole } from "./useHasRole";
 import { tituloDeRuta, useTituloDocumento } from "./tituloDocumento";
 import { useFocoDevuelto } from "./useFocoDevuelto";
 import { usePreferenciasUi } from "./usePreferenciasUi";
-import { useBarraMini, useVistaEstrecha } from "./useVistaEstrecha";
+import { useBarraMini, useChatSoloAbajo, useVistaEstrecha } from "./useVistaEstrecha";
 
 const AgentesPage = lazy(() => import("./AgentesPage").then((m) => ({ default: m.AgentesPage })));
 const EstadoLabPage = lazy(() =>
@@ -69,6 +70,7 @@ const claseBotonBarra = `flex size-11 items-center justify-center rounded-pill h
  * buscador y secciones Inicio, Calendario, Documentos y Contabilidad.
  * @modified Daniel Tovar 2026-12-24 La barra queda con las secciones de la maqueta; Agentes y Estado del lab
  * pasan al menú del nombre (administración) y el botón «Lara» abre el chat.
+ * @modified Daniel Tovar 2026-12-24 Panel de chat acoplado, a pantalla completa u oculto.
  * @modified Daniel Tovar 2026-11-03 Sidebar de shadcn/ui (grupos Conversación/Finanzas/Agente/Pruebas, siempre
  * visibles, colapsable a iconos). El drawer móvil, la trampa de foco y el riel manual los resuelve ahora el
  * propio componente Sidebar (Sheet de Radix); se borró esa lógica propia.
@@ -165,8 +167,10 @@ function AppShellLayout({ usuario }: AppShellLayoutProps) {
   const { pathname } = useLocation();
   const estrecha = useVistaEstrecha();
   const mini = useBarraMini();
+  const chatSoloAbajo = useChatSoloAbajo();
+  const navigate = useNavigate();
   const { preferencias, cambiar } = usePreferenciasUi();
-  const { favoritos, barraOculta } = preferencias;
+  const { favoritos, barraOculta, chat } = preferencias;
   const [error, setError] = useState<string | null>(null);
   const [aparienciaAbierta, setAparienciaAbierta] = useState(false);
   const [menuMovil, setMenuMovil] = useState(false);
@@ -182,6 +186,10 @@ function AppShellLayout({ usuario }: AppShellLayoutProps) {
   const botonMenuMovil = useRef<HTMLButtonElement | null>(null);
   const botonOcultar = useRef<HTMLButtonElement | null>(null);
   const aparienciaEstabaAbierta = useRef(false);
+  const ultimaVista = useRef<string | null>(null);
+  const botonLara = useRef<HTMLButtonElement | null>(null);
+  const enfocarAccesoLara = useRef(false);
+  const [recargaFinanzas, setRecargaFinanzas] = useState(0);
   const focoMenuMovil = useFocoDevuelto(() => botonMenuMovil.current);
 
   useEffect(() => {
@@ -231,6 +239,66 @@ function AppShellLayout({ usuario }: AppShellLayoutProps) {
     setMenuMovil(false);
     setBuscando(true);
   }
+
+  const enChat = pathname === "/chat" || (pathname === "/finanzas/chat" && puedeVerFinanzas);
+  const chatDeFinanzas = puedeVerFinanzas && pathname.startsWith("/finanzas/");
+  const rutaDelChat = chatDeFinanzas ? "/finanzas/chat" : "/chat";
+
+  function modoDelChat(): ModoChat {
+    if (enChat) {
+      return "completo";
+    }
+    if (estrecha || !chat.visible) {
+      return "oculto";
+    }
+    return chatSoloAbajo ? "abajo" : chat.posicion;
+  }
+  const modoChat = modoDelChat();
+
+  // Cada chat se monta la primera vez que se muestra y ya no se desmonta: así no se corta una respuesta.
+  const [montados, setMontados] = useState({ orquestador: false, finanzas: false });
+  const visible = modoChat === "oculto" ? null : chatDeFinanzas ? "finanzas" : "orquestador";
+  if (visible && !montados[visible]) {
+    setMontados({ ...montados, [visible]: true });
+  }
+
+  useEffect(() => {
+    if (!enChat) {
+      ultimaVista.current = pathname;
+    }
+  }, [enChat, pathname]);
+
+  function cambiarChat(cambios: Partial<typeof chat>) {
+    cambiar({ chat: { ...chat, ...cambios } });
+  }
+
+  function salirDePantallaCompleta() {
+    navigate(ultimaVista.current ?? (chatDeFinanzas ? "/finanzas/resumen" : "/inicio"));
+  }
+
+  function ocultarChat() {
+    cambiarChat({ visible: false });
+    enfocarAccesoLara.current = true;
+    if (enChat) {
+      salirDePantallaCompleta();
+    }
+  }
+
+  function abrirChat() {
+    // En pantallas estrechas no hay panel acoplado: se abre a pantalla completa.
+    if (estrecha) {
+      navigate(rutaDelChat);
+      return;
+    }
+    cambiarChat({ visible: true });
+  }
+
+  useEffect(() => {
+    if (enfocarAccesoLara.current && modoChat === "oculto") {
+      botonLara.current?.focus();
+      enfocarAccesoLara.current = false;
+    }
+  }, [modoChat]);
 
   function alternarBarra(oculta: boolean) {
     cambiar({ barraOculta: oculta });
@@ -378,18 +446,24 @@ function AppShellLayout({ usuario }: AppShellLayoutProps) {
           barraEscritorio()
         )}
 
-        <div className={`flex min-h-0 min-w-0 flex-1 flex-col ${barraOculta && !estrecha ? "pl-14" : ""}`}>
-          <main
-            className="flex min-h-0 min-w-0 flex-1 flex-col outline-none"
-            id={idContenidoPrincipal}
-            ref={contenidoPrincipal}
-            tabIndex={-1}
-          >
-            {error && (
-              <p className="m-0 shrink-0 border-b border-border bg-surface-active px-4 py-3 text-sm text-danger sm:px-6" role="alert">
-                {error}
-              </p>
-            )}
+          <div className={`flex min-h-0 min-w-0 flex-1 flex-col ${barraOculta && !estrecha ? "pl-14" : ""}`}>
+            <main
+              className={`flex min-h-0 min-w-0 flex-1 outline-none ${modoChat === "derecha" ? "" : "flex-col"}`}
+              id={idContenidoPrincipal}
+              ref={contenidoPrincipal}
+              tabIndex={-1}
+            >
+              <div
+                className={`flex min-h-0 flex-1 flex-col ${modoChat === "derecha" ? "min-w-80" : "min-w-0"}`}
+                data-slot="vista"
+                hidden={modoChat === "completo"}
+                key={recargaFinanzas}
+              >
+                {error && (
+                  <p className="m-0 shrink-0 border-b border-border bg-surface-active px-4 py-3 text-sm text-danger sm:px-6" role="alert">
+                    {error}
+                  </p>
+                )}
             <Suspense fallback={<CargandoVista />}>
               <Routes>
                 <Route path="/" element={<Navigate replace to="/chat" />} />
@@ -401,7 +475,7 @@ function AppShellLayout({ usuario }: AppShellLayoutProps) {
                     path={`/${titulo.toLowerCase()}`}
                   />
                 ))}
-                <Route path="/chat" element={<ChatPage usuario={usuario} />} />
+                <Route path="/chat" element={null} />
                 <Route path="/estado" element={<EstadoLabPage />} />
                 <Route path="/agentes" element={protegido(puedeVerAgentes, <AgentesPage />)} />
                 <Route
@@ -414,7 +488,7 @@ function AppShellLayout({ usuario }: AppShellLayoutProps) {
                 />
                 <Route
                   path="/finanzas/chat"
-                  element={protegido(puedeVerFinanzas, <FinanzasChatPage />)}
+                  element={protegido(puedeVerFinanzas, null)}
                 />
                 <Route
                   path="/finanzas/gastos"
@@ -460,13 +534,37 @@ function AppShellLayout({ usuario }: AppShellLayoutProps) {
                 <Route path="*" element={<Navigate replace to="/chat" />} />
               </Routes>
             </Suspense>
-          </main>
-          <div className="flex shrink-0 items-center justify-end gap-2 px-3 empty:hidden">
-            {enFavoritos.length > 0 && <BarraFavoritos secciones={enFavoritos} />}
-            <AccesoLara finanzas={puedeVerFinanzas} />
+              </div>
+              <PanelChat
+                modo={modoChat}
+                movible={!chatSoloAbajo}
+                onCambiar={cambiarChat}
+                onOcultar={ocultarChat}
+                onPantallaCompleta={() => navigate(rutaDelChat)}
+                onSalirPantallaCompleta={salirDePantallaCompleta}
+                preferencias={chat}
+              >
+                {montados.orquestador && (
+                  <div className="flex min-h-0 flex-1 flex-col" hidden={chatDeFinanzas}>
+                    <ChatPage acoplado={modoChat !== "completo"} usuario={usuario} />
+                  </div>
+                )}
+                {montados.finanzas && (
+                  <div className="flex min-h-0 flex-1 flex-col" hidden={!chatDeFinanzas}>
+                    <FinanzasChatPanel
+                      finanzas={adaptadores.finanzas}
+                      onImportConfirmed={() => setRecargaFinanzas((n) => n + 1)}
+                    />
+                  </div>
+                )}
+              </PanelChat>
+            </main>
+            <div className="flex shrink-0 items-center justify-end gap-2 px-3 empty:hidden">
+              {enFavoritos.length > 0 && modoChat !== "completo" && <BarraFavoritos secciones={enFavoritos} />}
+              {modoChat === "oculto" && <AccesoLara botonRef={botonLara} onAbrir={abrirChat} />}
+            </div>
           </div>
         </div>
-      </div>
       <BuscadorSecciones
         abierto={buscando}
         focoAlternativo={() => botonMenuMovil.current}

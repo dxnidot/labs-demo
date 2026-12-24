@@ -3,7 +3,6 @@ import { Check } from "lucide-react";
 import ReactMarkdown, { type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
 import type { Mensaje } from "../domain/Mensaje";
-import { LaraLogo } from "./components/LaraLogo";
 
 const componentesMarkdown: Components = {
   h1: ({ children }) => <h1 className="mb-3 mt-5 text-2xl font-semibold">{children}</h1>,
@@ -84,6 +83,7 @@ interface MensajeConversacionProps {
  * @author Daniel Tovar
  * @since 2026-11-19
  * @modified Daniel Tovar 2026-12-24 Manrope, foco de 3px y acento de texto de la maqueta.
+ * @modified Daniel Tovar 2026-12-24 Burbujas de la maqueta, sin avatar.
  */
 export const MensajeConversacion = memo(function MensajeConversacion({
   mensaje,
@@ -91,17 +91,10 @@ export const MensajeConversacion = memo(function MensajeConversacion({
 }: MensajeConversacionProps) {
   return (
     <article
-      className={
-        mensaje.rol === "usuario"
-          ? "max-w-4/5 self-end rounded-card bg-surface-active px-4 py-3 text-body"
-          : "flex w-full gap-3.5 text-body leading-body"
-      }
+      className={`max-w-11/12 rounded-card px-3 py-2 ${
+        mensaje.rol === "usuario" ? "self-end bg-accent text-accent-ink" : "self-start bg-surface-active leading-body"
+      }`}
     >
-      {mensaje.rol === "agente" && (
-        <span className="inline-flex size-7.5 shrink-0 items-center justify-center rounded-button border border-border bg-surface">
-          <LaraLogo tamano={16} />
-        </span>
-      )}
       <div className="min-w-0 break-words">
         {mensaje.rol === "usuario" ? (
           <p className="m-0 whitespace-pre-wrap">{mensaje.texto}</p>

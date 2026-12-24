@@ -52,9 +52,10 @@ const sugerencias = [
  * @modified Daniel Tovar 2026-10-10 Eventos A2A y pasos del flujo determinista como mensajes "evento" (mockup 04).
  * @modified Daniel Tovar 2026-12-24 Muestra las superficies A2UI dentro de la conversación.
  * @modified Daniel Tovar 2026-12-24 La cabecera siempre ofrece chat nuevo y chats anteriores.
+ * @modified Daniel Tovar 2026-12-24 Variante acoplada para el panel: saludo en burbuja y composer compacto.
  * @modified Daniel Tovar 2026-11-19 Composer y mensajes en componentes propios (mensajes memoizados), adjuntar deshabilitado, cancelación del streaming al salir y aviso accesible al terminar.
  */
-export function ChatPage({ usuario }: { usuario: Usuario }) {
+export function ChatPage({ usuario, acoplado = false }: { usuario: Usuario; acoplado?: boolean }) {
   const {
     activeSessionId,
     refreshSessions,
@@ -290,9 +291,9 @@ export function ChatPage({ usuario }: { usuario: Usuario }) {
   return (
     <PageLayout
       cabecera={
-        <header className="flex min-h-15 flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b border-divider px-4 py-1 sm:px-6">
+        <header className={`flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b border-divider py-1 ${acoplado ? "px-3" : "min-h-15 px-4 sm:px-6"}`}>
           <div className="flex min-w-0 items-center gap-3">
-            {(mensajes.length > 0 || cargandoSesion) && (
+            {!acoplado && (mensajes.length > 0 || cargandoSesion) && (
               <>
                 <h1 className="m-0 truncate text-body font-medium">{sesionActiva?.titulo ?? "Nuevo chat"}</h1>
                 <span className="whitespace-nowrap rounded-pill border border-border bg-surface px-2.5 py-0.5 font-mono text-xs text-muted-foreground">
@@ -316,7 +317,7 @@ export function ChatPage({ usuario }: { usuario: Usuario }) {
           </div>
         </header>
       }
-      contenidoClassName="px-4 py-6 sm:px-6 sm:py-8"
+      contenidoClassName={acoplado ? "px-3 py-3" : "px-4 py-6 sm:px-6 sm:py-8"}
       contenidoProps={{
         "aria-label": "Conversación",
         // Durante el streaming no se anuncia cada fragmento; al terminar avisa la región de estado.
@@ -342,12 +343,17 @@ export function ChatPage({ usuario }: { usuario: Usuario }) {
       }
       libre
       pie={
-        mensajes.length > 0 || cargandoSesion ? (
-          <footer className="px-4 pb-4 sm:px-6 sm:pb-5">
+        acoplado || mensajes.length > 0 || cargandoSesion ? (
+          <footer className={acoplado ? "px-3 pb-3" : "px-4 pb-4 sm:px-6 sm:pb-5"}>
             <div className="mx-auto flex w-full max-w-190 flex-col gap-2.5">
               <ComposerChat
                 campoDeshabilitado={cargando || cargandoSesion}
-                className="flex flex-col gap-3 rounded-composer border border-border bg-surface py-3.5 pl-4 pr-3.5"
+                className={
+                  acoplado
+                    ? "flex items-center gap-2 rounded-pill border border-border bg-surface py-1 pl-4 pr-1"
+                    : "flex flex-col gap-3 rounded-composer border border-border bg-surface py-3.5 pl-4 pr-3.5"
+                }
+                compacto={acoplado}
                 envioDeshabilitado={cargando || cargandoSesion || !texto.trim()}
                 idAviso="aviso-proveedor-chat"
                 idCampo="mensaje-chat"
@@ -355,21 +361,44 @@ export function ChatPage({ usuario }: { usuario: Usuario }) {
                 onComposicion={alCambiarComposicion}
                 onEnviar={enviar}
                 onKeyDown={alPulsarTecla}
-                placeholder="Escribe a Lara…"
-                rows={2}
+                placeholder={acoplado ? "Pídele a Lara…" : "Escribe a Lara…"}
+                rows={acoplado ? 1 : 2}
                 texto={texto}
               />
               <AvisoProveedorModelo id="aviso-proveedor-chat" />
-              <p className="m-0 text-center text-xs text-faint">
-                Lara puede equivocarse. Verifica los datos importantes.
-              </p>
+              {!acoplado && (
+                <p className="m-0 text-center text-xs text-faint">
+                  Lara puede equivocarse. Verifica los datos importantes.
+                </p>
+              )}
             </div>
           </footer>
         ) : undefined
       }
     >
       <div className="mx-auto flex min-h-full w-full max-w-190 flex-col gap-6">
-        {mensajes.length === 0 && !cargandoSesion && (
+        {acoplado && mensajes.length === 0 && !cargandoSesion && (
+          <div className="flex flex-1 flex-col justify-between gap-3">
+            <p className="m-0 max-w-11/12 self-start rounded-card bg-surface-active px-3 py-2">
+              Hola, {usuario.username}. ¿En qué puedo ayudarte hoy?
+            </p>
+            <ul aria-label="Sugerencias" className="m-0 flex list-none flex-wrap gap-1.5 p-0">
+              {sugerencias.map((sugerencia) => (
+                <li key={sugerencia}>
+                  <button
+                    className={`min-h-11 rounded-pill border border-border px-3 text-left text-xs text-text-2 hover:bg-surface-hover ${claseFoco}`}
+                    onClick={() => setTexto(sugerencia)}
+                    type="button"
+                  >
+                    {sugerencia}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        {!acoplado && mensajes.length === 0 && !cargandoSesion && (
           <div className="m-auto flex w-full max-w-190 flex-col gap-7 py-6">
             <div className="flex items-center gap-3.5">
               <LaraLogo tamano={36} />

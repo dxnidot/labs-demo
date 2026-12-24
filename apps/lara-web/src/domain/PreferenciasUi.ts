@@ -1,9 +1,25 @@
 /** Secciones que se pueden marcar como favoritas (Inicio va siempre en la barra inferior). */
 export type SeccionFavorita = "finanzas" | "calendario" | "documentos" | "contabilidad";
 
+export type PosicionChat = "derecha" | "abajo";
+
+export interface PreferenciasChat {
+  visible: boolean;
+  posicion: PosicionChat;
+  /** Ancho en píxeles cuando está a la derecha. */
+  ancho: number;
+  /** Alto en píxeles cuando está abajo. */
+  alto: number;
+}
+
 export interface PreferenciasUi {
   favoritos: SeccionFavorita[];
   barraOculta: boolean;
+  chat: PreferenciasChat;
 }
 
-export const preferenciasUiPorDefecto: PreferenciasUi = { favoritos: [], barraOculta: false };
+export const preferenciasUiPorDefecto: PreferenciasUi = {
+  favoritos: [],
+  barraOculta: false,
+  chat: { visible: true, posicion: "derecha", ancho: 360, alto: 320 },
+};

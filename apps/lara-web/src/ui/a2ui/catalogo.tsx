@@ -5,13 +5,17 @@ import { z } from "zod";
 import { idCatalogoLara } from "../../domain/A2ui";
 import { EstadoVacio } from "../components/EstadoVacio";
 import { Button } from "../components/Button";
-import { Card } from "../components/Card";
 import { PuntoEstado } from "../components/PuntoEstado";
 import { formatearCelda, leerFilas, leerPuntos } from "./datos";
 
 const Tarjeta = createComponentImplementation(
   { name: "Card", schema: z.object({ child: CommonSchemas.Child }).strict() },
-  ({ props, buildChild }) => <Card>{props.child && buildChild(props.child)}</Card>,
+  ({ props, buildChild }) => (
+    <div className="flex min-w-0 flex-col gap-2 rounded-card border border-border bg-surface-hover p-3">
+      <span className="self-end rounded-pill bg-accent px-2 text-label font-bold text-accent-ink">A2UI</span>
+      {props.child && buildChild(props.child)}
+    </div>
+  ),
 );
 
 const Columna = createComponentImplementation(

@@ -4,9 +4,8 @@ import {
   useState,
   type ChangeEvent,
   type FormEvent,
-  type RefObject,
 } from "react";
-import { ArrowUp, FileText, Paperclip, X } from "lucide-react";
+import { ArrowUp, FileText, Paperclip } from "lucide-react";
 import ReactMarkdown, { type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
 import type { ActualizacionStreaming } from "../application/ports/AgentePort";
@@ -24,23 +23,10 @@ import { EstadoError } from "./components/EstadoError";
 import { IconButton } from "./components/IconButton";
 import { PageLayout } from "./components/PageLayout";
 import { useChatSessions } from "./useChatSessions";
-import { useTrampaFoco } from "./useTrampaFoco";
 
 interface FinanzasChatPanelProps {
-  /** Por defecto true: en pantallaCompleta siempre está visible. */
-  abierto?: boolean;
-  /** Por defecto false. Solo tiene sentido cuando no es pantallaCompleta (panel deslizante en angosto). */
-  drawer?: boolean;
   finanzas: FinanzasPort;
-  /** Se omite en pantallaCompleta: no hay nada que cerrar, la navegación la ofrece el sidebar. */
-  onCerrar?: () => void;
   onImportConfirmed: () => void;
-  /**
-   * Ruta propia (Chat de Finanzas) en vez de panel deslizante dentro de otra pantalla: ocupa todo el
-   * ancho, sin borde izquierdo ni botón de cerrar.
-   */
-  pantallaCompleta?: boolean;
-  panelRef?: RefObject<HTMLDivElement | null>;
 }
 
 interface ImportacionPendiente {
@@ -89,16 +75,9 @@ const componentesMarkdown: Components = {
  * @modified Daniel Tovar 2026-10-11 UI-12: modo pantallaCompleta para la ruta propia "Chat de Finanzas"
  * (antes solo panel deslizante dentro de FinanzasPage); props abierto/drawer/onCerrar/panelRef opcionales.
  * @modified Daniel Tovar 2026-12-24 Manrope, foco de 3px y acento de texto de la maqueta.
+ * @modified Daniel Tovar 2026-12-24 Vive dentro del panel de chat: se quitan el modo drawer y su botón de cerrar.
  */
-export function FinanzasChatPanel({
-  abierto = true,
-  drawer = false,
-  finanzas,
-  onCerrar,
-  onImportConfirmed,
-  pantallaCompleta = false,
-  panelRef,
-}: FinanzasChatPanelProps) {
+export function FinanzasChatPanel({ finanzas, onImportConfirmed }: FinanzasChatPanelProps) {
   const {
     enviarMensaje,
     finanzasSessionId,
@@ -122,9 +101,6 @@ export function FinanzasChatPanel({
   const sesionCargada = useRef<string | null>(null);
   const entradaArchivo = useRef<HTMLInputElement>(null);
   const hilo = useRef<HTMLDivElement>(null);
-  const panelInterno = useRef<HTMLDivElement | null>(null);
-  const refPanel = panelRef ?? panelInterno;
-  const cerrar = onCerrar ?? (() => {});
 
   useEffect(() => {
     if (!finanzasSessionId) {
@@ -166,8 +142,6 @@ export function FinanzasChatPanel({
       activa = false;
     };
   }, [finanzasSessionId, obtenerSesion, intentoSesion]);
-
-  useTrampaFoco(drawer && abierto, cerrar, refPanel);
 
   useEffect(() => {
     const lista = hilo.current;
@@ -310,30 +284,7 @@ export function FinanzasChatPanel({
   const preview = importacion?.preview ?? null;
 
   return (
-    <>
-      {drawer && abierto && (
-        <div
-          aria-hidden="true"
-          className="fixed inset-0 z-20 bg-bg/70"
-          data-testid="fondo-asistente"
-          onClick={cerrar}
-        />
-      )}
-      <div
-        aria-label="Asistente de finanzas"
-        aria-modal={drawer ? true : undefined}
-        className={
-          pantallaCompleta
-            ? "flex min-h-0 min-w-0 flex-1 flex-col bg-surface outline-none"
-            : `flex w-96 shrink-0 flex-col border-l border-border bg-surface outline-none ${
-                drawer ? "fixed inset-y-0 right-0 z-30 max-w-full" : "h-full"
-              }`
-        }
-        hidden={!abierto}
-        ref={refPanel}
-        role={pantallaCompleta ? undefined : drawer ? "dialog" : "complementary"}
-        tabIndex={-1}
-      >
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col">
         <PageLayout
           cabecera={
             <header className="flex h-15 shrink-0 items-center justify-between gap-2 border-b border-border pl-4.5 pr-3">
@@ -343,16 +294,6 @@ export function FinanzasChatPanel({
                   agente finanzas · confirma antes de guardar
                 </span>
               </div>
-              {!pantallaCompleta && (
-                <IconButton
-                  aria-label="Cerrar asistente"
-                  onClick={cerrar}
-                  tamano="compacto"
-                  tono="atenuado"
-                >
-                  <X aria-hidden="true" className="size-4.5" />
-                </IconButton>
-              )}
             </header>
           }
           contenidoProps={{
@@ -466,7 +407,7 @@ export function FinanzasChatPanel({
                 />
               ) : mensaje.rol === "usuario" ? (
                 <article
-                  className="max-w-11/12 self-end whitespace-pre-wrap rounded-card bg-surface-active px-3.5 py-2.5 text-sm leading-normal"
+                  className="max-w-11/12 self-end whitespace-pre-wrap rounded-card bg-accent px-3 py-2 text-sm leading-normal text-accent-ink"
                   key={`${mensaje.fecha.getTime()}-${index}`}
                 >
                   <p className="sr-only">Tú</p>
@@ -474,7 +415,7 @@ export function FinanzasChatPanel({
                 </article>
               ) : (
                 <article
-                  className="flex flex-col gap-2.5 wrap-break-word text-sm leading-body text-text"
+                  className="flex max-w-11/12 flex-col gap-2.5 self-start rounded-card bg-surface-active px-3 py-2 wrap-break-word text-sm leading-body text-text"
                   key={`${mensaje.fecha.getTime()}-${index}`}
                 >
                   <p className="sr-only">Lara</p>
@@ -548,7 +489,6 @@ export function FinanzasChatPanel({
           </div>
         </PageLayout>
       </div>
-    </>
   );
 }
 

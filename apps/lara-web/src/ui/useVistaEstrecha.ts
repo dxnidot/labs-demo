@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 // Cortes de la maqueta. El primero es el mismo que --breakpoint-shell de index.css (47.5rem = 760px).
 const consultaEstrecha = "(width < 47.5rem)";
 const consultaBarraMini = "(width < 56.25rem)";
+const consultaChatAbajo = "(width < 62.5rem)";
 
 function coincide(consulta: string): boolean {
   return typeof window.matchMedia === "function" && window.matchMedia(consulta).matches;
@@ -42,4 +43,13 @@ export function useVistaEstrecha(): boolean {
  */
 export function useBarraMini(): boolean {
   return useConsultaMedios(consultaBarraMini);
+}
+
+/**
+ * Indica si el chat debe ir abajo aunque se prefiera a la derecha (menos de 1000px).
+ * @author Daniel Tovar
+ * @since 2026-12-24
+ */
+export function useChatSoloAbajo(): boolean {
+  return useConsultaMedios(consultaChatAbajo);
 }

@@ -94,7 +94,7 @@ describe("estructura PageLayout por ruta", () => {
       montar(vista.ruta);
 
       await screen.findByRole("heading", { name: vista.titulo, level: 1 });
-      const principal = screen.getByRole("main");
+      const principal = screen.getByRole("main").querySelector<HTMLElement>('[data-slot="vista"]')!;
       expect(principal.querySelector('[data-slot="page-header"]')?.className).toContain(
         "shrink-0",
       );
