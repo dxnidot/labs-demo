@@ -32,7 +32,7 @@ import { InicioPage } from "./inicio/InicioPage";
 import { LoginPage } from "./LoginPage";
 import { CalendarioPage } from "./calendario/CalendarioPage";
 import { DocumentosPage } from "./documentos/DocumentosPage";
-import { SeccionPendientePage } from "./SeccionPendientePage";
+import { ContabilidadPage } from "./contabilidad/ContabilidadPage";
 import { ChatSessionsProvider } from "./useChatSessions";
 import { useHasRole } from "./useHasRole";
 import { tituloDeRuta, useTituloDocumento } from "./tituloDocumento";
@@ -79,6 +79,7 @@ const claseBotonBarra = `flex size-11 items-center justify-center rounded-pill h
  * @modified Daniel Tovar 2026-12-24 Pantalla Calendario.
  * @modified Daniel Tovar 2026-12-24 Pantalla Documentos.
  * @modified Daniel Tovar 2026-12-24 Pantalla Inicio, que pasa a ser la de entrada.
+ * @modified Daniel Tovar 2026-12-24 Boceto de Contabilidad.
  * @modified Daniel Tovar 2026-11-03 Sidebar de shadcn/ui (grupos Conversación/Finanzas/Agente/Pruebas, siempre
  * visibles, colapsable a iconos). El drawer móvil, la trampa de foco y el riel manual los resuelve ahora el
  * propio componente Sidebar (Sheet de Radix); se borró esa lógica propia.
@@ -491,13 +492,7 @@ function AppShellLayout({ usuario }: AppShellLayoutProps) {
                   />
                 <Route path="/calendario" element={protegido(puedeVerFinanzas, <CalendarioPage />)} />
                   <Route path="/documentos" element={protegido(puedeVerFinanzas, <DocumentosPage onPreguntar={preguntarPorDocumento} />)} />
-                  {["Contabilidad"].map((titulo) => (
-                  <Route
-                    element={protegido(puedeVerFinanzas, <SeccionPendientePage key={titulo} titulo={titulo} />)}
-                    key={titulo}
-                    path={`/${titulo.toLowerCase()}`}
-                  />
-                ))}
+                  <Route path="/contabilidad" element={protegido(puedeVerFinanzas, <ContabilidadPage />)} />
                 <Route path="/chat" element={null} />
                 <Route path="/estado" element={<EstadoLabPage />} />
                 <Route path="/agentes" element={protegido(puedeVerAgentes, <AgentesPage />)} />
