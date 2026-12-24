@@ -10,10 +10,16 @@ const SuperficieAgente = lazy(() =>
  * @author Daniel Tovar
  * @since 2026-12-24
  */
-export function SuperficieDiferida({ mensajes }: { mensajes: unknown[] }) {
+export function SuperficieDiferida({
+  mensajes,
+  onEnviar,
+}: {
+  mensajes: unknown[];
+  onEnviar?: (texto: string) => void;
+}) {
   return (
     <Suspense fallback={<AvisoCarga texto="Cargando contenido…" />}>
-      <SuperficieAgente mensajes={mensajes} />
+      <SuperficieAgente mensajes={mensajes} onEnviar={onEnviar} />
     </Suspense>
   );
 }

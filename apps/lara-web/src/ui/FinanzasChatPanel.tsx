@@ -175,16 +175,26 @@ export function FinanzasChatPanel({
     }
   }, [mensajes, importacion, estadoImportacion]);
 
-  async function enviar(event: FormEvent<HTMLFormElement>) {
+  function enviar(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const mensaje = texto.trim();
     if (!mensaje || cargandoChat || cargandoSesion || composicionActiva.current) {
       return;
     }
+    setTexto("");
+    void enviarTexto(mensaje);
+  }
 
+  /** Envío pedido por un botón A2UI: conserva el borrador y no se encima con otro envío. */
+  function enviarDesdeBoton(mensaje: string) {
+    if (!cargandoChat && !cargandoSesion) {
+      void enviarTexto(mensaje);
+    }
+  }
+
+  async function enviarTexto(mensaje: string) {
     setErrorChat(null);
     setCargandoChat(true);
-    setTexto("");
     setMensajes((actuales) => [
       ...actuales,
       { rol: "usuario", texto: mensaje, fecha: new Date() },
@@ -451,6 +461,7 @@ export function FinanzasChatPanel({
                 <SuperficieDiferida
                   key={`${mensaje.fecha.getTime()}-${index}`}
                   mensajes={mensaje.a2ui ?? []}
+                  onEnviar={enviarDesdeBoton}
                 />
               ) : mensaje.rol === "usuario" ? (
                 <article

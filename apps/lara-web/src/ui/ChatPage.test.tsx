@@ -4,6 +4,7 @@ import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Mensaje } from "../domain/Mensaje";
 import type { Usuario } from "../domain/Usuario";
+import { superficieEjemplo } from "../infrastructure/mocks/superficieEjemplo";
 import { ChatPage } from "./ChatPage";
 
 const usuario: Usuario = { id: "u1", username: "ana", roles: [], kcMenuRoles: [] };
@@ -126,6 +127,29 @@ describe("ChatPage · enviar un mensaje", () => {
 
     expect((await screen.findByRole("alert")).textContent).toBe("Se cortó la conexión.");
     expect(screen.queryByRole("button", { name: "Reintentar" })).toBeNull();
+  });
+});
+
+describe("ChatPage · botones de una superficie A2UI", () => {
+  it("envían su texto como mensaje y conservan el borrador", async () => {
+    chatFake.activeSessionId = "s1";
+    chatFake.obtenerSesion.mockResolvedValue([
+      { rol: "superficie", texto: "", fecha: new Date(), a2ui: superficieEjemplo("s") },
+    ]);
+    chatFake.enviarMensaje.mockImplementationOnce(async (_t, _s, onUpdate) => {
+      onUpdate({ tipo: "texto", operacion: "agregar", texto: "Tus pagos de ejemplo" });
+      return "s1";
+    });
+
+    montar();
+    const boton = await screen.findByRole("button", { name: "Ver próximos pagos" });
+    const campo = screen.getByRole<HTMLTextAreaElement>("textbox", { name: "Mensaje para Lara" });
+    fireEvent.change(campo, { target: { value: "borrador" } });
+    fireEvent.click(boton);
+
+    expect(await screen.findByText("Tus pagos de ejemplo")).toBeTruthy();
+    expect(chatFake.enviarMensaje.mock.calls[0][0]).toBe("¿Cuáles son mis próximos pagos?");
+    expect(campo.value).toBe("borrador");
   });
 });
 

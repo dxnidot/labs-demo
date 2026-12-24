@@ -1,11 +1,12 @@
 import { A2uiSurface } from "@a2ui/react";
-import type { ActionPayload } from "@a2ui/web_core";
 import { useEffect, useMemo, useRef } from "react";
+import { mensajeDeAccion } from "./acciones";
 import { crearSuperficies } from "./superficies";
 
 interface SuperficieAgenteProps {
   mensajes: unknown[];
-  onAccion?: (accion: ActionPayload) => void;
+  /** Recibe el texto que un botón pide enviar al chat. */
+  onEnviar?: (texto: string) => void;
 }
 
 /**
@@ -13,13 +14,19 @@ interface SuperficieAgenteProps {
  * @author Daniel Tovar
  * @since 2026-12-24
  */
-export function SuperficieAgente({ mensajes, onAccion }: SuperficieAgenteProps) {
-  const alActuar = useRef(onAccion);
+export function SuperficieAgente({ mensajes, onEnviar }: SuperficieAgenteProps) {
+  const alEnviar = useRef(onEnviar);
   useEffect(() => {
-    alActuar.current = onAccion;
+    alEnviar.current = onEnviar;
   });
   const superficies = useMemo(
-    () => crearSuperficies(mensajes, (accion) => alActuar.current?.(accion)),
+    () =>
+      crearSuperficies(mensajes, (accion) => {
+        const texto = mensajeDeAccion(accion);
+        if (texto) {
+          alEnviar.current?.(texto);
+        }
+      }),
     [mensajes],
   );
 

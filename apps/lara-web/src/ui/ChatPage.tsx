@@ -160,7 +160,15 @@ export function ChatPage({ usuario }: { usuario: Usuario }) {
     if (!mensaje || cargando || cargandoSesion || composicionActiva.current) {
       return;
     }
+    setTexto("");
     void enviarTexto(mensaje);
+  }
+
+  /** Envío pedido por un botón A2UI: conserva el borrador y no se encima con otro envío. */
+  function enviarDesdeBoton(mensaje: string) {
+    if (!cargando && !cargandoSesion) {
+      void enviarTexto(mensaje);
+    }
   }
 
   async function enviarTexto(mensaje: string) {
@@ -171,7 +179,6 @@ export function ChatPage({ usuario }: { usuario: Usuario }) {
     setOrigenError(null);
     setAnuncio("");
     setCargando(true);
-    setTexto("");
     seguirAlFinal.current = true;
     setMensajes((actuales) => [...actuales, { rol: "usuario", texto: mensaje, fecha: new Date() }]);
 
@@ -413,7 +420,9 @@ export function ChatPage({ usuario }: { usuario: Usuario }) {
         {mensajes.map((mensaje, index) => {
           const clave = `${mensaje.fecha.getTime()}-${index}`;
           if (mensaje.rol === "superficie") {
-            return <SuperficieDiferida key={clave} mensajes={mensaje.a2ui ?? []} />;
+            return (
+              <SuperficieDiferida key={clave} mensajes={mensaje.a2ui ?? []} onEnviar={enviarDesdeBoton} />
+            );
           }
           return mensaje.rol === "evento" ? (
             <MensajeEvento key={clave} mensaje={mensaje} />
