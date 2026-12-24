@@ -1,26 +1,26 @@
-import { Lock } from "lucide-react";
+import { CircleHelp, Send, Sparkles } from "lucide-react";
+import { usarMocks } from "../infrastructure/composition";
+import { useApariencia } from "./apariencia/useApariencia";
 import { claseFoco } from "./components/foco";
-import { LaraLogo } from "./components/LaraLogo";
-import { Pill } from "./components/Pill";
+import { IndicadorMock } from "./components/IndicadorMock";
+import { SelectorModo } from "./components/SelectorModo";
 import { useTituloDocumento } from "./tituloDocumento";
 
 interface LoginPageProps {
   comprobando: boolean;
+  redirigiendo: boolean;
   error: string | null;
   onLogin: () => void;
 }
 
-const datosLogin = [
-  ["Realm", "lab"],
-  ["Client", "lara-web"],
-  ["Flujo", "PKCE S256"],
-] as const;
+const datosLogin = ["realm: lab", "cliente: lara-web", "flujo: PKCE"];
 
-const areas = [
-  { nombre: "Agentes", color: "text-accent" },
-  { nombre: "Identidad", color: "text-highlight" },
-  { nombre: "Finanzas", color: "text-text-2" },
-] as const;
+function textoBoton(redirigiendo: boolean, error: string | null): string {
+  if (redirigiendo) {
+    return "Redirigiendo a Keycloak…";
+  }
+  return error ? "Reintentar" : "Continuar con Keycloak";
+}
 
 /**
  * Pantalla de login de Lara: un solo botón que redirige a Keycloak (sin formulario propio).
@@ -29,87 +29,88 @@ const areas = [
  * @modified Daniel Tovar 2026-09-30 Scroll propio en ventanas bajas (body no desplaza) y chip Finanzas con contraste AA.
  * @modified Daniel Tovar 2026-10-10 Renombra identificadores de Keycloak según ADR-0006.
  * @modified Daniel Tovar 2026-10-10 Título del documento "Iniciar sesión · Lara".
+ * @modified Daniel Tovar 2026-12-24 Rediseño de la maqueta: tarjeta de vidrio, selector de modo y estados
+ * normal, redirigiendo y error.
  */
-export function LoginPage({ comprobando, error, onLogin }: LoginPageProps) {
+export function LoginPage({ comprobando, redirigiendo, error, onLogin }: LoginPageProps) {
   useTituloDocumento("Iniciar sesión · Lara");
+  const { tema, cambiarTema } = useApariencia();
   return (
-    <div className="h-dvh overflow-y-auto bg-bg font-sans text-text">
-    <div className="grid min-h-full grid-cols-1 shell:grid-cols-[1.1fr_1fr]">
-      <main className="flex items-center justify-center px-6 py-12">
-        <div className="flex w-full max-w-100 flex-col gap-7">
-          <div className="flex flex-col gap-2.5">
-            <Pill className="self-start" mono>
-              LOCAL
-            </Pill>
-            <h1 className="m-0 text-3xl font-semibold tracking-tight">Inicia sesión</h1>
-            <p className="m-0 text-body text-muted-foreground">
-              Usa tu cuenta del realm lab. Te llevamos a Keycloak y regresas aquí con tu sesión
-              lista.
+    <div className="fondo-lara h-dvh overflow-y-auto font-sans text-text">
+      <main className="flex min-h-full flex-col items-center gap-4 p-4 sm:p-6">
+        <div className="self-end">
+          <SelectorModo onCambiar={cambiarTema} tema={tema} />
+        </div>
+        <section
+          aria-labelledby="titulo-login"
+          className="my-auto flex w-full max-w-100 flex-col gap-3.5 rounded-card border border-border bg-glass px-6 py-8 text-center shadow-card sm:px-8"
+        >
+          <span className="mx-auto flex size-13.5 items-center justify-center rounded-card bg-accent text-accent-ink">
+            <Sparkles aria-hidden="true" className="size-6.5" />
+          </span>
+          <div className="flex flex-col gap-1">
+            <h1 className="m-0 text-title font-extrabold" id="titulo-login">
+              Inicia sesión
+            </h1>
+            <p className="m-0 text-compact leading-normal text-text-2">
+              Entra a Lara para ver tus finanzas y hablar con tu asistente.
             </p>
           </div>
+          {error && (
+            <div
+              className="flex gap-2.5 rounded-inner border border-dashed border-border-strong bg-surface-hover p-3 text-left text-compact"
+              role="alert"
+            >
+              <CircleHelp aria-hidden="true" className="mt-0.5 size-4.5 shrink-0" />
+              <p className="m-0">
+                <strong>No pude contactar a Keycloak.</strong>
+                <br />
+                <span className="text-text-2">{error}</span>
+              </p>
+            </div>
+          )}
           <button
-            className={`flex min-h-12 items-center justify-center gap-2.5 rounded-button bg-accent text-body font-semibold text-accent-ink transition-colors hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-60 ${claseFoco}`}
-            disabled={comprobando}
+            aria-busy={redirigiendo}
+            className={`flex min-h-12 items-center justify-center gap-2.5 rounded-button bg-accent px-4 text-body font-bold text-accent-ink transition-colors hover:bg-accent-hover disabled:cursor-progress disabled:opacity-75 ${claseFoco}`}
+            disabled={comprobando || redirigiendo}
             onClick={onLogin}
             type="button"
           >
-            <Lock aria-hidden="true" className="size-4.5" />
-            Continuar con Keycloak
+            {redirigiendo ? (
+              <span aria-hidden="true" className="size-4 animate-spin rounded-full border-2 border-current border-r-transparent" />
+            ) : (
+              <Send aria-hidden="true" className="size-4.5" />
+            )}
+            {textoBoton(redirigiendo, error)}
           </button>
           {comprobando && (
-            <p className="m-0 text-compact text-muted-foreground" role="status">
+            <p className="m-0 text-compact text-text-2" role="status">
               Comprobando tu sesión…
             </p>
           )}
-          {error && (
-            <p className="m-0 rounded-card border border-border bg-surface px-4 py-3 text-compact text-danger" role="alert">
-              {error}
+          <p className="m-0 flex items-center justify-center gap-1.5 text-label tracking-normal text-text-2">
+            <CircleHelp aria-hidden="true" className="size-3.5 shrink-0" />
+            No escribes tu contraseña aquí: la pide Keycloak.
+          </p>
+          <details className="text-left text-compact text-text-2">
+            <summary className={`cursor-pointer py-3 font-semibold text-text ${claseFoco}`}>
+              ¿Problemas para entrar?
+            </summary>
+            <p className="m-0">
+              Si Keycloak no responde, enciende el laboratorio y recarga. Si tu cuenta no tiene permiso, pide
+              acceso a quien administra Lara.
             </p>
-          )}
-          <dl className="m-0 flex flex-col overflow-hidden rounded-button border border-border">
-            {datosLogin.map(([etiqueta, valor]) => (
-              <div
-                className="flex justify-between border-b border-border px-4 py-3 text-compact last:border-b-0"
-                key={etiqueta}
-              >
-                <dt className="text-muted-foreground">{etiqueta}</dt>
-                <dd className="m-0 font-mono">{valor}</dd>
-              </div>
-            ))}
-          </dl>
-          <p className="m-0 text-compact leading-normal text-faint">
-            ¿No carga el login? Revisa que Keycloak esté arriba en{" "}
-            <span className="font-mono text-accent">localhost:8080</span>.
-          </p>
-        </div>
-      </main>
-      <aside className="hidden flex-col justify-between border-l border-border bg-surface p-14 shell:flex">
-        <div className="flex items-center gap-3">
-          <LaraLogo tamano={32} />
-          <span className="text-stat font-semibold tracking-tight">Lara</span>
-        </div>
-        <div className="flex max-w-135 flex-col gap-5">
-          <p className="m-0 text-display font-medium leading-display tracking-tight">
-            Tus agentes, tu memoria y tus datos en un solo lugar.
-          </p>
-          <p className="m-0 text-heading leading-body text-muted-foreground">
-            Platica con el orquestador, revisa tu lab de identidad y lleva tus finanzas
-            personales, todo corriendo en tu PC.
-          </p>
-          <ul className="m-0 mt-2 flex list-none flex-wrap gap-2 p-0">
-            {areas.map((area) => (
-              <li
-                className={`rounded-pill bg-surface-active px-3.5 py-1.5 text-compact ${area.color}`}
-                key={area.nombre}
-              >
-                {area.nombre}
-              </li>
+          </details>
+          <ul className="m-0 flex list-none flex-wrap justify-center gap-3 border-t border-border p-0 pt-3 font-mono text-label tracking-normal text-text-2">
+            {datosLogin.map((dato) => (
+              <li key={dato}>{dato}</li>
             ))}
           </ul>
-        </div>
-        <p className="m-0 font-mono text-xs text-faint">labs-demo · entorno LOCAL</p>
-      </aside>
-    </div>
+          <div className="flex justify-center empty:hidden">
+            <IndicadorMock activo={usarMocks} />
+          </div>
+        </section>
+      </main>
     </div>
   );
 }

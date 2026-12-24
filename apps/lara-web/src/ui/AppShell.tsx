@@ -64,6 +64,7 @@ const iconoNav = "size-4.5 shrink-0";
  * @modified Daniel Tovar 2026-10-11 UI-12: FINANZAS es su propia sección del sidebar (mismo patrón que LABORATORIO),
  * ya no un item plano de PERSONAL. Gastos fijos se muda ahí, Inversiones es un desplegable con MX/USA y el chat
  * de Finanzas pasa de panel deslizante a ruta propia.
+ * @modified Daniel Tovar 2026-12-24 Estados de redirección y reintento del login.
  * @modified Daniel Tovar 2026-11-03 Sidebar de shadcn/ui (grupos Conversación/Finanzas/Agente/Pruebas, siempre
  * visibles, colapsable a iconos). El drawer móvil, la trampa de foco y el riel manual los resuelve ahora el
  * propio componente Sidebar (Sheet de Radix); se borró esa lógica propia.
@@ -72,6 +73,15 @@ export function AppShell() {
   const [usuario, setUsuario] = useState<Usuario | null>(null);
   const [comprobando, setComprobando] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [redirigiendo, setRedirigiendo] = useState(false);
+  const comprobacionFallo = useRef(false);
+
+  useEffect(() => {
+    // Si se vuelve desde Keycloak con "atrás", el navegador puede restaurar la página con el giro puesto.
+    const alRestaurar = () => setRedirigiendo(false);
+    window.addEventListener("pageshow", alRestaurar);
+    return () => window.removeEventListener("pageshow", alRestaurar);
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -84,7 +94,8 @@ export function AppShell() {
       })
       .catch(() => {
         if (active) {
-          setError("No se pudo conectar con Keycloak. Revisa que esté arriba en localhost:8080.");
+          comprobacionFallo.current = true;
+          setError("Revisa que el servicio esté encendido en localhost:8080 e inténtalo de nuevo.");
         }
       })
       .finally(() => {
@@ -98,14 +109,28 @@ export function AppShell() {
   }, []);
 
   function continuarConKeycloak() {
+    // Sin comprobación inicial, keycloak-js no quedó listo: solo una recarga lo reintenta.
+    if (comprobacionFallo.current) {
+      window.location.reload();
+      return;
+    }
     setError(null);
+    setRedirigiendo(true);
     iniciarSesion.login().catch(() => {
-      setError("No se pudo abrir el login de Keycloak. Revisa que esté arriba en localhost:8080.");
+      setRedirigiendo(false);
+      setError("No se pudo abrir su pantalla de acceso. Revisa que esté arriba en localhost:8080.");
     });
   }
 
   if (!usuario) {
-    return <LoginPage comprobando={comprobando} error={error} onLogin={continuarConKeycloak} />;
+    return (
+      <LoginPage
+        comprobando={comprobando}
+        error={error}
+        onLogin={continuarConKeycloak}
+        redirigiendo={redirigiendo}
+      />
+    );
   }
 
   return (

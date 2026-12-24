@@ -113,7 +113,7 @@ describe("login", () => {
 
     const alerta = await screen.findByRole("alert");
     expect(alerta.textContent).toContain("Keycloak");
-    expect(screen.getByRole("button", { name: "Continuar con Keycloak" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Reintentar" })).toBeTruthy();
   });
 
   it("con sesión muestra el shell y cerrar sesión llama a logout", async () => {
