@@ -59,10 +59,7 @@ Transversal: usar el `traceId` del contexto, roles desde Keycloak y logs sin dat
 
 ## 5. Pendientes de seguridad
 
-- Arrancar siempre la API del agente con `orquestador.api:create_app`.
-- Cliente `finanzas-agent`: definir dónde se guarda su secreto y cada cuánto se rota.
-- `kc-finanzas`: añadir la validación de audiencia del token.
-- Agente: comprobar `user_id` contra `sub` antes de llamar a `kc-finanzas`.
+Las notas viven en `agents/README.md`, que llega a `master` con el PR #9. Aquí no se repiten.
 
 ## 6. Pendientes de la interfaz
 
