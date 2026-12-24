@@ -1,5 +1,6 @@
 import { EstadoError } from "./components/EstadoError";
 import { PageLayout } from "./components/PageLayout";
+import { PestanasFinanzas } from "./PestanasFinanzas";
 import { FinanzasCargando } from "./FinanzasCargando";
 import { FinanzasEncabezadoAcciones } from "./FinanzasEncabezadoAcciones";
 import { textoActualizado } from "./finanzasFormato";
@@ -11,6 +12,7 @@ import { useResumenFinanciero } from "./useResumenFinanciero";
  * Antes era la pestaña "Gastos" de una sola página; ahora es su propia ruta del sidebar.
  * @author Daniel Tovar
  * @since 2026-10-11
+ * @modified Daniel Tovar 2026-12-24 Pestañas de Finanzas: las pantallas ya no cuelgan de la barra.
  */
 export function FinanzasGastosPage() {
   const { cargando, datos, error, minutos, moneda, periodo, reintentar, setMoneda, setPeriodo } =
@@ -27,6 +29,7 @@ export function FinanzasGastosPage() {
         />
       }
       anchoColumna
+      pestanas={<PestanasFinanzas />}
       subtitulo={textoActualizado(minutos)}
       titulo="Finanzas"
     >

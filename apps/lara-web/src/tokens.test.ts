@@ -57,16 +57,17 @@ describe("tokens de index.css en los componentes", () => {
     }
   });
 
-  it("define --font-sans (IBM Plex Sans por defecto) y --font-mono (IBM Plex Mono)", () => {
+  it("define Manrope por defecto, IBM Plex como opción y mono del sistema para datos técnicos", () => {
     const css = readFileSync(new URL("./index.css", import.meta.url), "utf8");
-    expect(css).toMatch(/--font-sans:\s*"IBM Plex Sans"/);
-    expect(css).toMatch(/--font-mono:\s*"IBM Plex Mono"/);
-    expect(css).toMatch(/:root\[data-font="ibm-plex-mono"\]\s*\{\s*--font-sans:\s*var\(--font-mono\)/);
+    expect(css).toMatch(/--font-sans:\s*"Manrope Variable"/);
+    expect(css).toMatch(/--font-mono:\s*ui-monospace/);
+    expect(css).toMatch(/:root\[data-font="ibm-plex-sans"\]\s*\{\s*--font-sans:\s*"IBM Plex Sans"/);
+    expect(css).toMatch(/:root\[data-font="ibm-plex-mono"\]\s*\{\s*--font-sans:\s*"IBM Plex Mono"/);
   });
 
   it("hay una regla global de foco visible con el token accent y una de movimiento reducido", () => {
     const css = readFileSync(new URL("./index.css", import.meta.url), "utf8");
-    expect(css).toMatch(/:focus-visible\s*\{[^}]*outline:\s*2px solid var\(--color-accent\)/);
+    expect(css).toMatch(/:focus-visible\s*\{[^}]*outline:\s*3px solid var\(--color-accent-text\)/);
     expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\)/);
     expect(css).toMatch(/animation:\s*none !important/);
   });

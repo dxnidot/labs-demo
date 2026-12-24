@@ -43,7 +43,7 @@ Transversal: usar el `traceId` del contexto, roles desde Keycloak y logs sin dat
 
 ## 3. Notas para después
 
-- **Selector de color deslizable:** hoy es un `input range` y una fila con scroll hechos a mano. Buscar componentes ya probados (selector de color accesible, carrusel con scroll horizontal) para mejorar teclado, lector de pantalla y táctil. Revisar versión, licencia y doc oficial antes de elegir.
+- **Selector de color:** resuelto con `RadioGroup` y `Slider` de Radix (paquete `radix-ui`, MIT), dentro de una fila con scroll nativo. Falta probarlo con lector de pantalla y en un teléfono real.
 - **Íconos por tarjeta:** usar más íconos en general. Al registrar una tarjeta, detectar el emisor y mostrar su ícono. **Ojo con las reglas del repo público:** no van nombres de bancos ni logos reales. En el repo, íconos genéricos con color; los logos reales serían archivos locales ignorados por Git. Detectar el emisor por los primeros dígitos necesita una tabla de rangos: verificar con fuente oficial.
 - **Estados de cuenta:** automatizar su lectura es la base de Finanzas y de Contabilidad. Los reales son sensibles: solo archivos ficticios en el repo.
 - **Situación fiscal:** para saber qué se puede facturar hace falta un registro inicial («perfil fiscal»). Lara organiza y recuerda; las reglas fiscales las valida una persona contadora o la fuente oficial, y cada regla indica de dónde salió.
@@ -53,6 +53,22 @@ Transversal: usar el `traceId` del contexto, roles desde Keycloak y logs sin dat
 
 ## 4. Pendientes de decisión
 
-- La maqueta guarda sus preferencias con `localStorage` (clave `lara.maqueta3`) solo para demostrar. En la app real las reglas solo permiten `lara.fuente` y `lara.tema`; la propuesta es guardarlas en el backend.
-- Elegir qué pantalla se construye primero: Finanzas, Calendario o Documentos.
-- Pantallas por diseñar: Login, estados (cargando, vacío, error, sin permiso), catálogo A2UI (administrador), móvil.
+- Color en el login tras recargar: sigue la propuesta `lara.color` del punto 3, sin aprobar. Hoy se ve Grafito.
+- Órdenes de Lara para Inicio y Calendario: hoy solo mueven widgets de Finanzas.
+- Estados (cargando, vacío, error, sin permiso), catálogo A2UI (administrador) y móvil siguen sin diseño en la maqueta.
+
+## 5. Pendientes de seguridad
+
+Las notas viven en `agents/README.md`, que llega a `master` con el PR #9. Aquí no se repiten.
+
+## 6. Pendientes de la interfaz
+
+- **Chats anteriores y mensajes guardados en el panel:** bloqueados hasta que se integre el cambio previo en `agents/`.
+- **Pruebas que faltan:** lector de pantalla, teléfono real y los flujos con el agente y `kc-finanzas` reales. `axe-core` no reporta fallos en las pantallas en modo mock.
+- **Historial de órdenes:** las órdenes sobre widgets, modo y color no llegan al agente y no quedan en la conversación guardada.
+- **Tipo de cambio del widget Total:** en el mock es fijo y ficticio (17.50). Falta definir el origen real; candidato a verificar: el tipo de cambio que publica Banco de México, consultado desde el backend.
+- **Resumen anual y de por vida:** `kc-finanzas` solo calcula meses. Falta un endpoint que, para un año o todo lo registrado y por moneda, devuelva primer mes con datos, ingresos, gastos, «te queda», gasto por categoría y la serie (por mes en un año, por semestre en el total). Hoy solo lo calcula el mock.
+- **Pagos a meses:** falta registrar concepto, tarjeta, tipo, mensualidad en curso, plazo, importe y día de cargo.
+- **Inicio:** faltan patrimonio, presupuesto mensual y saldo por tarjeta.
+- **Presupuesto por categoría:** la maqueta lo muestra, pero no hay presupuestos en el backend; no se inventan cifras.
+- **Documentos e inversiones:** no hay servicio ni importador todavía.

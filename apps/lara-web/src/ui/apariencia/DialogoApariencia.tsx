@@ -25,7 +25,7 @@ function GrupoOpciones({ etiqueta, name, onElegir, opciones, seleccionada }: Gru
       <legend className="mb-2 p-0 font-mono text-label text-faint">{etiqueta}</legend>
       {opciones.map((opcion) => (
         <label
-          className="flex min-h-11 cursor-pointer items-center gap-3 rounded-button border border-border px-3 text-sm text-text-2 has-checked:bg-surface-active has-checked:text-text has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent"
+          className="flex min-h-11 cursor-pointer items-center gap-3 rounded-button border border-border px-3 text-sm text-text-2 has-checked:bg-surface-active has-checked:text-text has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent-text"
           key={opcion.id}
         >
           <input
@@ -47,6 +47,7 @@ function GrupoOpciones({ etiqueta, name, onElegir, opciones, seleccionada }: Gru
  * Diálogo modal "Apariencia": elige el tema (lara.tema) y la fuente de la interfaz (lara.fuente).
  * @author Daniel Tovar
  * @since 2026-10-10
+ * @modified Daniel Tovar 2026-12-24 Manrope, foco de 3px y acento de texto de la maqueta.
  */
 export function DialogoApariencia({ onCerrar }: DialogoAparienciaProps) {
   const panel = useRef<HTMLDivElement | null>(null);
@@ -99,7 +100,7 @@ export function DialogoApariencia({ onCerrar }: DialogoAparienciaProps) {
           seleccionada={fuente}
         />
         <p className="m-0 text-compact text-faint">
-          Los datos técnicos (puertos, ids, SQL) siempre se muestran en IBM Plex Mono.
+          Los datos técnicos (puertos, ids, SQL) siempre se muestran en la fuente monoespaciada del sistema.
         </p>
       </div>
     </div>

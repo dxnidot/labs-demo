@@ -14,7 +14,7 @@ interface PillProps {
 }
 
 const toneClasses: Record<PillTone, string> = {
-  accent: "text-accent",
+  accent: "text-accent-text",
   ok: "text-ok",
   warn: "text-warn",
   danger: "text-danger",
@@ -25,6 +25,7 @@ const toneClasses: Record<PillTone, string> = {
  * @author Daniel
  * @since 2026-09-30
  * @modified Daniel Tovar 2026-10-10 Reduce los 6 tonos a los 4 distinguibles y añade contorno y mono.
+ * @modified Daniel Tovar 2026-12-24 Manrope, foco de 3px y acento de texto de la maqueta.
  */
 export function Pill({
   tone = "accent",

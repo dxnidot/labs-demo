@@ -26,7 +26,7 @@ const contenido: Record<CuentaId, { etiqueta: string; titulo: string; descripcio
     etiqueta: "USD · admite fracciones",
     titulo: "Aún no hay portafolio de la cuenta USA",
     descripcion:
-      "Igual que en MX: adjunta el estado de cuenta en el asistente. Los montos en USD nunca se suman con los de MXN.",
+      "Igual que en MX: adjunta el estado de cuenta en el asistente. Los montos en USD no se mezclan con los de MXN: solo el widget Total los convierte, con el tipo de cambio a la vista.",
     puntos: [
       "Bloques de crecimiento y defensa con su peso objetivo",
       "Reparto del efectivo disponible en fracciones",
@@ -47,6 +47,7 @@ interface FinanzasInversionesTabProps {
  * @since 2026-09-30
  * @modified Daniel Tovar 2026-10-10 Una sola pestaña con selector MX | USA (antes Trading MX y Trading USA).
  * @modified Daniel Tovar 2026-10-11 UI-12: cuenta por prop y ruta propia (antes ?mercado=), sidebar con Inversiones desplegable.
+ * @modified Daniel Tovar 2026-12-24 El texto de USA menciona el widget Total.
  */
 export function FinanzasInversionesTab({ cuenta }: FinanzasInversionesTabProps) {
   const texto = contenido[cuenta];

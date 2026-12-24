@@ -1,3 +1,4 @@
+@import "@fontsource-variable/manrope";
 @import "@fontsource/ibm-plex-sans/latin-400.css";
 @import "@fontsource/ibm-plex-sans/latin-500.css";
 @import "@fontsource/ibm-plex-sans/latin-600.css";
@@ -25,122 +26,473 @@
 }
 
 @theme {
-  --color-neutral-50: #fafafa;
-  --color-neutral-100: #f5f5f5;
-  --color-neutral-200: #e6e6e6;
-  --color-neutral-300: #d6d6d6;
-  --color-neutral-400: #a5a5a5;
-  --color-neutral-500: #767676;
-  --color-neutral-600: #575757;
-  --color-neutral-700: #434343;
-  --color-neutral-800: #292929;
-  --color-neutral-900: #131416;
-  --color-neutral-950: #0a0c0e;
-  /* Paleta pedida: claro en azules (fondo, blanco, azul brillante); oscuro en gris pizarra + cian/rosa/lavanda. */
-  --color-azul-claro: #e9f1fa;
-  --color-azul-claro-hover: #d3e6f5;
-  --color-azul-claro-borde: #c7dcec;
-  --color-azul-claro-borde-fuerte: #9fbfd9;
-  /* Tal cual lo pediste: solo sirve como FONDO (con tinta oscura) o decorativo (chart-5, que siempre
-     lleva etiqueta en texto) — como texto puro da 2.64:1 sobre blanco (se necesita 4.5:1). */
-  --color-azul-brillante: #00abe4;
-  /* Mismo matiz, oscurecido: el que carga el texto/accent/botones donde sí hace falta leerlo. */
-  --color-azul-oscuro: #006786;
-  --color-azul-hover: #007a9e;
-  --color-azul-chart-2: #0086b0;
-  --color-azul-chart-4: #004f66;
-  --color-azul-chart-5: #003347;
-  --color-texto-claro: #2b3a44;
-
-  /* Oscuro provisional (monocromo), mientras se decide algo definitivo: negro carbón + grises. */
-  --color-mono-bg: #121212;
-  --color-mono-hover: #1e1e1e;
-  --color-mono-borde: #444444;
-  --color-mono-borde-fuerte: #5a5a5a;
-  --color-mono-texto: #e0e0e0;
-  --color-mono-texto-2: #b0b0b0;
-  --color-mono-acento: #888888;
-  --color-mono-acento-hover: #a0a0a0;
-  --color-mono-ink: #121212;
-  --color-mono-muted-sobre-acento: #1a1a1a;
-  --color-mono-chart-1: #d0d0d0;
-  --color-mono-chart-2: #b0b0b0;
-  --color-mono-chart-4: #707070;
-  --color-mono-chart-5: #505050;
-  /* Borde de controles: un solo valor en ambos temas, ajustado para leerse sobre blanco/azul claro
-     y sobre el gris carbón oscuro (ver src/contraste.test.ts). */
-  --color-borde-control-claro: #6b6b6b;
-  --color-borde-control-oscuro: var(--color-mono-acento);
   /*
-   * Tokens semánticos: light-dark(claro, oscuro). Requiere color-scheme (ver :root).
+   * Grafito (paleta 7 de docs/design/lara/maqueta), la de por defecto; las demás redefinen estas
+   * variables en los bloques :root[data-color] del final de la sección. "vidrio" es translúcido; "superficie" es ese
+   * mismo vidrio ya mezclado con el fondo, para lo que necesita ser opaco (menús, paneles).
    */
-  --color-bg: light-dark(var(--color-azul-claro), var(--color-mono-bg));
-  --color-sidebar: light-dark(var(--color-neutral-50), var(--color-mono-bg));
-  --color-surface: light-dark(var(--color-neutral-50), var(--color-mono-bg));
-  --color-surface-hover: light-dark(var(--color-azul-claro-hover), var(--color-mono-hover));
-  --color-surface-active: light-dark(var(--color-azul-claro-hover), var(--color-mono-hover));
-  --color-border: light-dark(var(--color-azul-claro-borde), var(--color-mono-borde));
-  --color-divider: light-dark(var(--color-azul-claro-borde), var(--color-mono-borde));
-  --color-border-strong: light-dark(var(--color-azul-claro-borde-fuerte), var(--color-mono-borde-fuerte));
-  /* Borde de controles (inputs, composer, radios) y pista del switch apagado: >= 3:1 sobre la superficie. */
-  --color-border-control: light-dark(var(--color-borde-control-claro), var(--color-borde-control-oscuro));
-  --color-control-off: light-dark(var(--color-borde-control-claro), var(--color-borde-control-oscuro));
-  --color-text: light-dark(var(--color-neutral-950), var(--color-mono-texto));
-  --color-text-2: light-dark(var(--color-texto-claro), var(--color-mono-texto-2));
-  --color-muted: light-dark(var(--color-azul-oscuro), var(--color-mono-acento));
-  --color-faint: light-dark(var(--color-azul-oscuro), var(--color-mono-acento));
-  --color-accent: light-dark(var(--color-azul-oscuro), var(--color-mono-acento));
-  --color-accent-hover: light-dark(var(--color-azul-hover), var(--color-mono-acento-hover));
-  --color-accent-ink: light-dark(var(--color-neutral-50), var(--color-mono-ink));
-  --color-highlight: light-dark(var(--color-azul-oscuro), var(--color-mono-acento));
-  --color-highlight-ink: light-dark(var(--color-neutral-50), var(--color-mono-ink));
-  --color-highlight-muted: light-dark(var(--color-azul-claro-hover), var(--color-mono-muted-sobre-acento));
-  --color-chart-1: light-dark(var(--color-azul-chart-5), var(--color-mono-chart-1));
-  --color-chart-2: light-dark(var(--color-azul-chart-4), var(--color-mono-chart-2));
-  --color-chart-3: light-dark(var(--color-azul-oscuro), var(--color-mono-acento));
-  --color-chart-4: light-dark(var(--color-azul-chart-2), var(--color-mono-chart-4));
-  --color-chart-5: light-dark(var(--color-azul-brillante), var(--color-mono-chart-5));
-  --color-ok: light-dark(var(--color-azul-oscuro), var(--color-mono-acento));
-  --color-warn: light-dark(var(--color-neutral-600), var(--color-neutral-400));
-  --color-danger: light-dark(var(--color-neutral-900), var(--color-neutral-300));
+  --color-fondo-claro: #ebf1f9;
+  --color-fondo-oscuro: #060c14;
+  --color-superficie-claro: #fafbfd;
+  --color-superficie-oscuro: #151b22;
+  --color-suave-claro: #dce2eb;
+  --color-suave-oscuro: #161c24;
+  --color-brillo-1-claro: #c9ddf7;
+  --color-brillo-1-oscuro: #10366c;
+  --color-brillo-2-claro: #d8d5f6;
+  --color-brillo-2-oscuro: #0f3d47;
+  --color-tinta-claro: #0e1a2a;
+  --color-tinta-oscuro: #e7eef9;
+  --color-tinta-2-claro: #435670;
+  --color-tinta-2-oscuro: #a9b5c6;
+  --color-acento-claro: #1f2937;
+  --color-acento-oscuro: #e5e7eb;
+  --color-acento-hover-claro: #374151;
+  --color-acento-hover-oscuro: #ffffff;
+  --color-acento-ink-claro: #ffffff;
+  --color-acento-ink-oscuro: #111827;
+  --color-acento-muted-claro: #d1d5db;
+  --color-acento-muted-oscuro: #374151;
+  --color-acento-2-claro: #0f766e;
+  --color-acento-2-oscuro: #5eead4;
+  --color-exito-claro: #0b625b;
+  --color-exito-oscuro: #5eead4;
+  --color-acento-texto-claro: #1f2937;
+  --color-acento-texto-oscuro: #e5e7eb;
+  --color-control-claro: #64748b;
+  --color-control-oscuro: #6b7a90;
+  --color-aviso-claro: #4b5563;
+  --color-aviso-oscuro: #a5b0c0;
+  --color-peligro-claro: #111827;
+  --color-peligro-oscuro: #d1d5db;
+  --color-serie-3-claro: #b45309;
+  --color-serie-3-oscuro: #fbbf24;
+  --color-serie-4-claro: #6d28d9;
+  --color-serie-4-oscuro: #a78bfa;
+  --color-serie-5-claro: #0e7490;
+  --color-serie-5-oscuro: #67e8f9;
+  --color-vidrio-claro: rgb(255 255 255 / 0.74);
+  --color-vidrio-oscuro: rgb(255 255 255 / 0.06);
+  --color-linea-claro: rgb(20 20 40 / 0.12);
+  --color-linea-oscuro: rgb(255 255 255 / 0.12);
+  --color-linea-fuerte-claro: rgb(20 20 40 / 0.24);
+  --color-linea-fuerte-oscuro: rgb(255 255 255 / 0.24);
+  /* Tokens semánticos: light-dark(claro, oscuro). Requiere color-scheme (ver :root). */
+  --color-bg: light-dark(var(--color-fondo-claro), var(--color-fondo-oscuro));
+  --color-surface: light-dark(var(--color-superficie-claro), var(--color-superficie-oscuro));
+  --color-surface-hover: light-dark(var(--color-suave-claro), var(--color-suave-oscuro));
+  --color-surface-active: light-dark(var(--color-suave-claro), var(--color-suave-oscuro));
+  --color-glass: light-dark(var(--color-vidrio-claro), var(--color-vidrio-oscuro));
+  --color-glow-1: light-dark(var(--color-brillo-1-claro), var(--color-brillo-1-oscuro));
+  --color-glow-2: light-dark(var(--color-brillo-2-claro), var(--color-brillo-2-oscuro));
+  --color-border: light-dark(var(--color-linea-claro), var(--color-linea-oscuro));
+  --color-divider: light-dark(var(--color-linea-claro), var(--color-linea-oscuro));
+  --color-border-strong: light-dark(var(--color-linea-fuerte-claro), var(--color-linea-fuerte-oscuro));
+  --color-border-control: light-dark(var(--color-control-claro), var(--color-control-oscuro));
+  --color-control-off: light-dark(var(--color-control-claro), var(--color-control-oscuro));
+  --color-text: light-dark(var(--color-tinta-claro), var(--color-tinta-oscuro));
+  --color-text-2: light-dark(var(--color-tinta-2-claro), var(--color-tinta-2-oscuro));
+  --color-muted: light-dark(var(--color-tinta-2-claro), var(--color-tinta-2-oscuro));
+  --color-faint: light-dark(var(--color-tinta-2-claro), var(--color-tinta-2-oscuro));
+  --color-accent: light-dark(var(--color-acento-claro), var(--color-acento-oscuro));
+  --color-accent-hover: light-dark(var(--color-acento-hover-claro), var(--color-acento-hover-oscuro));
+  --color-accent-ink: light-dark(var(--color-acento-ink-claro), var(--color-acento-ink-oscuro));
+  /* Acento usado como texto, ícono, foco o serie; en los tonos pastel difiere de --color-accent. */
+  --color-accent-text: light-dark(var(--color-acento-texto-claro), var(--color-acento-texto-oscuro));
+  --color-accent-2: light-dark(var(--color-acento-2-claro), var(--color-acento-2-oscuro));
+  --color-highlight: light-dark(var(--color-acento-claro), var(--color-acento-oscuro));
+  --color-highlight-ink: light-dark(var(--color-acento-ink-claro), var(--color-acento-ink-oscuro));
+  --color-highlight-muted: light-dark(var(--color-acento-muted-claro), var(--color-acento-muted-oscuro));
+  --color-chart-1: light-dark(var(--color-acento-texto-claro), var(--color-acento-texto-oscuro));
+  --color-chart-2: light-dark(var(--color-acento-2-claro), var(--color-acento-2-oscuro));
+  --color-chart-3: light-dark(var(--color-serie-3-claro), var(--color-serie-3-oscuro));
+  --color-chart-4: light-dark(var(--color-serie-4-claro), var(--color-serie-4-oscuro));
+  --color-chart-5: light-dark(var(--color-serie-5-claro), var(--color-serie-5-oscuro));
+  --color-ok: light-dark(var(--color-exito-claro), var(--color-exito-oscuro));
+  --color-warn: light-dark(var(--color-aviso-claro), var(--color-aviso-oscuro));
+  --color-danger: light-dark(var(--color-peligro-claro), var(--color-peligro-oscuro));
 
-  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  /* Hoja de documento y bloque de código: siempre claros u oscuros, como el papel y un editor. */
+  --color-paper: #ffffff;
+  --color-paper-ink: #1c1917;
+  --color-paper-muted: #57534e;
+  --color-paper-line: #e7e5e4;
+  --color-code: #1e1e24;
+  --color-code-ink: #e7e5e4;
+
+  --font-sans: "Manrope Variable", ui-sans-serif, system-ui, sans-serif;
+  /* Datos técnicos: mono del sistema, como en la maqueta. */
+  --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
 
   /* Escala tipográfica de la guía (README > Tipografía) y de las maquetas. */
   --text-label: 0.6875rem;
   --text-label--letter-spacing: 0.08em;
-  --text-compact: 0.8125rem;
-  --text-body: 0.9375rem;
+  --text-sm: 0.8125rem;
+  --text-compact: 0.75rem;
+  --text-body: 0.8125rem;
   --text-body--line-height: 1.6;
   --text-heading: 1.0625rem;
-  --text-brand: 1.1875rem;
-  --text-stat: 1.375rem;
-  --text-title: 1.625rem;
+  --text-brand: 1.3125rem;
+  --text-stat: 1.75rem;
+  --text-title: 1.5625rem;
+  --text-login: 1.6875rem;
   --text-hero: 2.125rem;
   --text-display: 2.75rem;
   --leading-body: 1.6;
   --leading-display: 1.1;
   --tracking-label: 0.08em;
 
-  /* Cortes del layout (980px y 1180px). Van en rem como los de Tailwind: con unidades mezcladas el CSS
-     generado ordena mal las variantes. shell = barra lateral fija (debe coincidir con useVistaEstrecha). */
-  --breakpoint-shell: 61.25rem;
+  /* Cortes del layout (760px y 1180px; el de 900px de la barra de solo íconos va en useVistaEstrecha).
+     Van en rem como los de Tailwind: con unidades mezcladas el CSS generado ordena mal las variantes. */
+  --breakpoint-shell: 47.5rem;
   --breakpoint-wide: 73.75rem;
-  /* El md: de Tailwind lo fija (hardcodeado) src/components/ui/sidebar.tsx para decidir entre el
-     Sidebar fijo y su Sheet móvil; se redefine a 980px para que coincida con useIsMobile ->
-     useVistaEstrecha (ver src/hooks/use-mobile.ts) y no haya una franja 768–980px donde ambos difieran. */
-  --breakpoint-md: 61.25rem;
 
-  --radius-button: 9px;
-  --radius-card: 13px;
+  --radius-button: 999px;
+  --radius-inner: 12px;
+  --radius-card: 18px;
   --radius-composer: 16px;
   --radius-pill: 999px;
+
+  --shadow-card: 0 18px 50px rgb(0 0 0 / 0.12);
+  --shadow-pop: 0 14px 34px rgb(0 0 0 / 0.3);
+}
+
+/* Fondo con degradado de la maqueta: dos brillos sobre --color-bg. */
+@utility fondo-lara {
+  background:
+    radial-gradient(circle at 85% 0%, var(--color-glow-1) 0, transparent 45%),
+    radial-gradient(circle at 0% 100%, var(--color-glow-2) 0, transparent 45%),
+    var(--color-bg);
 }
 
 /* Cifras tabulares para fechas, montos y porcentajes (README > Tipografía). */
 @utility num {
   font-variant-numeric: tabular-nums;
+}
+
+/*
+ * Paletas diseñadas de la maqueta, con el contraste ajustado contra el peor fondo (domain/Paletas.ts).
+ * src/contraste.test.ts comprueba cada bloque. Las generadas y el color libre se calculan en tiempo de
+ * ejecución sobre estas mismas variables.
+ */
+:root[data-color="oceano"] {
+  --color-fondo-claro: #eaf6f7;
+  --color-superficie-claro: #fafdfd;
+  --color-suave-claro: #dae8e9;
+  --color-brillo-1-claro: #bdebf2;
+  --color-brillo-2-claro: #cff3e8;
+  --color-tinta-claro: #0b2a33;
+  --color-tinta-2-claro: #3f6671;
+  --color-acento-claro: #0e716a;
+  --color-acento-texto-claro: #0e716a;
+  --color-acento-hover-claro: #0c605a;
+  --color-acento-ink-claro: #ffffff;
+  --color-acento-muted-claro: #ffffff;
+  --color-acento-2-claro: #0369a1;
+  --color-serie-3-claro: #b45309;
+  --color-serie-4-claro: #6d28d9;
+  --color-serie-5-claro: #0e7490;
+  --color-control-claro: #65758b;
+  --color-exito-claro: #0b6059;
+  --color-aviso-claro: #4b5563;
+  --color-peligro-claro: #111827;
+  --color-linea-claro: rgb(10 60 70 / 0.12);
+  --color-linea-fuerte-claro: rgb(10 60 70 / 0.24);
+  --color-fondo-oscuro: #06131a;
+  --color-superficie-oscuro: #152128;
+  --color-suave-oscuro: #16232a;
+  --color-brillo-1-oscuro: #0a4455;
+  --color-brillo-2-oscuro: #0d4443;
+  --color-tinta-oscuro: #e6f7f8;
+  --color-tinta-2-oscuro: #9cc3c9;
+  --color-acento-oscuro: #2dd4bf;
+  --color-acento-texto-oscuro: #2dd4bf;
+  --color-acento-hover-oscuro: #4ddac9;
+  --color-acento-ink-oscuro: #14110f;
+  --color-acento-muted-oscuro: #14110f;
+  --color-acento-2-oscuro: #4cc4f9;
+  --color-serie-3-oscuro: #fbbf24;
+  --color-serie-4-oscuro: #f472b6;
+  --color-serie-5-oscuro: #67e8f9;
+  --color-control-oscuro: #8b96a8;
+  --color-exito-oscuro: #5dead5;
+  --color-aviso-oscuro: #aeb8c6;
+  --color-peligro-oscuro: #d1d5db;
+  --color-linea-oscuro: rgb(255 255 255 / 0.12);
+  --color-linea-fuerte-oscuro: rgb(255 255 255 / 0.24);
+}
+
+:root[data-color="ambar"] {
+  --color-fondo-claro: #fbf3e9;
+  --color-superficie-claro: #fefcf9;
+  --color-suave-claro: #ece4da;
+  --color-brillo-1-claro: #ffe2b8;
+  --color-brillo-2-claro: #ffd9c9;
+  --color-tinta-claro: #2a1a0c;
+  --color-tinta-2-claro: #6b4e34;
+  --color-acento-claro: #a24b08;
+  --color-acento-texto-claro: #a24b08;
+  --color-acento-hover-claro: #8a4007;
+  --color-acento-ink-claro: #ffffff;
+  --color-acento-muted-claro: #ffffff;
+  --color-acento-2-claro: #9a3412;
+  --color-serie-3-claro: #9a3412;
+  --color-serie-4-claro: #4d7c0f;
+  --color-serie-5-claro: #0e7490;
+  --color-control-claro: #65758b;
+  --color-exito-claro: #0b6059;
+  --color-aviso-claro: #4b5563;
+  --color-peligro-claro: #111827;
+  --color-linea-claro: rgb(90 50 10 / 0.14);
+  --color-linea-fuerte-claro: rgb(90 50 10 / 0.28);
+  --color-fondo-oscuro: #140c07;
+  --color-superficie-oscuro: #221b16;
+  --color-suave-oscuro: #241c16;
+  --color-brillo-1-oscuro: #582a09;
+  --color-brillo-2-oscuro: #5b2a14;
+  --color-tinta-oscuro: #fbefe0;
+  --color-tinta-2-oscuro: #c9ae92;
+  --color-acento-oscuro: #fbbf24;
+  --color-acento-texto-oscuro: #fbbf24;
+  --color-acento-hover-oscuro: #fcc945;
+  --color-acento-ink-oscuro: #14110f;
+  --color-acento-muted-oscuro: #14110f;
+  --color-acento-2-oscuro: #fb9948;
+  --color-serie-3-oscuro: #34d399;
+  --color-serie-4-oscuro: #f472b6;
+  --color-serie-5-oscuro: #67e8f9;
+  --color-control-oscuro: #8591a4;
+  --color-exito-oscuro: #5dead5;
+  --color-aviso-oscuro: #a5b0c0;
+  --color-peligro-oscuro: #d1d5db;
+  --color-linea-oscuro: rgb(255 255 255 / 0.12);
+  --color-linea-fuerte-oscuro: rgb(255 255 255 / 0.24);
+}
+
+:root[data-color="esmeralda"] {
+  --color-fondo-claro: #edf7f0;
+  --color-superficie-claro: #fafdfb;
+  --color-suave-claro: #dde9e1;
+  --color-brillo-1-claro: #c8f1d8;
+  --color-brillo-2-claro: #e5f3c8;
+  --color-tinta-claro: #0f2a1b;
+  --color-tinta-2-claro: #456b55;
+  --color-acento-claro: #047655;
+  --color-acento-texto-claro: #047655;
+  --color-acento-hover-claro: #036448;
+  --color-acento-ink-claro: #ffffff;
+  --color-acento-muted-claro: #ffffff;
+  --color-acento-2-claro: #945a06;
+  --color-serie-3-claro: #a16207;
+  --color-serie-4-claro: #9d174d;
+  --color-serie-5-claro: #0e7490;
+  --color-control-claro: #65758b;
+  --color-exito-claro: #0b6059;
+  --color-aviso-claro: #4b5563;
+  --color-peligro-claro: #111827;
+  --color-linea-claro: rgb(10 70 40 / 0.12);
+  --color-linea-fuerte-claro: rgb(10 70 40 / 0.24);
+  --color-fondo-oscuro: #07130d;
+  --color-superficie-oscuro: #16211c;
+  --color-suave-oscuro: #17231d;
+  --color-brillo-1-oscuro: #064835;
+  --color-brillo-2-oscuro: #114627;
+  --color-tinta-oscuro: #e7f8ee;
+  --color-tinta-2-oscuro: #9cc4ac;
+  --color-acento-oscuro: #34d399;
+  --color-acento-texto-oscuro: #34d399;
+  --color-acento-hover-oscuro: #52daa8;
+  --color-acento-ink-oscuro: #14110f;
+  --color-acento-muted-oscuro: #14110f;
+  --color-acento-2-oscuro: #a3e635;
+  --color-serie-3-oscuro: #fbbf24;
+  --color-serie-4-oscuro: #38bdf8;
+  --color-serie-5-oscuro: #67e8f9;
+  --color-control-oscuro: #8e99ab;
+  --color-exito-oscuro: #5dead5;
+  --color-aviso-oscuro: #b0b9c8;
+  --color-peligro-oscuro: #d1d5db;
+  --color-linea-oscuro: rgb(255 255 255 / 0.12);
+  --color-linea-fuerte-oscuro: rgb(255 255 255 / 0.24);
+}
+
+:root[data-color="coral"] {
+  --color-fondo-claro: #fff1f3;
+  --color-superficie-claro: #fffbfc;
+  --color-suave-claro: #f0e1e4;
+  --color-brillo-1-claro: #ffd0d9;
+  --color-brillo-2-claro: #ffe1c9;
+  --color-tinta-claro: #2d0f18;
+  --color-tinta-2-claro: #7a4455;
+  --color-acento-claro: #be123c;
+  --color-acento-texto-claro: #be123c;
+  --color-acento-hover-claro: #a20f33;
+  --color-acento-ink-claro: #ffffff;
+  --color-acento-muted-claro: #ffffff;
+  --color-acento-2-claro: #ab390b;
+  --color-serie-3-claro: #0e7490;
+  --color-serie-4-claro: #4d7c0f;
+  --color-serie-5-claro: #0e7490;
+  --color-control-claro: #65758b;
+  --color-exito-claro: #0b6059;
+  --color-aviso-claro: #4b5563;
+  --color-peligro-claro: #111827;
+  --color-linea-claro: rgb(120 20 50 / 0.12);
+  --color-linea-fuerte-claro: rgb(120 20 50 / 0.24);
+  --color-fondo-oscuro: #16080c;
+  --color-superficie-oscuro: #24171b;
+  --color-suave-oscuro: #26181c;
+  --color-brillo-1-oscuro: #760f2c;
+  --color-brillo-2-oscuro: #632411;
+  --color-tinta-oscuro: #ffedf1;
+  --color-tinta-2-oscuro: #d6a5b2;
+  --color-acento-oscuro: #fc90a0;
+  --color-acento-texto-oscuro: #fc90a0;
+  --color-acento-hover-oscuro: #fca1ae;
+  --color-acento-ink-oscuro: #14110f;
+  --color-acento-muted-oscuro: #14110f;
+  --color-acento-2-oscuro: #fdba74;
+  --color-serie-3-oscuro: #67e8f9;
+  --color-serie-4-oscuro: #a3e635;
+  --color-serie-5-oscuro: #67e8f9;
+  --color-control-oscuro: #8591a4;
+  --color-exito-oscuro: #5dead5;
+  --color-aviso-oscuro: #a5b0c0;
+  --color-peligro-oscuro: #d1d5db;
+  --color-linea-oscuro: rgb(255 255 255 / 0.12);
+  --color-linea-fuerte-oscuro: rgb(255 255 255 / 0.24);
+}
+
+:root[data-color="azul"] {
+  --color-fondo-claro: #ebeff9;
+  --color-superficie-claro: #fafbfd;
+  --color-suave-claro: #dce0eb;
+  --color-brillo-1-claro: #c9d7f7;
+  --color-brillo-2-claro: #dcd5f6;
+  --color-tinta-claro: #0e162a;
+  --color-tinta-2-claro: #435070;
+  --color-acento-claro: #1d4ed8;
+  --color-acento-texto-claro: #1d4ed8;
+  --color-acento-hover-claro: #1942b8;
+  --color-acento-ink-claro: #ffffff;
+  --color-acento-muted-claro: #ffffff;
+  --color-acento-2-claro: #0c667f;
+  --color-serie-3-claro: #b45309;
+  --color-serie-4-claro: #9d174d;
+  --color-serie-5-claro: #0e7490;
+  --color-control-claro: #65758b;
+  --color-exito-claro: #0b6059;
+  --color-aviso-claro: #4b5563;
+  --color-peligro-claro: #111827;
+  --color-linea-claro: rgb(20 20 40 / 0.12);
+  --color-linea-fuerte-claro: rgb(20 20 40 / 0.24);
+  --color-fondo-oscuro: #060a14;
+  --color-superficie-oscuro: #151922;
+  --color-suave-oscuro: #161a24;
+  --color-brillo-1-oscuro: #12327d;
+  --color-brillo-2-oscuro: #113c4e;
+  --color-tinta-oscuro: #e7ecf9;
+  --color-tinta-2-oscuro: #a9b2c6;
+  --color-acento-oscuro: #79b3fb;
+  --color-acento-texto-oscuro: #79b3fb;
+  --color-acento-hover-oscuro: #8dbefc;
+  --color-acento-ink-oscuro: #14110f;
+  --color-acento-muted-oscuro: #14110f;
+  --color-acento-2-oscuro: #22d3ee;
+  --color-serie-3-oscuro: #fbbf24;
+  --color-serie-4-oscuro: #f472b6;
+  --color-serie-5-oscuro: #67e8f9;
+  --color-control-oscuro: #8591a4;
+  --color-exito-oscuro: #5dead5;
+  --color-aviso-oscuro: #a7b2c1;
+  --color-peligro-oscuro: #d1d5db;
+  --color-linea-oscuro: rgb(255 255 255 / 0.12);
+  --color-linea-fuerte-oscuro: rgb(255 255 255 / 0.24);
+}
+
+:root[data-color="violeta"] {
+  --color-fondo-claro: #f1ebf9;
+  --color-superficie-claro: #fbfafd;
+  --color-suave-claro: #e2dceb;
+  --color-brillo-1-claro: #ddc9f7;
+  --color-brillo-2-claro: #f4d5f6;
+  --color-tinta-claro: #1a0e2a;
+  --color-tinta-2-claro: #564370;
+  --color-acento-claro: #6d28d9;
+  --color-acento-texto-claro: #6d28d9;
+  --color-acento-hover-claro: #5d22b8;
+  --color-acento-ink-claro: #ffffff;
+  --color-acento-muted-claro: #ffffff;
+  --color-acento-2-claro: #ab1654;
+  --color-serie-3-claro: #0e7490;
+  --color-serie-4-claro: #a16207;
+  --color-serie-5-claro: #0e7490;
+  --color-control-claro: #65758b;
+  --color-exito-claro: #0b6059;
+  --color-aviso-claro: #4b5563;
+  --color-peligro-claro: #111827;
+  --color-linea-claro: rgb(20 20 40 / 0.12);
+  --color-linea-fuerte-claro: rgb(20 20 40 / 0.24);
+  --color-fondo-oscuro: #0c0614;
+  --color-superficie-oscuro: #1b1522;
+  --color-suave-oscuro: #1c1624;
+  --color-brillo-1-oscuro: #40127d;
+  --color-brillo-2-oscuro: #131254;
+  --color-tinta-oscuro: #eee7f9;
+  --color-tinta-2-oscuro: #b6a9c6;
+  --color-acento-oscuro: #ae94fa;
+  --color-acento-texto-oscuro: #ae94fa;
+  --color-acento-hover-oscuro: #baa4fb;
+  --color-acento-ink-oscuro: #14110f;
+  --color-acento-muted-oscuro: #14110f;
+  --color-acento-2-oscuro: #f57aba;
+  --color-serie-3-oscuro: #34d399;
+  --color-serie-4-oscuro: #fbbf24;
+  --color-serie-5-oscuro: #67e8f9;
+  --color-control-oscuro: #79869b;
+  --color-exito-oscuro: #5dead5;
+  --color-aviso-oscuro: #a5b0c0;
+  --color-peligro-oscuro: #d1d5db;
+  --color-linea-oscuro: rgb(255 255 255 / 0.12);
+  --color-linea-fuerte-oscuro: rgb(255 255 255 / 0.24);
+}
+
+/* Muestras del selector de color. */
+:root {
+  --color-muestra-grafito: #1f2937;
+  --color-muestra-oceano: #0f766e;
+  --color-muestra-ambar: #b45309;
+  --color-muestra-esmeralda: #047857;
+  --color-muestra-coral: #be123c;
+  --color-muestra-azul: #1d4ed8;
+  --color-muestra-violeta: #6d28d9;
+}
+
+/* Matiz 0–359 del selector de color libre. */
+@utility pista-matiz {
+  background: linear-gradient(
+    90deg,
+    hsl(0 90% 55%),
+    hsl(60 90% 50%),
+    hsl(120 80% 45%),
+    hsl(180 85% 45%),
+    hsl(240 90% 60%),
+    hsl(300 85% 55%),
+    hsl(360 90% 55%)
+  );
+}
+
+/* Muestra del color libre. */
+@utility muestra-libre {
+  background: conic-gradient(red, yellow, lime, aqua, blue, magenta, red);
+}
+
+/*
+ * Tonos pastel: el relleno de la selección apenas contrasta con el fondo, así que se delimita con el
+ * acento legible para que el estado se distinga (>= 3:1).
+ */
+:root[data-tono="pastel"] :is(.bg-accent, .bg-highlight, a[aria-current="page"], button[aria-pressed="true"]) {
+  box-shadow: inset 0 0 0 1.5px var(--color-accent-text);
 }
 
 /* "Apariencia" > Tema: data-theme en <html> (ver index.html y useApariencia). */
@@ -153,8 +505,12 @@
 }
 
 /* "Apariencia" > Fuente: data-font en <html> (ver index.html y useApariencia). */
+:root[data-font="ibm-plex-sans"] {
+  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+}
+
 :root[data-font="ibm-plex-mono"] {
-  --font-sans: var(--font-mono);
+  --font-sans: "IBM Plex Mono", ui-monospace, monospace;
 }
 
 :root {
@@ -168,7 +524,6 @@
   -moz-osx-font-smoothing: grayscale;
   /*
    * Puente shadcn -> tokens de Lara: los componentes de shadcn/ui leen estas variables semánticas
-   * (--background, --primary, --sidebar...); todas apuntan a los tokens de light-dark() ya definidos
    * arriba, así que no hay paleta nueva ni una implementación aparte para claro/oscuro. "accent" en
    * shadcn es un fondo sutil de hover (no el acento de marca de Lara), por eso mapea a
    * --color-surface-active y no a --color-accent.
@@ -184,27 +539,19 @@
   --secondary: var(--color-surface-hover);
   --secondary-foreground: var(--color-text);
   --muted: var(--color-surface-hover);
-  --muted-foreground: light-dark(var(--color-azul-oscuro), var(--color-mono-acento));
+  --muted-foreground: var(--color-text-2);
   --accent: var(--color-surface-active);
   --accent-foreground: var(--color-text);
   --destructive: var(--color-danger);
   --border: var(--color-border);
   --input: var(--color-border-control);
-  --ring: var(--color-accent);
+  --ring: var(--color-accent-text);
   --chart-1: var(--color-chart-1);
   --chart-2: var(--color-chart-2);
   --chart-3: var(--color-chart-3);
   --chart-4: var(--color-chart-4);
   --chart-5: var(--color-chart-5);
   --radius: var(--radius-card);
-  --sidebar: var(--color-sidebar);
-  --sidebar-foreground: var(--color-text);
-  --sidebar-primary: var(--color-accent);
-  --sidebar-primary-foreground: var(--color-accent-ink);
-  --sidebar-accent: var(--color-surface-hover);
-  --sidebar-accent-foreground: var(--color-text);
-  --sidebar-border: var(--color-border);
-  --sidebar-ring: var(--color-accent);
 }
 
 html,
@@ -220,9 +567,12 @@ body {
   overflow: hidden;
 }
 
-button,
-textarea {
-  font: inherit;
+/* En la capa base: fuera de ella ganaba a las utilidades text-* y font-* de los botones. */
+@layer base {
+  button,
+  textarea {
+    font: inherit;
+  }
 }
 
 * {
@@ -234,19 +584,19 @@ textarea {
 }
 
 /*
- * Foco visible y consistente en todo control: anillo de 2px con --color-accent (>= 3:1 en ambos temas).
+ * Foco visible y consistente en todo control: anillo de 3px con --color-accent-text (>= 3:1 en ambos temas).
  * Los componentes que lo necesitan hacia adentro (contenedores con overflow) lo sobrescriben con utilidades.
  */
 @layer base {
   :where(a[href], button, input, select, textarea, summary, [tabindex]:not([tabindex="-1"])):focus-visible {
-    outline: 2px solid var(--color-accent);
+    outline: 3px solid var(--color-accent-text);
     outline-offset: 2px;
   }
   * {
     @apply border-border outline-ring/50;
   }
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-body text-foreground;
   }
   html {
     @apply font-sans;
@@ -271,13 +621,6 @@ textarea {
 }
 
 @theme inline {
-  --color-sidebar-ring: var(--sidebar-ring);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-foreground: var(--sidebar-foreground);
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-destructive: var(--destructive);

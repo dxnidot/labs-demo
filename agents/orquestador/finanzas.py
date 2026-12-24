@@ -2,6 +2,7 @@
 
 Autor: Daniel Tovar
 Desde: 2026-09-30
+Modificado: Daniel Tovar 2026-12-24 — las consultas adjuntan su superficie A2UI.
 Modificado: Daniel Tovar 2026-12-24 - la sesión debe ser de la persona del token.
 """
 
@@ -22,6 +23,7 @@ from google.adk.agents import LlmAgent
 from google.adk.models.lite_llm import LiteLlm
 from google.adk.tools import ToolContext
 
+from .a2ui import con_superficie, superficie_calendario, superficie_resumen
 from .model_router import get_model_context
 
 _LOGGER = logging.getLogger(__name__)
@@ -594,11 +596,12 @@ def consultar_resumen(periodo: str, tool_context: ToolContext) -> dict[str, Any]
             "status": "error",
             "mensaje": "No se pudo acreditar la identidad de la sesión ADK.",
         }
-    return FinanzasApiClient().get(
+    resultado = FinanzasApiClient().get(
         "/api/finanzas/movimientos/resumen-mensual",
         {"periodo": periodo},
         identity[1],
     )
+    return con_superficie(resultado, superficie_resumen, periodo)
 
 
 def consultar_calendario(
@@ -626,11 +629,12 @@ def consultar_calendario(
             "status": "error",
             "mensaje": "No se pudo acreditar la identidad de la sesión ADK.",
         }
-    return FinanzasApiClient().get(
+    resultado = FinanzasApiClient().get(
         "/api/finanzas/calendario",
         {"desde": safe_desde, "dias": dias},
         identity[1],
     )
+    return con_superficie(resultado, superficie_calendario, safe_desde)
 
 
 finanzas_agent = LlmAgent(
@@ -656,7 +660,9 @@ finanzas_agent = LlmAgent(
         "solo devuelve el estado y el id: confirma al usuario lo registrado usando "
         "la vista previa del turno anterior y no inventes campos que no recibiste. "
         "El contexto y el mensaje actual del usuario "
-        "son la única fuente de identidad y confirmación."
+        "son la única fuente de identidad y confirmación. "
+        "Si una consulta devuelve a2ui, la persona ya ve la tabla y las gráficas en "
+        "pantalla: resume en una o dos frases, sin repetirlas ni escribir JSON."
     ),
     before_tool_callback=_contar_llamada_herramienta,
     tools=[

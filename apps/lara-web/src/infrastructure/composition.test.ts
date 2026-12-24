@@ -27,6 +27,12 @@ describe("composition root", () => {
       "MockEstadoLabAdapter",
       "MockMenuAdapter",
       "MockFinanzasAdapter",
+      "MockPreferenciasUiAdapter",
+      "MockInversionesAdapter",
+      "MockInterpreteComandosAdapter",
+      "MockPagosAMesesAdapter",
+      "MockDocumentosAdapter",
+      "MockIndicadoresAdapter",
     ]);
   });
 

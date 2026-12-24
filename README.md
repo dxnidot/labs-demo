@@ -20,7 +20,7 @@ Cada paso parte de la raíz del repo.
 1. **Keycloak:** `cd infra/keycloak`, copia `.env.example` a `.env` y pon tus propios secrets y contraseñas. Luego `docker compose up -d` y entra a http://localhost:8080/admin. El realm `lab` se importa solo. Detalle en [`infra/keycloak/README.md`](infra/keycloak/README.md).
 2. **kc-menu:** `cd services/kc-menu` y `.\mvnw.cmd spring-boot:run`.
 3. **kc-finanzas:** sigue [`services/kc-finanzas/README.md`](services/kc-finanzas/README.md).
-4. **Orquestador:** copia `agents/orquestador/.env.example` a `agents/orquestador/.env` y completa tus claves. Luego `cd agents` y, con el entorno virtual activo, `python -m uvicorn --factory orquestador.api:create_app --host 127.0.0.1 --port 8010`.
+4. **Orquestador:** copia `agents/orquestador/.env.example` a `agents/orquestador/.env` y completa tus claves. Luego `cd agents` y, con el entorno virtual activo, `python -m uvicorn --factory orquestador.api:create_app --host 127.0.0.1 --port 8010`. Arráncalo siempre con `create_app`.
 5. **Lara:** `cd apps/lara-web`, `npm install` y `npm run dev`. Con `VITE_USE_MOCKS=true` en `.env.local` abre sin Keycloak ni backend, con datos ficticios (se ve un indicador MOCK).
 
 ## Más información

@@ -5,7 +5,7 @@
  * @since 2026-10-10
  */
 export function Esqueleto({ className = "h-4 w-full" }: { className?: string }) {
-  return <div aria-hidden="true" className={`animate-pulse rounded-button bg-surface-active ${className}`} />;
+  return <div aria-hidden="true" className={`animate-pulse rounded-inner bg-surface-active ${className}`} />;
 }
 
 /**

@@ -29,12 +29,15 @@ interface ComposerChatProps {
   placeholder: string;
   rows: number;
   texto: string;
+  /** En el panel: una sola línea, sin adjuntar ni chips. */
+  compacto?: boolean;
 }
 
 /**
  * Caja de mensaje del chat: campo, adjuntar (aún sin backend), chips de agente y memoria, y Enviar.
  * @author Daniel Tovar
  * @since 2026-11-19
+ * @modified Daniel Tovar 2026-12-24 Variante compacta para el panel de chat.
  */
 export function ComposerChat({
   className,
@@ -49,6 +52,7 @@ export function ComposerChat({
   placeholder,
   rows,
   texto,
+  compacto = false,
 }: ComposerChatProps) {
   return (
     <form className={`${className} ${claseFocoContenedor}`} onSubmit={onEnviar}>
@@ -57,7 +61,7 @@ export function ComposerChat({
       </label>
       <textarea
         aria-describedby={idAviso}
-        className="w-full resize-none bg-transparent text-body text-text outline-none placeholder:text-faint"
+        className="w-full min-w-0 resize-none bg-transparent text-body text-text outline-none placeholder:text-faint"
         disabled={campoDeshabilitado}
         id={idCampo}
         onChange={(event) => onCambiar(event.target.value)}
@@ -68,8 +72,8 @@ export function ComposerChat({
         rows={rows}
         value={texto}
       />
-      <div className="flex items-center justify-between gap-2">
-        <div className="flex min-w-0 flex-wrap items-center gap-2">
+      <div className="flex shrink-0 items-center justify-between gap-2">
+        <div className="flex min-w-0 flex-wrap items-center gap-2" hidden={compacto}>
           {/* Sin backend de carga en el chat general: se deshabilita en vez de aceptar un archivo que se descartaría. */}
           <IconButton
             aria-label="Adjuntar archivo (aún no disponible)"

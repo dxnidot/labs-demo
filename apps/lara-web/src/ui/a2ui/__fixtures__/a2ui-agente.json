@@ -1,0 +1,221 @@
+{
+  "resumen": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "resumen-2026-12",
+        "catalogId": "lara:catalogo/v1"
+      }
+    },
+    {
+      "version": "1.0",
+      "updateDataModel": {
+        "surfaceId": "resumen-2026-12",
+        "path": "/",
+        "value": {
+          "filas": [
+            {
+              "categoria": "Despensa",
+              "tipo": "GASTO",
+              "moneda": "MXN",
+              "total": 1200.5
+            },
+            {
+              "categoria": "Transporte",
+              "tipo": "GASTO",
+              "moneda": "MXN",
+              "total": 450
+            },
+            {
+              "categoria": "Suscripciones",
+              "tipo": "GASTO",
+              "moneda": "USD",
+              "total": 10
+            },
+            {
+              "categoria": "Sueldo",
+              "tipo": "INGRESO",
+              "moneda": "MXN",
+              "total": 9000
+            }
+          ],
+          "serieMXN": [
+            {
+              "label": "Despensa",
+              "value": 1200.5
+            },
+            {
+              "label": "Transporte",
+              "value": 450
+            }
+          ],
+          "serieUSD": [
+            {
+              "label": "Suscripciones",
+              "value": 10
+            }
+          ]
+        }
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "resumen-2026-12",
+        "components": [
+          {
+            "id": "root",
+            "component": "Card",
+            "child": "columna"
+          },
+          {
+            "id": "columna",
+            "component": "Column",
+            "children": [
+              "totalMXN",
+              "graficaMXN",
+              "totalUSD",
+              "graficaUSD",
+              "tabla",
+              "boton"
+            ]
+          },
+          {
+            "id": "totalMXN",
+            "component": "Indicator",
+            "label": "Gasto de 2026-12 (MXN)",
+            "value": "$1,650.50"
+          },
+          {
+            "id": "graficaMXN",
+            "component": "Chart",
+            "title": "Gasto por categoría (MXN)",
+            "data": {
+              "@path": "/serieMXN"
+            }
+          },
+          {
+            "id": "totalUSD",
+            "component": "Indicator",
+            "label": "Gasto de 2026-12 (USD)",
+            "value": "$10.00"
+          },
+          {
+            "id": "graficaUSD",
+            "component": "Chart",
+            "title": "Gasto por categoría (USD)",
+            "data": {
+              "@path": "/serieUSD"
+            }
+          },
+          {
+            "id": "tabla",
+            "component": "Table",
+            "caption": "Detalle de 2026-12",
+            "columns": [
+              {
+                "key": "categoria",
+                "label": "Categoría"
+              },
+              {
+                "key": "tipo",
+                "label": "Tipo"
+              },
+              {
+                "key": "moneda",
+                "label": "Moneda"
+              },
+              {
+                "key": "total",
+                "label": "Total"
+              }
+            ],
+            "rows": {
+              "@path": "/filas"
+            }
+          },
+          {
+            "id": "boton",
+            "component": "Button",
+            "label": "Ver próximos pagos",
+            "action": {
+              "event": {
+                "name": "enviar_mensaje",
+                "context": {
+                  "texto": "¿Cuáles son mis próximos pagos?"
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "calendario": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "calendario-2026-12-24",
+        "catalogId": "lara:catalogo/v1"
+      }
+    },
+    {
+      "version": "1.0",
+      "updateDataModel": {
+        "surfaceId": "calendario-2026-12-24",
+        "path": "/",
+        "value": {
+          "filas": [
+            {
+              "fecha": "2026-12-28",
+              "tipo": "PAGO",
+              "alias": "Tarjeta de prueba"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "calendario-2026-12-24",
+        "components": [
+          {
+            "id": "root",
+            "component": "Card",
+            "child": "columna"
+          },
+          {
+            "id": "columna",
+            "component": "Column",
+            "children": [
+              "tabla"
+            ]
+          },
+          {
+            "id": "tabla",
+            "component": "Table",
+            "caption": "Cortes y pagos desde 2026-12-24",
+            "columns": [
+              {
+                "key": "fecha",
+                "label": "Fecha"
+              },
+              {
+                "key": "tipo",
+                "label": "Tipo"
+              },
+              {
+                "key": "alias",
+                "label": "Tarjeta"
+              }
+            ],
+            "rows": {
+              "@path": "/filas"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

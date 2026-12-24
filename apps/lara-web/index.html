@@ -4,8 +4,8 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <!-- Iguales a --color-bg de index.css en cada tema (lo verifica src/tokens.test.ts). -->
-    <meta name="theme-color" content="#e9f1fa" media="(prefers-color-scheme: light)" data-tema="claro" data-media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)" data-tema="oscuro" data-media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#ebf1f9" media="(prefers-color-scheme: light)" data-tema="claro" data-media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#060c14" media="(prefers-color-scheme: dark)" data-tema="oscuro" data-media="(prefers-color-scheme: dark)" />
     <title>Lara</title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <script>
@@ -15,7 +15,7 @@
         var raiz = document.documentElement;
         try {
           var fuente = localStorage.getItem("lara.fuente");
-          if (fuente === "ibm-plex-sans" || fuente === "ibm-plex-mono") {
+          if (fuente === "manrope" || fuente === "ibm-plex-sans" || fuente === "ibm-plex-mono") {
             raiz.dataset.font = fuente;
           }
           var tema = localStorage.getItem("lara.tema");
@@ -29,7 +29,7 @@
             }
           }
         } catch (error) {
-          // Sin almacenamiento: se queda la preferencia por defecto (fuente Plex Sans, tema del sistema).
+          // Sin almacenamiento: se queda la preferencia por defecto (fuente Manrope, tema del sistema).
         }
       })();
     </script>

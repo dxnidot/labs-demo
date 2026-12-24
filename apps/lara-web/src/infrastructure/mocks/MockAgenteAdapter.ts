@@ -2,11 +2,15 @@
 import type { ActualizacionStreaming, AgentePort } from "../../application/ports/AgentePort";
 import type { Mensaje, PasoFlujo } from "../../domain/Mensaje";
 import type { OrigenSesion, SesionChat } from "../../domain/SesionChat";
+import { superficieEjemplo } from "./superficieEjemplo";
 
 interface SesionEnMemoria extends SesionChat {
   usuario: string;
   mensajes: Mensaje[];
 }
+
+/** Palabra disparadora de ejemplo para que el mock responda con una superficie A2UI. */
+const disparadorA2ui = "panel";
 
 const respuesta = [
   "Esta es una respuesta de ejemplo del **modo mock**: no sale de ningún modelo.",
@@ -28,6 +32,7 @@ const separadorAclaraciones = "orquestador → aclaraciones · A2A · transfiere
  * @author Daniel Tovar
  * @since 2026-10-10
  * @modified Daniel Tovar 2026-10-10 Simula una delegación A2A con pasos cuando el mensaje menciona "aclarac...".
+ * @modified Daniel Tovar 2026-12-24 Responde con una superficie A2UI cuando el mensaje menciona "panel".
  * @modified Daniel Tovar 2026-11-19 Respeta el AbortSignal entre fragmentos de la respuesta de ejemplo.
  */
 export class MockAgenteAdapter implements AgentePort {
@@ -78,6 +83,14 @@ export class MockAgenteAdapter implements AgentePort {
     }
 
     onUpdate({ tipo: "herramienta", nombre: "consultar_resumen" });
+    if (input.texto.toLowerCase().includes(disparadorA2ui)) {
+      await this.esperar();
+      input.signal?.throwIfAborted();
+      this.contador += 1;
+      const a2ui = superficieEjemplo(`panel-mock-${this.contador}`);
+      onUpdate({ tipo: "superficie", mensajes: a2ui });
+      sesion.mensajes.push({ rol: "superficie", texto: "", fecha: new Date(), a2ui });
+    }
     let acumulado = "";
     for (const fragmento of respuesta) {
       await this.esperar();

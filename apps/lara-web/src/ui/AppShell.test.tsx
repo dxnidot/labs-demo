@@ -3,7 +3,9 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-li
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MemoryRouter } from "react-router";
 import type { MenuOpcion } from "../domain/MenuOpcion";
+import { preferenciasUiPorDefecto } from "../domain/PreferenciasUi";
 import type { Usuario } from "../domain/Usuario";
+import { adaptadores } from "../infrastructure/composition";
 import { AppShell } from "./AppShell";
 
 const usuario: Usuario = {
@@ -55,8 +57,9 @@ beforeEach(() => {
   auth.updateToken.mockResolvedValue(tokenCrudo);
 });
 
-afterEach(() => {
+afterEach(async () => {
   cleanup();
+  await adaptadores.preferenciasUi.guardar(preferenciasUiPorDefecto);
   vi.unstubAllGlobals();
   vi.unstubAllEnvs();
   vi.restoreAllMocks();
@@ -71,21 +74,31 @@ function montar(ruta: string) {
   );
 }
 
-const vistas = [{ ruta: "/estado", enlace: "Estado del lab", titulo: "Estado del lab" }];
+const administradora: Usuario = { ...usuario, roles: [...usuario.roles, "admin"] };
 
-// Vistas de "Agente": grupo siempre visible en el sidebar (con el rol ver_agentes).
-const vistasAgente = [
-  { ruta: "/agentes", enlace: "Agentes", titulo: "Agentes" },
+// Pantallas de Finanzas: se llega por las pestañas; la barra solo tiene la sección.
+const pestanasFinanzas = [
+  { ruta: "/finanzas/resumen", enlace: "Resumen" },
+  { ruta: "/finanzas/gastos", enlace: "Gastos" },
+  { ruta: "/finanzas/ingresos", enlace: "Ingresos" },
+  { ruta: "/finanzas/tarjetas", enlace: "Tarjetas y pagos" },
+  { ruta: "/finanzas/inversiones/mx", enlace: "Inversiones" },
+  { ruta: "/finanzas/inversiones/usa", enlace: "Inversiones" },
 ];
 
-// Vistas de "Finanzas": grupo siempre visible (con el rol ver-finanzas). Inversiones (siempre con MX/USA
-// visibles) y Chat de Finanzas (sin h1) se prueban por separado.
-const vistasFinanzas = [
-  { ruta: "/finanzas/resumen", enlace: "Resumen", titulo: "Finanzas" },
-  { ruta: "/finanzas/gastos", enlace: "Gastos", titulo: "Finanzas" },
-  { ruta: "/finanzas/ingresos", enlace: "Ingresos", titulo: "Finanzas" },
-  { ruta: "/finanzas/tarjetas", enlace: "Tarjetas y pagos", titulo: "Finanzas" },
+const entradasAdministracion = [
+  { enlace: "Agentes", titulo: "Agentes" },
+  { enlace: "Estado del lab", titulo: "Estado del lab" },
 ];
+
+function seccionesDeBarra() {
+  const barra = screen.getByRole("navigation", { name: "Principal" });
+  return within(barra).getAllByRole("link").map((enlace) => enlace.textContent);
+}
+
+function abrirMenuUsuario() {
+  fireEvent.click(screen.getByRole("button", { name: "Menú de ana" }));
+}
 
 describe("login", () => {
   it("sin sesión muestra el login y el botón llama a login()", async () => {
@@ -113,7 +126,7 @@ describe("login", () => {
 
     const alerta = await screen.findByRole("alert");
     expect(alerta.textContent).toContain("Keycloak");
-    expect(screen.getByRole("button", { name: "Continuar con Keycloak" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Reintentar" })).toBeTruthy();
   });
 
   it("con sesión muestra el shell y cerrar sesión llama a logout", async () => {
@@ -124,6 +137,7 @@ describe("login", () => {
     expect(await screen.findByRole("heading", { name: "Hola, ana. ¿En qué te ayudo?" })).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Continuar con Keycloak" })).toBeNull();
 
+    abrirMenuUsuario();
     fireEvent.click(screen.getByRole("button", { name: "Cerrar sesión" }));
 
     expect(auth.logout).toHaveBeenCalledTimes(1);
@@ -134,9 +148,9 @@ describe("login", () => {
 
     montar("/chat");
 
-    const botonUsuario = await screen.findByRole("button", { name: /^ana/ });
-    fireEvent.pointerDown(botonUsuario);
-    fireEvent.click(await screen.findByRole("menuitem", { name: "Configuración" }));
+    const botonUsuario = await screen.findByRole("button", { name: "Menú de ana" });
+    abrirMenuUsuario();
+    fireEvent.click(screen.getByRole("button", { name: "Configuración" }));
     expect(screen.getByRole("dialog", { name: "Apariencia" })).toBeTruthy();
 
     fireEvent.keyDown(document, { key: "Escape" });
@@ -157,7 +171,7 @@ describe("estados de carga y error con reintento", () => {
     expect(document.querySelectorAll("main .animate-pulse").length).toBeGreaterThan(0);
   });
 
-  it("Recientes: si falla el historial ofrece Reintentar y lo recupera", async () => {
+  it("Chats anteriores: si falla el historial ofrece Reintentar y lo recupera", async () => {
     let llamadas = 0;
     vi.stubGlobal(
       "fetch",
@@ -172,8 +186,9 @@ describe("estados de carga y error con reintento", () => {
       }),
     );
 
-    montar("/estado");
+    montar("/chat");
 
+    fireEvent.click(await screen.findByRole("button", { name: "Chats anteriores" }));
     const nav = await screen.findByRole("navigation", { name: "Historial de chats" });
     expect(await within(nav).findByRole("alert")).toBeTruthy();
     fireEvent.click(within(nav).getByRole("button", { name: "Reintentar" }));
@@ -250,143 +265,183 @@ describe("aviso de ADR-0007 junto al campo del chat", () => {
 });
 
 describe("sidebar y rutas", () => {
-  it.each(["/", "/ruta-desconocida"])("redirige %s a /chat", async (ruta) => {
+  it.each(["/", "/ruta-desconocida"])("redirige %s a /inicio", async (ruta) => {
     prepararFetch();
 
     montar(ruta);
 
-    expect(await screen.findByRole("heading", { name: /Hola, ana/ })).toBeTruthy();
+    expect(await screen.findByRole("heading", { name: "Hola, ana", level: 1 })).toBeTruthy();
   });
 
-  it.each(vistas)("la entrada $enlace abre su vista y marca aria-current", async (vista) => {
+  it.each(pestanasFinanzas)("Finanzas: $ruta marca su pestaña y la sección de la barra", async (vista) => {
     prepararFetch();
 
-    montar("/chat");
-    fireEvent.click(await screen.findByRole("link", { name: vista.enlace }));
+    montar(vista.ruta);
 
-    expect(await screen.findByRole("heading", { name: vista.titulo, level: 1 })).toBeTruthy();
-    expect(screen.getByRole("link", { name: vista.enlace }).getAttribute("aria-current")).toBe("page");
+    const pestanas = await screen.findByRole("navigation", { name: "Secciones de Finanzas" });
+    expect(within(pestanas).getByRole("link", { name: vista.enlace }).getAttribute("aria-current")).toBe("page");
+    const seccion = within(screen.getByRole("navigation", { name: "Principal" })).getByRole("link", {
+      name: "Finanzas",
+    });
+    expect(seccion.getAttribute("aria-current")).toBe(vista.ruta === "/finanzas/resumen" ? "page" : "true");
   });
 
-  it.each(vistasAgente)(
-    "Agente: la entrada $enlace abre su vista y marca aria-current",
-    async (vista) => {
-      prepararFetch();
-
-      montar(vista.ruta);
-
-      expect(await screen.findByRole("heading", { name: vista.titulo, level: 1 })).toBeTruthy();
-      expect(screen.getByRole("link", { name: vista.enlace }).getAttribute("aria-current")).toBe("page");
-      expect(screen.getByRole("heading", { name: "Agente", level: 2 })).toBeTruthy();
-    },
-  );
-
-  it.each(vistasFinanzas)(
-    "Finanzas: la entrada $enlace abre su vista y marca aria-current",
-    async (vista) => {
-      prepararFetch();
-
-      montar(vista.ruta);
-
-      expect(await screen.findByRole("heading", { name: vista.titulo, level: 1 })).toBeTruthy();
-      expect(screen.getByRole("link", { name: vista.enlace }).getAttribute("aria-current")).toBe("page");
-      expect(screen.getByRole("heading", { name: "Finanzas", level: 2 })).toBeTruthy();
-    },
-  );
-
-  it("Finanzas: Chat de Finanzas abre el asistente como ruta propia del sidebar", async () => {
-    prepararFetch();
-
-    montar("/finanzas/chat");
-
-    expect(await screen.findByRole("heading", { name: "Asistente de finanzas", level: 2 })).toBeTruthy();
-    expect(screen.getByRole("link", { name: "Chat de Finanzas" }).getAttribute("aria-current")).toBe("page");
-  });
-
-  it("Finanzas: Inversiones muestra MX y USA siempre visibles como hijos", async () => {
+  it("Finanzas: las pestañas navegan entre sus pantallas", async () => {
     prepararFetch();
 
     montar("/finanzas/resumen");
-
-    expect(await screen.findByRole("link", { name: "MX" })).toBeTruthy();
-    const usa = screen.getByRole("link", { name: "USA" });
-    expect(usa).toBeTruthy();
-
-    fireEvent.click(screen.getByRole("link", { name: "MX" }));
+    const pestanas = await screen.findByRole("navigation", { name: "Secciones de Finanzas" });
+    fireEvent.click(within(pestanas).getByRole("link", { name: "Inversiones" }));
 
     expect(await screen.findByRole("heading", { name: "Aún no hay portafolio de la cuenta MX" })).toBeTruthy();
-    expect(screen.getByRole("link", { name: "MX" }).getAttribute("aria-current")).toBe("page");
+    expect(screen.getByRole("link", { name: "MX · MXN" }).getAttribute("aria-current")).toBe("page");
   });
 
-  it("Finanzas: Inversiones marca aria-current en MX o USA según la ruta activa", async () => {
-    prepararFetch();
+  it.each(entradasAdministracion)(
+    "administración: $enlace se abre desde el menú del nombre",
+    async (entrada) => {
+      auth.init.mockResolvedValue(administradora);
+      prepararFetch();
 
-    montar("/finanzas/inversiones/usa");
+      montar("/chat");
+      await screen.findByRole("button", { name: "Menú de ana" });
+      abrirMenuUsuario();
+      fireEvent.click(screen.getByRole("link", { name: entrada.enlace }));
 
-    expect(await screen.findByRole("link", { name: "USA" })).toHaveProperty(
-      "ariaCurrent",
-      "page",
-    );
-    expect(await screen.findByRole("heading", { name: "Aún no hay portafolio de la cuenta USA" })).toBeTruthy();
-  });
+      expect(await screen.findByRole("heading", { name: entrada.titulo, level: 1 })).toBeTruthy();
+      expect(screen.queryByRole("dialog", { name: "Menú de usuario" })).toBeNull();
+    },
+  );
 
-  it("el menú de usuario abre Configuración", async () => {
+  it("sin rol de administrador el menú del nombre no ofrece Agentes ni Estado del lab", async () => {
     prepararFetch();
 
     montar("/chat");
-    const botonUsuario = await screen.findByRole("button", { name: /^ana/ });
-    fireEvent.pointerDown(botonUsuario);
-    fireEvent.pointerUp(botonUsuario);
+    await screen.findByRole("button", { name: "Menú de ana" });
+    abrirMenuUsuario();
 
-    const menu = await screen.findByRole("menu", { name: "ana" });
-    expect(within(menu).getByRole("menuitem", { name: "Configuración" })).toBeTruthy();
-
-    fireEvent.click(within(menu).getByRole("menuitem", { name: "Configuración" }));
-
-    expect(await screen.findByRole("dialog", { name: "Apariencia" })).toBeTruthy();
+    for (const { enlace } of entradasAdministracion) {
+      expect(screen.queryByRole("link", { name: enlace })).toBeNull();
+    }
   });
 
-  it("no ofrece MENÚ ni Buscar chats; sí ofrece la entrada Chat del sidebar", async () => {
+  it("el menú del nombre trae correo, modo, color, ayuda y sesión; Escape lo cierra y devuelve el foco", async () => {
+    prepararFetch();
+
+    montar("/chat");
+    const boton = await screen.findByRole("button", { name: "Menú de ana" });
+    expect(boton.getAttribute("aria-expanded")).toBe("false");
+    abrirMenuUsuario();
+
+    const menu = screen.getByRole("dialog", { name: "Menú de usuario" });
+    expect(boton.getAttribute("aria-expanded")).toBe("true");
+    for (const nombre of ["Claro", "Oscuro", "Sistema", "Configuración", "Cerrar sesión"]) {
+      expect(within(menu).getByRole("button", { name: nombre })).toBeTruthy();
+    }
+    expect(within(menu).getByText("Grafito")).toBeTruthy();
+    expect(within(menu).getByText("Ayuda")).toBeTruthy();
+
+    fireEvent.keyDown(document, { key: "Escape" });
+
+    await waitFor(() => expect(screen.queryByRole("dialog", { name: "Menú de usuario" })).toBeNull());
+    await waitFor(() => expect(document.activeElement).toBe(boton));
+  });
+
+  it("la barra tiene solo las secciones de la maqueta", async () => {
     prepararFetch([], menu);
 
     montar("/chat");
     await screen.findByRole("heading", { name: /Hola, ana/ });
 
-    expect(screen.queryByText("MENÚ")).toBeNull();
-    expect(screen.queryByText("Buscar chats")).toBeNull();
-    expect(screen.queryByRole("link", { name: "Reportes" })).toBeNull();
-    expect(screen.getByRole("link", { name: "Chat" }).getAttribute("aria-current")).toBe("page");
-    expect(screen.getByRole("heading", { name: "Finanzas", level: 2 })).toBeTruthy();
-    expect(screen.getByRole("heading", { name: "Agente", level: 2 })).toBeTruthy();
-    expect(screen.getByText("RECIENTES")).toBeTruthy();
-    expect(screen.getByText("ver-menu · LOCAL")).toBeTruthy();
+    expect(seccionesDeBarra()).toEqual(["Inicio", "Finanzas", "Calendario", "Documentos", "Contabilidad"]);
   });
 
-  it("contrae a un riel de iconos y vuelve a mostrar la barra lateral completa", async () => {
+  it("la barra inferior solo aparece cuando hay un favorito", async () => {
+    prepararFetch();
+
+    montar("/calendario");
+    const estrella = await screen.findByRole("button", { name: "Favorito: Finanzas" });
+    expect(screen.queryByRole("navigation", { name: "Favoritos" })).toBeNull();
+
+    fireEvent.click(estrella);
+
+    expect(estrella.getAttribute("aria-pressed")).toBe("true");
+    const barraInferior = screen.getByRole("navigation", { name: "Favoritos" });
+    expect(within(barraInferior).getByRole("link", { name: "Inicio" })).toBeTruthy();
+    expect(within(barraInferior).getByRole("link", { name: "Finanzas" })).toBeTruthy();
+
+    fireEvent.click(estrella);
+
+    expect(screen.queryByRole("navigation", { name: "Favoritos" })).toBeNull();
+  });
+
+  it("la barra oculta se asoma con el puntero o el foco y Escape la cierra", async () => {
+    prepararFetch();
+    await adaptadores.preferenciasUi.guardar({ ...preferenciasUiPorDefecto, barraOculta: true });
+
+    montar("/chat");
+    const mostrar = await screen.findByRole("button", { name: "Mostrar barra lateral" });
+    expect(screen.queryByRole("link", { name: "Calendario" })).toBeNull();
+
+    fireEvent.pointerEnter(mostrar.parentElement?.parentElement as HTMLElement);
+    expect(screen.getByRole("link", { name: "Calendario" })).toBeTruthy();
+    fireEvent.pointerLeave(mostrar.parentElement?.parentElement as HTMLElement);
+    expect(screen.queryByRole("link", { name: "Calendario" })).toBeNull();
+
+    fireEvent.focus(mostrar);
+    const enlace = screen.getByRole("link", { name: "Calendario" });
+    enlace.focus();
+    fireEvent.keyDown(enlace, { key: "Escape" });
+
+    expect(screen.queryByRole("link", { name: "Calendario" })).toBeNull();
+    expect(document.activeElement).toBe(mostrar);
+  });
+
+  it("⌘K abre el buscador, filtra sin acentos ni mayúsculas y Enter abre el primer resultado", async () => {
     prepararFetch();
 
     montar("/chat");
-    const barra = (await screen.findByRole("link", { name: "Estado del lab" })).closest(
-      '[data-slot="sidebar"]',
-    ) as HTMLElement;
-    expect(barra.getAttribute("data-state")).toBe("expanded");
+    await screen.findByRole("heading", { name: /Hola, ana/ });
+    fireEvent.keyDown(window, { key: "k", metaKey: true });
 
-    fireEvent.click(await screen.findByRole("button", { name: "Contraer barra lateral" }));
+    const dialogo = screen.getByRole("dialog", { name: "Buscar" });
+    const campo = within(dialogo).getByRole("searchbox", { name: "Buscar sección" });
+    fireEvent.change(campo, { target: { value: "CALENDÁ" } });
+    expect(within(dialogo).getAllByRole("link")).toHaveLength(1);
+    fireEvent.submit(campo.closest("form") as HTMLFormElement);
 
-    expect(barra.getAttribute("data-state")).toBe("collapsed");
-    // Contraída: el enlace sigue en el DOM (icono + tooltip), no desaparece.
-    expect(screen.getByRole("link", { name: "Estado del lab" })).toBeTruthy();
-
-    fireEvent.click(screen.getByRole("button", { name: "Mostrar barra lateral" }));
-
-    expect(barra.getAttribute("data-state")).toBe("expanded");
+    expect(await screen.findByRole("heading", { name: "Calendario", level: 1 })).toBeTruthy();
+    expect(screen.queryByRole("dialog", { name: "Buscar" })).toBeNull();
   });
 
-  it("Chat lleva a /chat (y arranca un chat nuevo) desde otra vista", async () => {
+  it("por debajo de 900px la barra queda en íconos con nombre accesible", async () => {
+    vi.stubGlobal(
+      "matchMedia",
+      vi.fn((consulta: string) => ({
+        matches: consulta.includes("56.25rem"),
+        media: consulta,
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+      })),
+    );
     prepararFetch();
 
-    montar("/estado");
-    fireEvent.click(await screen.findByRole("link", { name: "Chat" }));
+    montar("/finanzas/resumen");
+
+    const barra = await screen.findByRole("navigation", { name: "Principal" });
+    expect(within(barra).getByRole("link", { name: "Finanzas" }).textContent).toBe("");
+    expect(screen.queryByRole("button", { name: "Ocultar barra lateral" })).toBeNull();
+  });
+
+  it("Nuevo chat deja la conversación abierta y vuelve al saludo", async () => {
+    prepararFetch([{ id: "s1", lastUpdateTime: 2, state: { titulo: "Conversación previa" } }]);
+
+    montar("/chat");
+    fireEvent.click(await screen.findByRole("button", { name: "Chats anteriores" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Conversación previa" }));
+    await waitFor(() => expect(screen.queryByRole("heading", { name: /Hola, ana/ })).toBeNull());
+
+    fireEvent.click(screen.getByRole("button", { name: "Nuevo chat" }));
 
     expect(await screen.findByRole("heading", { name: /Hola, ana/ })).toBeTruthy();
   });
@@ -425,7 +480,7 @@ describe("sidebar y rutas", () => {
     expect(
       await screen.findByRole("heading", { name: "Aún no hay portafolio de la cuenta MX" }),
     ).toBeTruthy();
-    expect(screen.getByRole("link", { name: "MX" }).getAttribute("aria-current")).toBe("page");
+    expect(screen.getByRole("link", { name: "MX · MXN" }).getAttribute("aria-current")).toBe("page");
     cleanup();
 
     prepararFetch();
@@ -434,7 +489,7 @@ describe("sidebar y rutas", () => {
     expect(
       await screen.findByRole("heading", { name: "Aún no hay portafolio de la cuenta USA" }),
     ).toBeTruthy();
-    expect(screen.getByRole("link", { name: "USA" }).getAttribute("aria-current")).toBe("page");
+    expect(screen.getByRole("link", { name: "USA · USD" }).getAttribute("aria-current")).toBe("page");
     await waitFor(() => expect(document.title).toBe("Finanzas · Inversiones · Lara"));
   });
 
@@ -445,15 +500,8 @@ describe("sidebar y rutas", () => {
     montar("/chat");
 
     expect(await screen.findByRole("heading", { name: /Hola, beto/ })).toBeTruthy();
-    expect(screen.getByText("Estado del lab")).toBeTruthy();
-    for (const titulo of ["Agente", "Finanzas"]) {
-      expect(screen.queryByRole("heading", { name: titulo })).toBeNull();
-    }
-    for (const enlace of [
-      "Agentes",
-      "Resumen",
-      "Chat de Finanzas",
-    ]) {
+    expect(seccionesDeBarra()).toEqual(["Inicio"]);
+    for (const enlace of ["Agentes", "Estado del lab"]) {
       expect(screen.queryByRole("link", { name: enlace })).toBeNull();
     }
   });
@@ -472,7 +520,7 @@ describe("sidebar y rutas", () => {
     },
   );
 
-  it("Recientes no lista las sesiones creadas desde el panel de finanzas", async () => {
+  it("Chats anteriores no lista las sesiones creadas desde el panel de finanzas", async () => {
     prepararFetch([
       { id: "s1", lastUpdateTime: 2, state: { titulo: "Conversación normal" } },
       { id: "s2", lastUpdateTime: 3, state: { titulo: "Gasto del panel", origen: "finanzas" } },
@@ -480,6 +528,7 @@ describe("sidebar y rutas", () => {
 
     montar("/chat");
 
+    fireEvent.click(await screen.findByRole("button", { name: "Chats anteriores" }));
     const historial = await screen.findByRole("navigation", { name: "Historial de chats" });
     expect(await within(historial).findByText("Conversación normal")).toBeTruthy();
     expect(within(historial).queryByText("Gasto del panel")).toBeNull();
@@ -545,3 +594,291 @@ function prepararFetch(sesiones: unknown[] = [], opcionesMenu: MenuOpcion[] = []
   vi.stubGlobal("fetch", fetchMock);
   return fetchMock;
 }
+
+describe("panel de chat", () => {
+  const panel = () => screen.getByRole("region", { name: "Chat con Lara" });
+  const ventana = () =>
+    within(screen.getByRole("group", { name: "Ventana del chat" }))
+      .getAllByRole("button")
+      .map((boton) => boton.getAttribute("aria-label"));
+
+  it("acompaña a las vistas con solo dos botones de ventana", async () => {
+    prepararFetch();
+
+    montar("/calendario");
+
+    await screen.findByRole("heading", { name: "Calendario", level: 1 });
+    expect(await within(panel()).findByRole("textbox", { name: "Mensaje para Lara" })).toBeTruthy();
+    expect(ventana()).toEqual(["Pantalla completa", "Ocultar chat"]);
+    expect(screen.queryByRole("button", { name: "Lara" })).toBeNull();
+  });
+
+  it("dentro de Finanzas es el asistente de finanzas y conserva la importación", async () => {
+    prepararFetch();
+
+    montar("/finanzas/resumen");
+
+    expect(await screen.findByRole("heading", { name: "Asistente de finanzas", level: 2 })).toBeTruthy();
+    expect(within(panel()).getByRole("button", { name: "Adjuntar archivo" })).toBeTruthy();
+    expect(screen.queryByRole("textbox", { name: "Mensaje para Lara" })).toBeNull();
+  });
+
+  it("pantalla completa lleva a la ruta del chat y al salir vuelve a la vista", async () => {
+    prepararFetch();
+
+    montar("/calendario");
+    fireEvent.click(await screen.findByRole("button", { name: "Pantalla completa" }));
+
+    expect(await screen.findByRole("heading", { name: /Hola, ana\. ¿En qué te ayudo/ })).toBeTruthy();
+    expect(screen.queryByRole("heading", { name: "Calendario" })).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: "Salir de pantalla completa" }));
+
+    expect(await screen.findByRole("heading", { name: "Calendario", level: 1 })).toBeTruthy();
+  });
+
+  it("al ocultarlo queda el botón Lara con el foco, y lo vuelve a abrir", async () => {
+    prepararFetch();
+
+    montar("/calendario");
+    fireEvent.click(await screen.findByRole("button", { name: "Ocultar chat" }));
+
+    const lara = screen.getByRole("button", { name: "Lara" });
+    expect(document.activeElement).toBe(lara);
+    expect(screen.queryByRole("region", { name: "Chat con Lara" })).toBeNull();
+
+    fireEvent.click(lara);
+
+    expect(panel()).toBeTruthy();
+  });
+
+  it("conserva el borrador al cambiar de vista y al ocultarlo", async () => {
+    prepararFetch();
+
+    montar("/calendario");
+    const campo = await screen.findByRole("textbox", { name: "Mensaje para Lara" });
+    fireEvent.change(campo, { target: { value: "borrador de ejemplo" } });
+    fireEvent.click(screen.getByRole("button", { name: "Ocultar chat" }));
+    fireEvent.click(screen.getByRole("link", { name: "Documentos" }));
+    fireEvent.click(screen.getByRole("button", { name: "Lara" }));
+
+    expect(screen.getByRole<HTMLTextAreaElement>("textbox", { name: "Mensaje para Lara" }).value).toBe(
+      "borrador de ejemplo",
+    );
+  });
+
+  it("el borde cambia el ancho con las flechas, dentro de sus límites", async () => {
+    prepararFetch();
+
+    montar("/calendario");
+    const borde = await screen.findByRole("separator", { name: "Ajustar ancho del chat" });
+    expect(borde.getAttribute("aria-valuenow")).toBe("360");
+
+    fireEvent.keyDown(borde, { key: "ArrowLeft" });
+    expect(borde.getAttribute("aria-valuenow")).toBe("390");
+
+    for (let i = 0; i < 20; i += 1) {
+      fireEvent.keyDown(borde, { key: "ArrowRight" });
+    }
+    expect(borde.getAttribute("aria-valuenow")).toBe("260");
+  });
+
+  it("el título lo mueve abajo y a la derecha con las flechas", async () => {
+    prepararFetch();
+
+    montar("/calendario");
+    fireEvent.keyDown(await screen.findByRole("button", { name: /mover el chat/i }), { key: "ArrowDown" });
+    expect(screen.getByRole("separator", { name: "Ajustar alto del chat" })).toBeTruthy();
+
+    fireEvent.keyDown(screen.getByRole("button", { name: /mover el chat/i }), { key: "ArrowRight" });
+    expect(screen.getByRole("separator", { name: "Ajustar ancho del chat" })).toBeTruthy();
+  });
+
+  it("un toque en el título abre el menú para moverlo, sin arrastrar", async () => {
+    prepararFetch();
+
+    montar("/calendario");
+    const titulo = await screen.findByRole("button", { name: /mover el chat/i });
+    expect(screen.queryByRole("button", { name: "Mover abajo" })).toBeNull();
+    fireEvent.click(titulo);
+    fireEvent.click(screen.getByRole("button", { name: "Mover abajo" }));
+
+    expect(screen.getByRole("separator", { name: "Ajustar alto del chat" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Mover abajo" })).toBeNull();
+  });
+
+  it.each([
+    ["(width < 62.5rem)", "abajo"],
+    ["(width < 47.5rem)", "oculto"],
+  ])("con %s queda %s", async (consultaActiva, estado) => {
+    vi.stubGlobal(
+      "matchMedia",
+      vi.fn((consulta: string) => ({
+        matches: consulta === consultaActiva,
+        media: consulta,
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+      })),
+    );
+    prepararFetch();
+
+    montar("/calendario");
+    await screen.findByRole("heading", { name: "Calendario", level: 1 });
+
+    if (estado === "abajo") {
+      expect(await screen.findByRole("separator", { name: "Ajustar alto del chat" })).toBeTruthy();
+      expect(screen.queryByRole("button", { name: /mover el chat/i })).toBeNull();
+    } else {
+      expect(screen.queryByRole("region", { name: "Chat con Lara" })).toBeNull();
+      fireEvent.click(screen.getByRole("button", { name: "Lara" }));
+      expect(await screen.findByRole("button", { name: "Salir de pantalla completa" })).toBeTruthy();
+    }
+  });
+});
+
+describe("widgets de Finanzas desde el chat", () => {
+  async function pedir(texto: string) {
+    const campo = await screen.findByRole<HTMLTextAreaElement>("textbox", {
+      name: "Mensaje para el asistente de finanzas",
+    });
+    await waitFor(() => expect(campo.disabled).toBe(false));
+    fireEvent.change(campo, { target: { value: texto } });
+    fireEvent.submit(campo.closest("form") as HTMLFormElement);
+  }
+
+  const widgets = () =>
+    within(screen.getByRole("list", { name: "Widgets de Finanzas" }))
+      .getAllByRole("listitem")
+      .map((item) => item.getAttribute("aria-label"));
+
+  it("agrega varios en una frase, los ordena y los quita sin llamar al agente", async () => {
+    const fetchMock = prepararFetch();
+
+    montar("/finanzas/resumen");
+    await screen.findByRole("list", { name: "Widgets de Finanzas" });
+    expect(widgets()).not.toContain("Total");
+
+    await pedir("ponme en Finanzas el widget de trading USA y MX y el total");
+    expect(widgets().slice(-3)).toEqual(["Trading USA", "Trading MX", "Total"]);
+    expect(screen.getByText("Hecho: puse Trading USA, Trading MX, Total en Finanzas.")).toBeTruthy();
+
+    await pedir("pon trading MX arriba");
+    expect(widgets()[0]).toBe("Trading MX");
+
+    await pedir("quita el total");
+    expect(widgets()).not.toContain("Total");
+    expect(fetchMock.mock.calls.map(([url]) => String(url))).not.toContain("/adk/run_sse");
+  });
+
+  it("sin backend de inversiones los widgets dicen que no hay portafolio, sin cifras", async () => {
+    prepararFetch();
+
+    montar("/finanzas/resumen");
+    fireEvent.click(await screen.findByRole("button", { name: "Agregar Total" }));
+
+    const total = screen.getByRole("listitem", { name: "Total" });
+    expect(await within(total).findByText("Aún no hay portafolio.")).toBeTruthy();
+    expect(within(total).queryByText(/por dólar/)).toBeNull();
+  });
+});
+
+describe("color y modo", () => {
+  const raiz = document.documentElement;
+  const variable = (nombre: string) => raiz.style.getPropertyValue(nombre);
+
+  afterEach(() => {
+    localStorage.clear();
+    raiz.removeAttribute("style");
+    delete raiz.dataset.color;
+    delete raiz.dataset.tono;
+    delete raiz.dataset.theme;
+  });
+
+  async function abrirSelector() {
+    montar("/calendario");
+    await screen.findByRole("button", { name: "Menú de ana" });
+    abrirMenuUsuario();
+    return screen.getByRole("radiogroup", { name: "Colores" });
+  }
+
+  it("ofrece 7 diseñados, 8 generados y el personalizado, con su contenido aplicado al elegir", async () => {
+    prepararFetch();
+    const fila = await abrirSelector();
+    expect(within(fila).getAllByRole("radio")).toHaveLength(16);
+
+    fireEvent.click(within(fila).getByRole("radio", { name: "Océano" }));
+    expect(raiz.dataset.color).toBe("oceano");
+    expect(variable("--color-acento-claro")).toBe("");
+
+    fireEvent.click(within(fila).getByRole("radio", { name: "Magenta" }));
+    expect(raiz.dataset.color).toBeUndefined();
+    expect(variable("--color-acento-claro")).toMatch(/^#[0-9a-f]{6}$/);
+
+    fireEvent.click(within(fila).getByRole("radio", { name: "Grafito" }));
+    expect(variable("--color-acento-claro")).toBe("");
+  });
+
+  it("el deslizador y el tono pasan al color libre", async () => {
+    prepararFetch();
+    const fila = await abrirSelector();
+    const matiz = screen.getByRole("slider", { name: "Tono del color" });
+
+    fireEvent.keyDown(matiz, { key: "Home" });
+    expect(matiz.getAttribute("aria-valuenow")).toBe("0");
+    expect(within(fila).getByRole("radio", { name: "Personalizado" }).getAttribute("aria-checked")).toBe("true");
+
+    fireEvent.click(screen.getByRole("button", { name: "Pastel" }));
+    expect(raiz.dataset.tono).toBe("pastel");
+    expect(screen.getByText("Personalizado pastel")).toBeTruthy();
+  });
+
+  it("Lara cambia modo y color sin llamar al agente", async () => {
+    const fetchMock = prepararFetch();
+    montar("/calendario");
+    const campo = await screen.findByRole<HTMLTextAreaElement>("textbox", { name: "Mensaje para Lara" });
+    const pedir = async (texto: string) => {
+      await waitFor(() => expect(campo.disabled).toBe(false));
+      fireEvent.change(campo, { target: { value: texto } });
+      fireEvent.submit(campo.closest("form") as HTMLFormElement);
+    };
+
+    await pedir("modo oscuro");
+    expect(raiz.dataset.theme).toBe("oscuro");
+    expect(localStorage.getItem("lara.tema")).toBe("oscuro");
+
+    await pedir("azul pastel");
+    expect(raiz.dataset.tono).toBe("pastel");
+    expect(screen.getByText("Hecho: color Personalizado pastel.")).toBeTruthy();
+    expect(Object.keys(localStorage)).toEqual(["lara.tema"]);
+    expect(fetchMock.mock.calls.map(([url]) => String(url))).not.toContain("/adk/run_sse");
+  });
+});
+
+describe("periodo de Finanzas", () => {
+  it("cambia entre Mes, Año y Todo; las flechas siguen al alcance", async () => {
+    prepararFetch();
+
+    montar("/finanzas/resumen");
+    const grupo = await screen.findByRole("group", { name: "Alcance" });
+    expect(screen.getByRole("button", { name: "Mes anterior" })).toBeTruthy();
+
+    fireEvent.click(within(grupo).getByRole("button", { name: "Año" }));
+    expect(screen.getByRole("button", { name: "Año anterior" })).toBeTruthy();
+    expect((await screen.findAllByText(/aún no está disponible/)).length).toBeGreaterThan(0);
+
+    fireEvent.click(within(grupo).getByRole("button", { name: "Todo" }));
+    expect(screen.queryByRole("group", { name: "Periodo" })).toBeNull();
+    expect(within(grupo).getByRole("button", { name: "Todo" }).getAttribute("aria-pressed")).toBe("true");
+  });
+});
+
+describe("documentos y chat", () => {
+  it("sin servicio de documentos la pantalla lo dice y no llama al agente", async () => {
+    const fetchMock = prepararFetch();
+
+    montar("/documentos");
+    expect(await screen.findByText("Los documentos aún no están disponibles.")).toBeTruthy();
+    expect(fetchMock.mock.calls.map(([url]) => String(url))).not.toContain("/adk/run_sse");
+  });
+});
+

@@ -1,34 +1,19 @@
 interface LaraLogoProps {
   className?: string;
   tamano?: number;
-  /** Solo la L, sin el círculo (avatar del agente en el chat). */
-  soloL?: boolean;
 }
 
 /**
- * Logo de Lara (círculo con una L) que toma su color de currentColor.
+ * Logo de Lara (estrella de cuatro puntas) que toma su color de currentColor.
  * @author Daniel Tovar
  * @since 2026-09-30
  * @modified Daniel Tovar 2026-09-30 Variante soloL: solo el path de la L, sin círculo.
+ * @modified Daniel Tovar 2026-12-24 Estrella de cuatro puntas de la maqueta en lugar de la L.
  */
-export function LaraLogo({ className = "text-accent", tamano = 26, soloL = false }: LaraLogoProps) {
+export function LaraLogo({ className = "text-accent-text", tamano = 22 }: LaraLogoProps) {
   return (
-    <svg
-      aria-hidden="true"
-      className={className}
-      fill="none"
-      height={tamano}
-      viewBox="0 0 28 28"
-      width={tamano}
-    >
-      {!soloL && <circle cx="14" cy="14" r="12" stroke="currentColor" strokeWidth="2" />}
-      <path
-        d="M10 8v12h9"
-        stroke="currentColor"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        strokeWidth={soloL ? 2.6 : 2.4}
-      />
+    <svg aria-hidden="true" className={className} height={tamano} viewBox="0 0 24 24" width={tamano}>
+      <path d="M12 1l2.6 7.4L22 11l-7.4 2.6L12 21l-2.6-7.4L2 11l7.4-2.6z" fill="currentColor" />
     </svg>
   );
 }

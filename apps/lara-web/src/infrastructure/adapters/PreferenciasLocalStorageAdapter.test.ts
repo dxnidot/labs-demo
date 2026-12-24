@@ -41,9 +41,9 @@ function almacenQueLanza(): Storage {
 }
 
 describe("PreferenciasLocalStorageAdapter (fuente)", () => {
-  it("devuelve IBM Plex Sans cuando no hay nada guardado", () => {
+  it("devuelve Manrope cuando no hay nada guardado", () => {
     const adaptador = new PreferenciasLocalStorageAdapter(() => almacenEnMemoria());
-    expect(adaptador.leerFuente()).toBe("ibm-plex-sans");
+    expect(adaptador.leerFuente()).toBe("manrope");
   });
 
   it("guarda y lee la fuente con la clave lara.fuente", () => {
@@ -58,12 +58,12 @@ describe("PreferenciasLocalStorageAdapter (fuente)", () => {
     const adaptador = new PreferenciasLocalStorageAdapter(() =>
       almacenEnMemoria({ [claveFuente]: "Comic Sans" }),
     );
-    expect(adaptador.leerFuente()).toBe("ibm-plex-sans");
+    expect(adaptador.leerFuente()).toBe("manrope");
   });
 
   it("no lanza si localStorage está bloqueado: lee el valor por defecto y no guarda", () => {
     const adaptador = new PreferenciasLocalStorageAdapter(almacenQueLanza);
-    expect(adaptador.leerFuente()).toBe("ibm-plex-sans");
+    expect(adaptador.leerFuente()).toBe("manrope");
     expect(() => adaptador.guardarFuente("ibm-plex-mono")).not.toThrow();
   });
 
@@ -73,7 +73,7 @@ describe("PreferenciasLocalStorageAdapter (fuente)", () => {
         throw new DOMException("sin acceso", "SecurityError");
       }),
     );
-    expect(adaptador.leerFuente()).toBe("ibm-plex-sans");
+    expect(adaptador.leerFuente()).toBe("manrope");
   });
 });
 

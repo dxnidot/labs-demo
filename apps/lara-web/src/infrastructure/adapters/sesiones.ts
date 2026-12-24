@@ -1,5 +1,6 @@
 import type { Mensaje } from "../../domain/Mensaje";
 import type { SesionChat } from "../../domain/SesionChat";
+import { leerA2ui } from "./a2ui";
 
 type Registro = Record<string, unknown>;
 
@@ -49,6 +50,7 @@ function crearMensaje(
  * Convierte los eventos ADK de una sesión a mensajes visibles de la conversación.
  * @author Daniel
  * @since 2026-09-30
+ * @modified Daniel Tovar 2026-12-24 Conserva las superficies A2UI del historial.
  */
 export function mapearEventosSesion(
   events: unknown,
@@ -65,6 +67,12 @@ export function mapearEventosSesion(
   for (const value of events) {
     if (!esRegistro(value)) {
       continue;
+    }
+
+    const a2ui = leerA2ui(value.content);
+    if (a2ui.length > 0) {
+      const fecha = leerFecha(value.timestamp, lastUpdateTime);
+      mensajes.push({ ...crearMensaje("superficie", "", fecha), a2ui });
     }
 
     const texto = leerTexto(value.content);

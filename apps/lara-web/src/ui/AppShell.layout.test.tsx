@@ -2,7 +2,9 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MemoryRouter } from "react-router";
+import { preferenciasUiPorDefecto } from "../domain/PreferenciasUi";
 import type { Usuario } from "../domain/Usuario";
+import { adaptadores } from "../infrastructure/composition";
 import { AppShell } from "./AppShell";
 
 const usuario: Usuario = {
@@ -34,8 +36,9 @@ beforeEach(() => {
   );
 });
 
-afterEach(() => {
+afterEach(async () => {
   cleanup();
+  await adaptadores.preferenciasUi.guardar(preferenciasUiPorDefecto);
   vi.unstubAllGlobals();
   vi.clearAllMocks();
 });
@@ -91,7 +94,7 @@ describe("estructura PageLayout por ruta", () => {
       montar(vista.ruta);
 
       await screen.findByRole("heading", { name: vista.titulo, level: 1 });
-      const principal = screen.getByRole("main");
+      const principal = screen.getByRole("main").querySelector<HTMLElement>('[data-slot="vista"]')!;
       expect(principal.querySelector('[data-slot="page-header"]')?.className).toContain(
         "shrink-0",
       );
@@ -137,33 +140,31 @@ describe("landmarks de la barra lateral", () => {
     expect(lateral.contains(principal)).toBe(false);
     expect(principal.contains(lateral)).toBe(false);
     const nav = within(lateral).getByRole("navigation", { name: "Principal" });
-    expect(within(nav).getByRole("link", { name: "Estado del lab" })).toBeTruthy();
+    expect(within(nav).getByRole("link", { name: "Calendario" })).toBeTruthy();
     expect(within(lateral).queryAllByRole("region")).toHaveLength(0);
   });
 });
 
-describe("contraer barra lateral", () => {
-  it("usa aria-expanded en ambos botones y pasa el foco al contrario", async () => {
+describe("ocultar barra lateral", () => {
+  it("pasa el foco al botón contrario sin asomar la barra", async () => {
     montar("/estado");
 
-    const contraer = await screen.findByRole("button", { name: "Contraer barra lateral" });
-    expect(contraer.getAttribute("aria-expanded")).toBe("true");
-    contraer.focus();
-    fireEvent.click(contraer);
+    const ocultar = await screen.findByRole("button", { name: "Ocultar barra lateral" });
+    ocultar.focus();
+    fireEvent.click(ocultar);
 
     const mostrar = screen.getByRole("button", { name: "Mostrar barra lateral" });
     expect(mostrar.getAttribute("aria-expanded")).toBe("false");
     expect(document.activeElement).toBe(mostrar);
+    expect(screen.queryByRole("complementary", { name: "Barra lateral" })).toBeNull();
 
     fireEvent.click(mostrar);
 
-    const contraerDeNuevo = screen.getByRole("button", { name: "Contraer barra lateral" });
-    expect(contraerDeNuevo.getAttribute("aria-expanded")).toBe("true");
-    expect(document.activeElement).toBe(contraerDeNuevo);
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Ocultar barra lateral" }));
   });
 });
 
-describe("navegación como drawer bajo 980px", () => {
+describe("navegación como drawer bajo 760px", () => {
   it("muestra el botón ☰ y mantiene la barra cerrada", async () => {
     simularVistaEstrecha();
     montar("/estado");
@@ -172,7 +173,7 @@ describe("navegación como drawer bajo 980px", () => {
     expect(abrir.getAttribute("aria-expanded")).toBe("false");
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(screen.queryByRole("link", { name: "Agentes" })).toBeNull();
-    expect(screen.queryByRole("button", { name: "Contraer barra lateral" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Ocultar barra lateral" })).toBeNull();
   });
 
   it("abre como diálogo modal con el foco dentro", async () => {
@@ -186,7 +187,7 @@ describe("navegación como drawer bajo 980px", () => {
     expect(dialogo.getAttribute("aria-modal")).toBe("true");
     expect(abrir.getAttribute("aria-expanded")).toBe("true");
     expect(dialogo.contains(document.activeElement)).toBe(true);
-    expect(within(dialogo).getByRole("link", { name: "Estado del lab" })).toBeTruthy();
+    expect(within(dialogo).getByRole("link", { name: "Calendario" })).toBeTruthy();
     expect(document.querySelector('[data-slot="sheet-overlay"]')).toBeTruthy();
   });
 
@@ -200,7 +201,8 @@ describe("navegación como drawer bajo 980px", () => {
 
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(abrir.getAttribute("aria-expanded")).toBe("false");
-    expect(document.activeElement).toBe(abrir);
+    // FocusScope de Radix restaura el foco en un setTimeout(0).
+    await waitFor(() => expect(document.activeElement).toBe(abrir));
   });
 
   it("el clic en el fondo lo cierra y devuelve el foco", async () => {
@@ -218,10 +220,7 @@ describe("navegación como drawer bajo 980px", () => {
     fireEvent.click(overlay);
 
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
-    // shortcut: no se verifica que el foco vuelva exactamente a "abrir" (el restore de Radix usa un
-    // setTimeout(0) con timing que no logré hacer determinista aquí); si se nota el foco perdido al
-    // cerrar con click afuera en el navegador real, revisar FocusScope/onUnmountAutoFocus.
-    expect(screen.queryByRole("dialog")).toBeNull();
+    await waitFor(() => expect(document.activeElement).toBe(abrir));
   });
 
   it("Cerrar navegación lo cierra", async () => {
@@ -259,21 +258,21 @@ describe("navegación como drawer bajo 980px", () => {
     montar("/chat");
     fireEvent.click(await screen.findByRole("button", { name: "Abrir navegación" }));
 
-    fireEvent.click(within(screen.getByRole("dialog")).getByRole("link", { name: "Estado del lab" }));
+    fireEvent.click(within(screen.getByRole("dialog")).getByRole("link", { name: "Calendario" }));
 
-    expect(await screen.findByRole("heading", { name: "Estado del lab", level: 1 })).toBeTruthy();
+    expect(await screen.findByRole("heading", { name: "Calendario", level: 1 })).toBeTruthy();
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(
       screen.getByRole("button", { name: "Abrir navegación" }).getAttribute("aria-expanded"),
     ).toBe("false");
   });
 
-  it("Chat también cierra el drawer aunque ya estés en /chat", async () => {
+  it("la entrada de la vista actual también cierra el drawer", async () => {
     simularVistaEstrecha();
-    montar("/chat");
+    montar("/calendario");
     fireEvent.click(await screen.findByRole("button", { name: "Abrir navegación" }));
 
-    fireEvent.click(within(screen.getByRole("dialog")).getByRole("link", { name: "Chat" }));
+    fireEvent.click(within(screen.getByRole("dialog")).getByRole("link", { name: "Calendario" }));
 
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
   });

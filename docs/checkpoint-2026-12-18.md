@@ -23,6 +23,15 @@ Lab personal, monorepo público. Lara (front) + finanzas personales con agente, 
 - **Orquestador** con agente de finanzas y enrutamiento de modelos por rol.
 - **Lara**: Chat, Estado del lab, Agentes (orquestador y finanzas), Finanzas completa, Apariencia (tema y fuente), modo mock con `VITE_USE_MOCKS=true`.
 
+## A2UI (añadido el 2026-12-24)
+
+- Protocolo v1.0 con `@a2ui/react` 0.17.3, `@a2ui/web_core` 0.19.1 y `zod` 3.25.76 (versiones exactas).
+- Catálogo propio `lara:catalogo/v1`: Card, Table, Chart, Indicator, Button, Column y Text (`apps/lara-web/src/ui/a2ui/`).
+- El agente lo emite en la respuesta de `consultar_resumen` y `consultar_calendario` (`agents/orquestador/a2ui.py`); el modelo no escribe JSON.
+- Contrato compartido: `src/ui/a2ui/__fixtures__/a2ui-agente.json` (lo comprueban `test_a2ui.py` y `a2uiAgente.test.ts`).
+- Los botones envían un mensaje al chat; no pueden enviar «Confirmo».
+- Pendiente: probar con un LLM y `kc-finanzas` reales; `npm audit` marca `zod` 3 (GHSA-mrhx-c7xc-m3w5), que A2UI exige.
+
 ## Qué se quitó el 2026-12-18 (sigue en el historial de git)
 
 - Pantallas de Lara solo con mock: Base de datos, Memoria vectorizada, Herramientas MCP, Menú por rol, Usuarios y roles, Gastos fijos.

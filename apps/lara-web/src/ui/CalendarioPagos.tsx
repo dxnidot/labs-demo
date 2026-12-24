@@ -263,7 +263,7 @@ export function CalendarioPagos({ finanzas, tarjetas, hoy, fechaInicial }: Calen
                   <div
                     aria-label={etiquetaDia(fecha, delDia)}
                     aria-selected={elegido}
-                    className={`num flex min-h-13 cursor-pointer flex-col items-center gap-1 rounded-button py-2 text-text-2 outline-none transition-colors hover:bg-surface-hover ${claseFocoInterno} ${
+                    className={`num flex min-h-13 cursor-pointer flex-col items-center gap-1 rounded-inner py-2 text-text-2 outline-none transition-colors hover:bg-surface-hover ${claseFocoInterno} ${
                       elegido ? "bg-surface-active ring-1 ring-inset ring-accent" : ""
                     }`}
                     key={fecha}
