@@ -24,24 +24,53 @@ La referencia visual y de medidas es la maqueta interactiva `maqueta/index.html`
 - **Barra izquierda:** buscador arriba, secciones, favoritos con estrella y el menú del nombre abajo. Se oculta con un botón; oculta, se abre al pasar el mouse.
 - **Barra inferior:** solo aparece si hay favoritos.
 - **Chat de Lara:**
-  - Se arrastra desde el título para acoplarlo a la derecha o abajo, y el borde cambia su tamaño.
+  - Se arrastra desde el título para acoplarlo a la derecha o abajo (o se toca el título y se elige), y el borde cambia su tamaño.
   - Pantalla completa deja solo barra y chat; el otro botón lo oculta.
   - En ventana angosta pasa abajo solo.
-- **Tarjetas** del Inicio, Finanzas y Calendario: se arrastran (también con teclado) y Lara las acomoda por texto.
+- **Tarjetas** del Inicio, Finanzas y Calendario: se arrastran (también con teclado); en Finanzas, Lara además las acomoda por texto.
 - **Roles:** vienen de Keycloak. El catálogo de tarjetas A2UI es solo para administrador.
 
 ## Pantallas (ver la maqueta)
 
 | Pantalla | Contenido |
 | --- | --- |
-| Inicio | Tarjetas reordenables: resumen, próximo pago, calendario, atajos. |
+| Inicio | Pantalla de entrada. Tarjetas reordenables: patrimonio, presupuesto, tarjetas, semana, gasto por categoría y acciones rápidas. |
 | Finanzas | Selector Mes, Año y Todo (de por vida). Resumen, categorías, movimientos. |
 | Calendario | Cortes, pagos y pagos a meses: ◆ sin intereses, ▲ con interés, insignia A o B por tarjeta. Botón de Google Calendar con estado. |
 | Documentos | Lista, visor y chat al lado. PDF con zoom; Markdown con Vista previa, Código o Dividido (íconos con tooltip) y copiar. |
 | Contabilidad | Boceto descriptivo con opciones y «Me interesa». Sin decidir. |
 | Chat de Lara | Conversación; eventos del agente como separador; salida siempre como texto. |
 
-Por diseñar: Login, estados (cargando, vacío, error, sin permiso), catálogo A2UI (administrador) y móvil.
+Por diseñar en la maqueta: estados (cargando, vacío, error, sin permiso), catálogo A2UI (administrador) y móvil.
+
+## Estado en `lara-web`
+
+Construidas: Login, shell (barra, menú del nombre, favoritos, buscador), panel de chat, Inicio, Finanzas (con Mes, Año, Todo y widgets de inversiones), Calendario, Documentos, Contabilidad (boceto), colores y modo, y órdenes de Lara sobre widgets, modo y color.
+
+Bloqueado: chats anteriores y mensajes guardados dentro del panel. El historial actual se abre con «Anteriores» en la cabecera del chat.
+
+### Datos que aún no existen en el backend
+
+Con `VITE_USE_MOCKS=true` son ficticios; sin él cada tarjeta dice que no está disponible: preferencias, patrimonio, presupuesto, saldos de tarjeta, inversiones y tipo de cambio, resumen anual y de por vida, pagos a meses y documentos.
+
+### Diferencias asumidas con la maqueta
+
+| Dónde | Diferencia | Motivo |
+| --- | --- | --- |
+| General | Área táctil de 44px: filas, botones y pestañas más altos. | Accesibilidad. |
+| General | Íconos de `lucide`, sin ícono en el título de cada tarjeta. | Una sola librería de íconos. |
+| General | Sin campana de notificaciones. | No hay notificaciones. |
+| General | Bajo 760px la barra es un menú desplegable y el encabezado se desplaza con el contenido. | La maqueta empieza en 360px y se soporta desde 320px. |
+| Barra | La barra oculta asoma debajo del botón flotante; la de favoritos ocupa su propia fila y empieza vacía. | No tapar el foco ni el campo del chat. |
+| Menú del nombre | Agentes y Estado del lab, solo para `admin`. | Pantallas del laboratorio. |
+| Color | Algunos acentos y brillos ajustados; en tonos pastel la selección lleva borde. | Contraste 4.5:1 y 3:1. |
+| Chat | Sin «en línea»; «Nuevo chat» y «Anteriores» bajo el título; sin tarjetas de ejemplo ni sugerencias de órdenes. | No hay estado de conexión; el historial aún no vive en el panel. |
+| Chat | El panel inferior mide 320px por defecto (mínimo 200). | Que quepa el aviso del proveedor del modelo. |
+| Inicio | El subtítulo no invita a pedirle a Lara el orden; las órdenes solo mueven widgets de Finanzas. | Solo se prometen las órdenes que existen. |
+| Finanzas | Pestañas Resumen, Gastos, Ingresos, Tarjetas e Inversiones; selector MXN/USD; flechas de mes y año. | Conservar las pantallas que ya funcionan. |
+| Finanzas | «Te queda» en lugar de «Ahorro»; sin «Presupuesto por categoría». | Término del servicio; no hay presupuestos. |
+| Calendario | Flechas de mes, una letra por tarjeta (A, B, C…) y botón de Google marcado como «solo diseño». | Navegar y no afirmar una conexión que no existe. |
+| Documentos | Título de página visible; «Preguntar a Lara» deja la pregunta escrita sin enviarla. | Encabezado accesible; el agente no lee documentos. |
 
 ## Tokens
 
@@ -68,7 +97,7 @@ Las medidas exactas están en el CSS de la maqueta. Reglas generales: área tác
 ## Reglas para implementar
 
 - Arquitectura hexagonal ligera: `AuthPort`, `AgentePort` y un puerto por fuente de datos de cada vista.
-- Tokens solo en memoria. `localStorage` solo para `lara.fuente` y `lara.tema`, con `try/catch` y valor por defecto. La maqueta usa otra clave solo para demostrar; en la app real el resto de preferencias (color, widgets, favoritos, posición del chat) irá al backend (`/preferencias`).
+- Tokens solo en memoria. `localStorage` solo para `lara.fuente` y `lara.tema`, con `try/catch` y valor por defecto. El resto de preferencias (color, widgets, favoritos, posición del chat) va a `PreferenciasUiPort`, hoy en memoria; irá al backend (`/preferencias`).
 - Datos de relleno: un único composition root (`src/infrastructure/composition.ts`) elige adaptadores. Con `VITE_USE_MOCKS=true` usa los mocks de `src/infrastructure/mocks/` (ficticios, solo en memoria, marcados `// MOCK`) y se ve una pill «MOCK». Copia `apps/lara-web/.env.example` a `.env.local` (ignorado por Git).
 - Finanzas: datos en `kc-finanzas`; al LLM solo llegan resultados calculados. Qué falta de backend: ver `docs/notas-temporales.md`.
 - Nunca `innerHTML` ni `dangerouslySetInnerHTML` con datos de la API o del agente; el Markdown se renderiza con un parser que limpia.
