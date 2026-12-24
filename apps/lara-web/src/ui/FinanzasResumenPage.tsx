@@ -5,6 +5,7 @@ import { FinanzasCargando } from "./FinanzasCargando";
 import { FinanzasEncabezadoAcciones } from "./FinanzasEncabezadoAcciones";
 import { textoActualizado } from "./finanzasFormato";
 import { FinanzasResumenTab } from "./FinanzasResumenTab";
+import { usePreferenciasUi } from "./usePreferenciasUi";
 import { useResumenFinanciero } from "./useResumenFinanciero";
 
 /**
@@ -18,6 +19,7 @@ import { useResumenFinanciero } from "./useResumenFinanciero";
 export function FinanzasResumenPage() {
   const { cargando, datos, error, minutos, moneda, periodo, reintentar, setMoneda, setPeriodo } =
     useResumenFinanciero();
+  const { preferencias, cambiar } = usePreferenciasUi();
 
   return (
     <PageLayout
@@ -36,7 +38,15 @@ export function FinanzasResumenPage() {
     >
       {cargando && <FinanzasCargando />}
       {!cargando && error && <EstadoError mensaje={error} onReintentar={reintentar} />}
-      {datos && <FinanzasResumenTab datos={datos} moneda={moneda} periodo={periodo} />}
+      {datos && (
+        <FinanzasResumenTab
+          datos={datos}
+          moneda={moneda}
+          onCambiarOrden={(widgetsFinanzas) => cambiar({ widgetsFinanzas })}
+          orden={preferencias.widgetsFinanzas}
+          periodo={periodo}
+        />
+      )}
     </PageLayout>
   );
 }

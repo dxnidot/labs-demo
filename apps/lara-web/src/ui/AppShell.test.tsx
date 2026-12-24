@@ -722,3 +722,49 @@ describe("panel de chat", () => {
     }
   });
 });
+
+describe("widgets de Finanzas desde el chat", () => {
+  async function pedir(texto: string) {
+    const campo = await screen.findByRole<HTMLTextAreaElement>("textbox", {
+      name: "Mensaje para el asistente de finanzas",
+    });
+    await waitFor(() => expect(campo.disabled).toBe(false));
+    fireEvent.change(campo, { target: { value: texto } });
+    fireEvent.submit(campo.closest("form") as HTMLFormElement);
+  }
+
+  const widgets = () =>
+    within(screen.getByRole("list", { name: "Widgets de Finanzas" }))
+      .getAllByRole("listitem")
+      .map((item) => item.getAttribute("aria-label"));
+
+  it("agrega varios en una frase, los ordena y los quita sin llamar al agente", async () => {
+    const fetchMock = prepararFetch();
+
+    montar("/finanzas/resumen");
+    await screen.findByRole("list", { name: "Widgets de Finanzas" });
+    expect(widgets()).not.toContain("Total");
+
+    await pedir("ponme en Finanzas el widget de trading USA y MX y el total");
+    expect(widgets().slice(-3)).toEqual(["Trading USA", "Trading MX", "Total"]);
+    expect(screen.getByText("Hecho: puse Trading USA, Trading MX, Total en Finanzas.")).toBeTruthy();
+
+    await pedir("pon trading MX arriba");
+    expect(widgets()[0]).toBe("Trading MX");
+
+    await pedir("quita el total");
+    expect(widgets()).not.toContain("Total");
+    expect(fetchMock.mock.calls.map(([url]) => String(url))).not.toContain("/adk/run_sse");
+  });
+
+  it("sin backend de inversiones los widgets dicen que no hay portafolio, sin cifras", async () => {
+    prepararFetch();
+
+    montar("/finanzas/resumen");
+    fireEvent.click(await screen.findByRole("button", { name: "Agregar Total" }));
+
+    const total = screen.getByRole("listitem", { name: "Total" });
+    expect(await within(total).findByText("Aún no hay portafolio.")).toBeTruthy();
+    expect(within(total).queryByText(/por dólar/)).toBeNull();
+  });
+});

@@ -27,6 +27,8 @@ import { useChatSessions } from "./useChatSessions";
 interface FinanzasChatPanelProps {
   finanzas: FinanzasPort;
   onImportConfirmed: () => void;
+  /** Atiende órdenes de pantalla; si devuelve texto, el mensaje no va al agente. */
+  onComando?: (texto: string) => string | null;
 }
 
 interface ImportacionPendiente {
@@ -76,8 +78,9 @@ const componentesMarkdown: Components = {
  * (antes solo panel deslizante dentro de FinanzasPage); props abierto/drawer/onCerrar/panelRef opcionales.
  * @modified Daniel Tovar 2026-12-24 Manrope, foco de 3px y acento de texto de la maqueta.
  * @modified Daniel Tovar 2026-12-24 Vive dentro del panel de chat: se quitan el modo drawer y su botón de cerrar.
+ * @modified Daniel Tovar 2026-12-24 Las órdenes de widgets se atienden sin llamar al agente.
  */
-export function FinanzasChatPanel({ finanzas, onImportConfirmed }: FinanzasChatPanelProps) {
+export function FinanzasChatPanel({ finanzas, onImportConfirmed, onComando }: FinanzasChatPanelProps) {
   const {
     enviarMensaje,
     finanzasSessionId,
@@ -157,6 +160,15 @@ export function FinanzasChatPanel({ finanzas, onImportConfirmed }: FinanzasChatP
       return;
     }
     setTexto("");
+    const respuesta = onComando?.(mensaje);
+    if (respuesta) {
+      setMensajes((actuales) => [
+        ...actuales,
+        { rol: "usuario", texto: mensaje, fecha: new Date() },
+        { rol: "agente", texto: respuesta, fecha: new Date() },
+      ]);
+      return;
+    }
     void enviarTexto(mensaje);
   }
 

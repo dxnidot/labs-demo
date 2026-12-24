@@ -2,6 +2,8 @@ import type { AgentePort } from "../application/ports/AgentePort";
 import type { AuthPort } from "../application/ports/AuthPort";
 import type { EstadoLabPort } from "../application/ports/EstadoLabPort";
 import type { FinanzasPort } from "../application/ports/FinanzasPort";
+import type { InterpreteComandosPort } from "../application/ports/InterpreteComandosPort";
+import type { InversionesPort } from "../application/ports/InversionesPort";
 import type { MenuPort } from "../application/ports/MenuPort";
 import type { ModeloPort } from "../application/ports/ModeloPort";
 import type { PreferenciasUiPort } from "../application/ports/PreferenciasUiPort";
@@ -12,10 +14,13 @@ import { HttpFinanzasAdapter } from "./adapters/HttpFinanzasAdapter";
 import { HttpMenuAdapter } from "./adapters/HttpMenuAdapter";
 import { HttpModeloAdapter } from "./adapters/HttpModeloAdapter";
 import { keycloakAuthAdapter } from "./adapters/KeycloakAuthAdapter";
+import { SinInversionesAdapter } from "./adapters/SinInversionesAdapter";
 import { MockAgenteAdapter } from "./mocks/MockAgenteAdapter";
 import { MockAuthAdapter } from "./mocks/MockAuthAdapter";
 import { MockEstadoLabAdapter } from "./mocks/MockEstadoLabAdapter";
 import { MockFinanzasAdapter } from "./mocks/MockFinanzasAdapter";
+import { MockInterpreteComandosAdapter } from "./mocks/MockInterpreteComandosAdapter";
+import { MockInversionesAdapter } from "./mocks/MockInversionesAdapter";
 import { MockMenuAdapter } from "./mocks/MockMenuAdapter";
 import { MockModeloAdapter } from "./mocks/MockModeloAdapter";
 import { MockPreferenciasUiAdapter } from "./mocks/MockPreferenciasUiAdapter";
@@ -32,6 +37,8 @@ export interface Adaptadores {
   menu: MenuPort;
   finanzas: FinanzasPort;
   preferenciasUi: PreferenciasUiPort;
+  inversiones: InversionesPort;
+  interprete: InterpreteComandosPort;
 }
 
 /** Con VITE_USE_MOCKS=true la UI usa datos ficticios sin Keycloak ni backend (ver .env.example). */
@@ -48,6 +55,9 @@ function crearReales(): Adaptadores {
     finanzas: new HttpFinanzasAdapter(http),
     // MOCK: /preferencias aún no existe en el backend.
     preferenciasUi: new MockPreferenciasUiAdapter(),
+    inversiones: new SinInversionesAdapter(),
+    // MOCK: el agente aún no tiene herramientas para cambiar la pantalla.
+    interprete: new MockInterpreteComandosAdapter(),
   };
 }
 
@@ -61,6 +71,8 @@ function crearMocks(): Adaptadores {
     menu: new MockMenuAdapter(),
     finanzas: new MockFinanzasAdapter(),
     preferenciasUi: new MockPreferenciasUiAdapter(),
+    inversiones: new MockInversionesAdapter(),
+    interprete: new MockInterpreteComandosAdapter(),
   };
 }
 

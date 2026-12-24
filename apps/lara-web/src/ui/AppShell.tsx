@@ -34,7 +34,8 @@ import { ChatSessionsProvider } from "./useChatSessions";
 import { useHasRole } from "./useHasRole";
 import { tituloDeRuta, useTituloDocumento } from "./tituloDocumento";
 import { useFocoDevuelto } from "./useFocoDevuelto";
-import { usePreferenciasUi } from "./usePreferenciasUi";
+import { useComandosWidgets } from "./useComandosWidgets";
+import { PreferenciasUiProvider, usePreferenciasUi } from "./usePreferenciasUi";
 import { useBarraMini, useChatSoloAbajo, useVistaEstrecha } from "./useVistaEstrecha";
 
 const AgentesPage = lazy(() => import("./AgentesPage").then((m) => ({ default: m.AgentesPage })));
@@ -71,6 +72,7 @@ const claseBotonBarra = `flex size-11 items-center justify-center rounded-pill h
  * @modified Daniel Tovar 2026-12-24 La barra queda con las secciones de la maqueta; Agentes y Estado del lab
  * pasan al menú del nombre (administración) y el botón «Lara» abre el chat.
  * @modified Daniel Tovar 2026-12-24 Panel de chat acoplado, a pantalla completa u oculto.
+ * @modified Daniel Tovar 2026-12-24 Órdenes de widgets desde el chat.
  * @modified Daniel Tovar 2026-11-03 Sidebar de shadcn/ui (grupos Conversación/Finanzas/Agente/Pruebas, siempre
  * visibles, colapsable a iconos). El drawer móvil, la trampa de foco y el riel manual los resuelve ahora el
  * propio componente Sidebar (Sheet de Radix); se borró esa lógica propia.
@@ -141,7 +143,9 @@ export function AppShell() {
 
   return (
     <ChatSessionsProvider userId={usuario.id}>
-      <AppShellLayout usuario={usuario} />
+      <PreferenciasUiProvider>
+        <AppShellLayout usuario={usuario} />
+      </PreferenciasUiProvider>
     </ChatSessionsProvider>
   );
 }
@@ -240,6 +244,7 @@ function AppShellLayout({ usuario }: AppShellLayoutProps) {
     setBuscando(true);
   }
 
+  const ejecutarComando = useComandosWidgets(puedeVerFinanzas);
   const enChat = pathname === "/chat" || (pathname === "/finanzas/chat" && puedeVerFinanzas);
   const chatDeFinanzas = puedeVerFinanzas && pathname.startsWith("/finanzas/");
   const rutaDelChat = chatDeFinanzas ? "/finanzas/chat" : "/chat";
@@ -546,13 +551,14 @@ function AppShellLayout({ usuario }: AppShellLayoutProps) {
               >
                 {montados.orquestador && (
                   <div className="flex min-h-0 flex-1 flex-col" hidden={chatDeFinanzas}>
-                    <ChatPage acoplado={modoChat !== "completo"} usuario={usuario} />
+                    <ChatPage acoplado={modoChat !== "completo"} onComando={ejecutarComando} usuario={usuario} />
                   </div>
                 )}
                 {montados.finanzas && (
                   <div className="flex min-h-0 flex-1 flex-col" hidden={!chatDeFinanzas}>
                     <FinanzasChatPanel
                       finanzas={adaptadores.finanzas}
+                      onComando={ejecutarComando}
                       onImportConfirmed={() => setRecargaFinanzas((n) => n + 1)}
                     />
                   </div>

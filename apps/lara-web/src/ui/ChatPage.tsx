@@ -33,6 +33,13 @@ const sugerencias = [
   "¿Me conviene pagar el total o el mínimo de mi tarjeta?",
 ];
 
+interface ChatPageProps {
+  usuario: Usuario;
+  acoplado?: boolean;
+  /** Atiende órdenes de pantalla; si devuelve texto, el mensaje no va al agente. */
+  onComando?: (texto: string) => string | null;
+}
+
 /**
  * Presenta la conversación de Lara y su respuesta en streaming.
  * @author Daniel
@@ -53,9 +60,10 @@ const sugerencias = [
  * @modified Daniel Tovar 2026-12-24 Muestra las superficies A2UI dentro de la conversación.
  * @modified Daniel Tovar 2026-12-24 La cabecera siempre ofrece chat nuevo y chats anteriores.
  * @modified Daniel Tovar 2026-12-24 Variante acoplada para el panel: saludo en burbuja y composer compacto.
+ * @modified Daniel Tovar 2026-12-24 Las órdenes de widgets se atienden sin llamar al agente.
  * @modified Daniel Tovar 2026-11-19 Composer y mensajes en componentes propios (mensajes memoizados), adjuntar deshabilitado, cancelación del streaming al salir y aviso accesible al terminar.
  */
-export function ChatPage({ usuario, acoplado = false }: { usuario: Usuario; acoplado?: boolean }) {
+export function ChatPage({ usuario, acoplado = false, onComando }: ChatPageProps) {
   const {
     activeSessionId,
     refreshSessions,
@@ -164,6 +172,15 @@ export function ChatPage({ usuario, acoplado = false }: { usuario: Usuario; acop
       return;
     }
     setTexto("");
+    const respuesta = onComando?.(mensaje);
+    if (respuesta) {
+      setMensajes((actuales) => [
+        ...actuales,
+        { rol: "usuario", texto: mensaje, fecha: new Date() },
+        { rol: "agente", texto: respuesta, fecha: new Date() },
+      ]);
+      return;
+    }
     void enviarTexto(mensaje);
   }
 

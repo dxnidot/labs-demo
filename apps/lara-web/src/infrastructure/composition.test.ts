@@ -28,6 +28,8 @@ describe("composition root", () => {
       "MockMenuAdapter",
       "MockFinanzasAdapter",
       "MockPreferenciasUiAdapter",
+      "MockInversionesAdapter",
+      "MockInterpreteComandosAdapter",
     ]);
   });
 
