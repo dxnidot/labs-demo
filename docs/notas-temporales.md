@@ -68,3 +68,5 @@ Transversal: usar el `traceId` del contexto, roles desde Keycloak y logs sin dat
 
 - **Accesibilidad:** alternativa de un solo toque para mover el panel de chat (menú en el título: «Mover a la derecha / abajo»), sin agregar botones visibles. Hoy se mueve arrastrando o con las flechas.
 - **Tipo de cambio del widget Total:** en el mock es fijo y ficticio (17.50). Falta definir el origen real; candidato a verificar: el tipo de cambio que publica Banco de México, consultado desde el backend.
+- **Resumen anual y de por vida:** `kc-finanzas` solo calcula meses. Falta un endpoint que, para un año o todo lo registrado y por moneda, devuelva primer mes con datos, ingresos, gastos, «te queda», gasto por categoría y la serie (por mes en un año, por semestre en el total). Hoy solo lo calcula el mock.
+- **Presupuesto por categoría:** la maqueta lo muestra, pero no hay presupuestos en el backend; no se inventan cifras.

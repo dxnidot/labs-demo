@@ -62,3 +62,20 @@ export interface PuntoSerieMensual {
   ingresos: number;
   gastos: number;
 }
+
+/** Periodo que resumen las tarjetas de Finanzas. */
+export type Alcance = "mes" | "anio" | "todo";
+
+/**
+ * Resumen de un año o de todo lo registrado, una fila por moneda (nunca se mezclan).
+ * @author Daniel Tovar
+ * @since 2026-12-24
+ */
+export interface ResumenHistorico {
+  /** Primer mes con movimientos (AAAA-MM), o null si no hay ninguno. */
+  desde: string | null;
+  totales: TotalesMensuales[];
+  categorias: ResumenCategoriaFinanciera[];
+  /** Por mes (AAAA-MM) en un año; por semestre (AAAA-S1 o AAAA-S2) en todo lo registrado. */
+  serie: PuntoSerieMensual[];
+}

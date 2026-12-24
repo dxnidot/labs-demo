@@ -8,6 +8,7 @@ import type {
   OrigenMovimiento,
   PuntoSerieMensual,
   ResumenCategoriaFinanciera,
+  ResumenHistorico,
   TipoMovimiento,
   TotalesMensuales,
 } from "../../domain/MovimientoFinanciero";
@@ -88,6 +89,35 @@ function sumar(movimientos: readonly MovimientoFinanciero[], tipo: TipoMovimient
   );
 }
 
+function porCategoria(movimientos: readonly MovimientoFinanciero[]): ResumenCategoriaFinanciera[] {
+  const totales = new Map<string, ResumenCategoriaFinanciera>();
+  for (const movimiento of movimientos) {
+    const clave = `${movimiento.tipo}|${movimiento.moneda}|${movimiento.categoria}`;
+    const actual = totales.get(clave);
+    totales.set(clave, {
+      categoria: movimiento.categoria,
+      tipo: movimiento.tipo,
+      moneda: movimiento.moneda,
+      total: redondear((actual?.total ?? 0) + movimiento.monto),
+    });
+  }
+  return Array.from(totales.values());
+}
+
+function totalesPorMoneda(movimientos: readonly MovimientoFinanciero[]): TotalesMensuales[] {
+  return monedas.flatMap((moneda) => {
+    const propios = movimientos.filter((movimiento) => movimiento.moneda === moneda);
+    if (propios.length === 0) {
+      return [];
+    }
+    const ingresos = sumar(propios, "INGRESO");
+    const gastos = sumar(propios, "GASTO");
+    const teQueda = redondear(ingresos - gastos);
+    const porcentajeTeQueda = ingresos > 0 ? Math.round((teQueda / ingresos) * 10000) / 100 : 0;
+    return [{ moneda, ingresos, gastos, teQueda, porcentajeTeQueda }];
+  });
+}
+
 /**
  * Cumple FinanzasPort con tarjetas, movimientos, resumen y calendario de ejemplo calculados al vuelo.
  * @author Daniel Tovar
@@ -113,37 +143,36 @@ export class MockFinanzasAdapter implements FinanzasPort {
   }
 
   consultarResumenMensual(periodo: string): Promise<ResumenCategoriaFinanciera[]> {
-    const totales = new Map<string, ResumenCategoriaFinanciera>();
-    for (const movimiento of this.movimientos.filter((m) => m.fecha.startsWith(periodo))) {
-      const clave = `${movimiento.tipo}|${movimiento.moneda}|${movimiento.categoria}`;
-      const actual = totales.get(clave);
-      totales.set(clave, {
-        categoria: movimiento.categoria,
-        tipo: movimiento.tipo,
-        moneda: movimiento.moneda,
-        total: redondear((actual?.total ?? 0) + movimiento.monto),
-      });
-    }
-    return Promise.resolve(Array.from(totales.values()));
+    return Promise.resolve(porCategoria(this.delPeriodo(periodo)));
   }
 
   // MOCK: totales calculados al vuelo a partir de los movimientos de ejemplo, una moneda por fila (nunca se mezclan).
   consultarTotalesMensuales(periodo: string): Promise<TotalesMensuales[]> {
-    const resultado: TotalesMensuales[] = [];
-    for (const moneda of monedas) {
-      const delMes = this.movimientos.filter(
-        (movimiento) => movimiento.fecha.startsWith(periodo) && movimiento.moneda === moneda,
-      );
-      if (delMes.length === 0) {
-        continue;
-      }
-      const ingresos = sumar(delMes, "INGRESO");
-      const gastos = sumar(delMes, "GASTO");
-      const teQueda = redondear(ingresos - gastos);
-      const porcentajeTeQueda = ingresos > 0 ? Math.round((teQueda / ingresos) * 10000) / 100 : 0;
-      resultado.push({ moneda, ingresos, gastos, teQueda, porcentajeTeQueda });
-    }
-    return Promise.resolve(resultado);
+    return Promise.resolve(totalesPorMoneda(this.delPeriodo(periodo)));
+  }
+
+  // MOCK: año y de por vida se calculan de los mismos movimientos, así se llenan al registrar.
+  consultarResumenHistorico(alcance: "anio" | "todo", anio: number): Promise<ResumenHistorico> {
+    const movimientos = this.delPeriodo(alcance === "anio" ? String(anio) : "");
+    const meses = movimientos.map((movimiento) => movimiento.fecha.slice(0, 7)).sort();
+    const etiqueta = (fecha: string) =>
+      alcance === "anio" ? fecha.slice(0, 7) : `${fecha.slice(0, 4)}-S${Number(fecha.slice(5, 7)) <= 6 ? 1 : 2}`;
+    const etiquetas =
+      alcance === "anio"
+        ? Array.from({ length: 12 }, (_, mes) => `${anio}-${dos(mes + 1)}`)
+        : [...new Set(movimientos.map((movimiento) => etiqueta(movimiento.fecha)))].sort();
+    const serie = etiquetas.flatMap((periodo) =>
+      monedas.map((moneda) => {
+        const propios = movimientos.filter((m) => etiqueta(m.fecha) === periodo && m.moneda === moneda);
+        return { periodo, moneda, ingresos: sumar(propios, "INGRESO"), gastos: sumar(propios, "GASTO") };
+      }),
+    );
+    return Promise.resolve({
+      desde: meses[0] ?? null,
+      totales: totalesPorMoneda(movimientos),
+      categorias: porCategoria(movimientos),
+      serie,
+    });
   }
 
   // MOCK: 6 meses × 2 monedas siempre, con ceros donde no hay movimientos de ejemplo.
@@ -231,6 +260,11 @@ export class MockFinanzasAdapter implements FinanzasPort {
       });
     }
     return Promise.resolve({ totalRegistros: filas.length });
+  }
+
+  /** Movimientos cuya fecha empieza por el prefijo: un mes, un año o, vacío, todos. */
+  private delPeriodo(prefijo: string): MovimientoFinanciero[] {
+    return this.movimientos.filter((movimiento) => movimiento.fecha.startsWith(prefijo));
   }
 
   private sembrar(): MovimientoFinanciero[] {

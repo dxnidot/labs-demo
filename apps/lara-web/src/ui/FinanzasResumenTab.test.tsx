@@ -110,3 +110,36 @@ describe("FinanzasResumenTab · ingresos vs gastos de 6 meses", () => {
     expect(screen.queryByRole("img", { name: /Ingresos y gastos mensuales/ })).toBeNull();
   });
 });
+
+describe("FinanzasResumenTab · año y de por vida", () => {
+  const historico = {
+    desde: "2025-07",
+    totales: [{ moneda: "MXN" as const, ingresos: 90000, gastos: 60000, teQueda: 30000, porcentajeTeQueda: 33.3 }],
+    categorias: [{ categoria: "Comida", tipo: "GASTO" as const, moneda: "MXN" as const, total: 60000 }],
+    serie: [{ periodo: "2025-S2", moneda: "MXN" as const, ingresos: 90000, gastos: 60000 }],
+  };
+  const montarAlcance = (alcance: "anio" | "todo", valor: typeof historico | null | undefined) =>
+    render(
+      <MemoryRouter>
+        <FinanzasResumenTab alcance={alcance} datos={base} historico={valor} moneda="MXN" periodo={periodo} />
+      </MemoryRouter>,
+    );
+
+  it("usa las cifras del histórico y avisa de que se va llenando", () => {
+    montarAlcance("todo", historico);
+
+    expect(screen.getByText("Ingresos de por vida")).toBeTruthy();
+    expect(screen.getByText("$90,000.00")).toBeTruthy();
+    expect(screen.getByText(/^Desde julio 2025\. Se va llenando/)).toBeTruthy();
+    expect(screen.getByText("2025 S2")).toBeTruthy();
+    expect(screen.getByRole("columnheader", { name: "Gasto del periodo" })).toBeTruthy();
+  });
+
+  it("si el servicio no lo calcula lo dice en vez de mostrar ceros", () => {
+    montarAlcance("anio", null);
+
+    expect(screen.getAllByText("El resumen de 2026 aún no está disponible.")).toHaveLength(4);
+    expect(screen.queryByText("Ingresos de 2026")).toBeNull();
+  });
+});
+

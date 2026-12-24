@@ -47,6 +47,7 @@ function puertoFalso(actualizar = vi.fn(async (tarjeta: Tarjeta) => tarjeta)): F
     consultarResumenMensual: vi.fn(),
     consultarTotalesMensuales: vi.fn(),
     consultarSerieMensual: vi.fn(),
+    consultarResumenHistorico: vi.fn(),
     consultarCalendario: vi.fn(async () => eventos),
     actualizarTarjeta: actualizar,
     previsualizarImportacion: vi.fn(),

@@ -840,3 +840,22 @@ describe("color y modo", () => {
     expect(fetchMock.mock.calls.map(([url]) => String(url))).not.toContain("/adk/run_sse");
   });
 });
+
+describe("periodo de Finanzas", () => {
+  it("cambia entre Mes, Año y Todo; las flechas siguen al alcance", async () => {
+    prepararFetch();
+
+    montar("/finanzas/resumen");
+    const grupo = await screen.findByRole("group", { name: "Alcance" });
+    expect(screen.getByRole("button", { name: "Mes anterior" })).toBeTruthy();
+
+    fireEvent.click(within(grupo).getByRole("button", { name: "Año" }));
+    expect(screen.getByRole("button", { name: "Año anterior" })).toBeTruthy();
+    expect((await screen.findAllByText(/aún no está disponible/)).length).toBeGreaterThan(0);
+
+    fireEvent.click(within(grupo).getByRole("button", { name: "Todo" }));
+    expect(screen.queryByRole("group", { name: "Periodo" })).toBeNull();
+    expect(within(grupo).getByRole("button", { name: "Todo" }).getAttribute("aria-pressed")).toBe("true");
+  });
+});
+

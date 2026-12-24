@@ -133,6 +133,11 @@ export class HttpFinanzasAdapter implements FinanzasPort {
     }
     return response;
   }
+
+  /** kc-finanzas solo calcula meses: todavía no hay resumen anual ni de por vida. */
+  consultarResumenHistorico(): Promise<null> {
+    return Promise.resolve(null);
+  }
 }
 
 function esMovimientoFinanciero(value: unknown): value is MovimientoFinanciero {

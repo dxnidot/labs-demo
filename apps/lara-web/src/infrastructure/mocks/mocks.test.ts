@@ -129,6 +129,37 @@ describe("MockAgenteAdapter", () => {
 });
 
 describe("MockFinanzasAdapter", () => {
+  it("el resumen del año suma los meses del año y da doce puntos por moneda", async () => {
+    const adaptador = nuevo();
+
+    const anual = await adaptador.consultarResumenHistorico("anio", 2026);
+    const octubre = await adaptador.consultarTotalesMensuales("2026-10");
+
+    expect(anual.desde).toBe("2026-08");
+    expect(anual.serie.filter((punto) => punto.moneda === "MXN")).toHaveLength(12);
+    const ingresos = (filas: typeof octubre) => filas.find((fila) => fila.moneda === "MXN")?.ingresos ?? 0;
+    expect(ingresos(anual.totales)).toBe(ingresos(octubre) * 3);
+  });
+
+  it("todo lo registrado va por semestre y crece al registrar una importación", async () => {
+    const adaptador = nuevo();
+    const antes = await adaptador.consultarResumenHistorico("todo", 2026);
+    expect(antes.serie.map((punto) => punto.periodo)).toEqual(["2026-S2", "2026-S2"]);
+
+    const preview = await adaptador.previsualizarImportacion(new File(["x"], "ejemplo.csv"));
+    await adaptador.confirmarImportacion(preview.importId);
+    const despues = await adaptador.consultarResumenHistorico("todo", 2026);
+
+    const gastos = (resumen: typeof antes) => resumen.totales.find((fila) => fila.moneda === "MXN")?.gastos ?? 0;
+    expect(gastos(despues)).toBeGreaterThan(gastos(antes));
+  });
+
+  it("un año sin movimientos queda en ceros, sin fecha de inicio", async () => {
+    const vacio = await nuevo().consultarResumenHistorico("anio", 2020);
+
+    expect(vacio).toMatchObject({ desde: null, totales: [], categorias: [] });
+  });
+
   const nuevo = () => new MockFinanzasAdapter(() => hoy);
 
   it("trae tarjetas con una inactiva y movimientos de tres meses con las tres procedencias", async () => {

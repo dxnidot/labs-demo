@@ -28,6 +28,7 @@ function puerto(consulta = vi.fn(async (_desde: string, _dias: number) => octubr
     consultarResumenMensual: vi.fn(),
     consultarTotalesMensuales: vi.fn(),
     consultarSerieMensual: vi.fn(),
+    consultarResumenHistorico: vi.fn(),
     consultarCalendario: consulta,
     actualizarTarjeta: vi.fn(),
     previsualizarImportacion: vi.fn(),
