@@ -1,4 +1,5 @@
 import { esDisenada, generarPaleta, matizDe, type PreferenciaColor } from "../../domain/Paletas";
+import { aplicarIconos } from "./aplicarIconos";
 
 /**
  * Aplica el color a <html>: las paletas diseñadas son bloques data-color de index.css; las generadas y
@@ -7,6 +8,11 @@ import { esDisenada, generarPaleta, matizDe, type PreferenciaColor } from "../..
  * @since 2026-12-24
  */
 export function aplicarColor(color: PreferenciaColor): void {
+  aplicarVariables(color);
+  aplicarIconos();
+}
+
+function aplicarVariables(color: PreferenciaColor): void {
   const raiz = document.documentElement;
   const anteriores = Array.from(raiz.style).filter((nombre) => nombre.startsWith("--color-"));
   for (const nombre of anteriores) {
