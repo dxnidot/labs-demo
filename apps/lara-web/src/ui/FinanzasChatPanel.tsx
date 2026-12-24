@@ -29,6 +29,8 @@ interface FinanzasChatPanelProps {
   onImportConfirmed: () => void;
   /** Atiende órdenes de pantalla; si devuelve texto, el mensaje no va al agente. */
   onComando?: (texto: string) => string | null;
+  /** A pantalla completa su título es el h1 de la vista. */
+  pantallaCompleta?: boolean;
 }
 
 interface ImportacionPendiente {
@@ -80,7 +82,13 @@ const componentesMarkdown: Components = {
  * @modified Daniel Tovar 2026-12-24 Vive dentro del panel de chat: se quitan el modo drawer y su botón de cerrar.
  * @modified Daniel Tovar 2026-12-24 Las órdenes de widgets se atienden sin llamar al agente.
  */
-export function FinanzasChatPanel({ finanzas, onImportConfirmed, onComando }: FinanzasChatPanelProps) {
+export function FinanzasChatPanel({
+  finanzas,
+  onImportConfirmed,
+  onComando,
+  pantallaCompleta = false,
+}: FinanzasChatPanelProps) {
+  const Titulo = pantallaCompleta ? "h1" : "h2";
   const {
     enviarMensaje,
     finanzasSessionId,
@@ -301,7 +309,7 @@ export function FinanzasChatPanel({ finanzas, onImportConfirmed, onComando }: Fi
           cabecera={
             <header className="flex h-15 shrink-0 items-center justify-between gap-2 border-b border-border pl-4.5 pr-3">
               <div className="flex min-w-0 flex-col gap-0.5">
-                <h2 className="m-0 text-body font-semibold">Asistente de finanzas</h2>
+                <Titulo className="m-0 text-body font-semibold">Asistente de finanzas</Titulo>
                 <span className="font-mono text-label text-faint">
                   agente finanzas · confirma antes de guardar
                 </span>

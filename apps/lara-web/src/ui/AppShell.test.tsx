@@ -687,10 +687,10 @@ describe("panel de chat", () => {
     prepararFetch();
 
     montar("/calendario");
-    fireEvent.keyDown(await screen.findByRole("button", { name: /^Mover el chat/ }), { key: "ArrowDown" });
+    fireEvent.keyDown(await screen.findByRole("button", { name: /mover el chat/i }), { key: "ArrowDown" });
     expect(screen.getByRole("separator", { name: "Ajustar alto del chat" })).toBeTruthy();
 
-    fireEvent.keyDown(screen.getByRole("button", { name: /^Mover el chat/ }), { key: "ArrowRight" });
+    fireEvent.keyDown(screen.getByRole("button", { name: /mover el chat/i }), { key: "ArrowRight" });
     expect(screen.getByRole("separator", { name: "Ajustar ancho del chat" })).toBeTruthy();
   });
 
@@ -698,7 +698,7 @@ describe("panel de chat", () => {
     prepararFetch();
 
     montar("/calendario");
-    const titulo = await screen.findByRole("button", { name: /^Mover el chat/ });
+    const titulo = await screen.findByRole("button", { name: /mover el chat/i });
     expect(screen.queryByRole("button", { name: "Mover abajo" })).toBeNull();
     fireEvent.click(titulo);
     fireEvent.click(screen.getByRole("button", { name: "Mover abajo" }));
@@ -727,7 +727,7 @@ describe("panel de chat", () => {
 
     if (estado === "abajo") {
       expect(await screen.findByRole("separator", { name: "Ajustar alto del chat" })).toBeTruthy();
-      expect(screen.queryByRole("button", { name: /^Mover el chat/ })).toBeNull();
+      expect(screen.queryByRole("button", { name: /mover el chat/i })).toBeNull();
     } else {
       expect(screen.queryByRole("region", { name: "Chat con Lara" })).toBeNull();
       fireEvent.click(screen.getByRole("button", { name: "Lara" }));

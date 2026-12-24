@@ -9,7 +9,7 @@ const componentes: Components = {
   h2: ({ children }) => <h3 className="mb-1 mt-3.5 text-heading font-bold">{children}</h3>,
   ul: ({ children }) => <ul className="my-1 list-disc pl-5">{children}</ul>,
   table: ({ children }) => (
-    <div className="mt-1.5 overflow-x-auto">
+    <div aria-label="Tabla del documento" className="mt-1.5 overflow-x-auto" role="region" tabIndex={0}>
       <table className="w-full border-collapse text-left">{children}</table>
     </div>
   ),

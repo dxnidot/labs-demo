@@ -79,12 +79,12 @@ export function MenuUsuario({
           ref={botonRef}
           type="button"
         >
+          {/* Las iniciales son adorno: van por CSS para no formar parte del texto del botón. */}
           <span
             aria-hidden="true"
-            className="flex size-8 shrink-0 items-center justify-center rounded-pill bg-accent text-xs font-bold text-accent-ink"
-          >
-            {iniciales(nombre)}
-          </span>
+            className="flex size-8 shrink-0 items-center justify-center rounded-pill bg-accent text-xs font-bold text-accent-ink before:content-[attr(data-iniciales)]"
+            data-iniciales={iniciales(nombre)}
+          />
           {!mini && (
             <>
               <span className="min-w-0 flex-1 truncate text-sm font-semibold">{nombre}</span>

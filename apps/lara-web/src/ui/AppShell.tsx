@@ -572,6 +572,7 @@ function AppShellLayout({ usuario }: AppShellLayoutProps) {
                     <FinanzasChatPanel
                       finanzas={adaptadores.finanzas}
                       onComando={ejecutarComando}
+                      pantallaCompleta={modoChat === "completo"}
                       onImportConfirmed={() => setRecargaFinanzas((n) => n + 1)}
                     />
                   </div>

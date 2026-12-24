@@ -74,7 +74,7 @@ function TituloMovible({ posicion, tituloRef, arrastre, onMover }: TituloMovible
           {...arrastre.propiedades}
           aria-expanded={abierto}
           aria-haspopup="dialog"
-          aria-label="Mover el chat: tócalo para elegir, arrástralo o usa las flechas derecha y abajo"
+          aria-label="Lara: mover el chat; tócalo para elegir, arrástralo o usa las flechas derecha y abajo"
           className={`flex min-h-11 cursor-grab touch-none select-none items-center gap-2 rounded-pill px-2 text-heading font-extrabold active:cursor-grabbing ${claseFoco}`}
           onClick={() => {
             if (!arrastre.huboArrastre()) {

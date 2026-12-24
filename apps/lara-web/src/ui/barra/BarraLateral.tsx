@@ -87,7 +87,7 @@ export function BarraLateral({
       </div>
       <button
         aria-keyshortcuts="Meta+K Control+K"
-        aria-label="Buscar"
+        aria-label={mini ? "Buscar" : undefined}
         className={`flex min-h-11 items-center gap-2 rounded-pill border border-border bg-glass text-sm text-text-2 ${mini ? "justify-center" : "px-3"} ${claseFocoInterno}`}
         onClick={onBuscar}
         type="button"
@@ -96,7 +96,7 @@ export function BarraLateral({
         {!mini && (
           <>
             Buscar
-            <kbd aria-hidden="true" className="ml-auto font-sans text-label">
+            <kbd className="ml-auto font-sans text-label">
               ⌘K
             </kbd>
           </>
