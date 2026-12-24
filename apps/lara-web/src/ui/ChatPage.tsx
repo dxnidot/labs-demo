@@ -15,6 +15,7 @@ import { LaraLogo } from "./components/LaraLogo";
 import { PageLayout } from "./components/PageLayout";
 import { SelectorModelo } from "./components/SelectorModelo";
 import { modeloOrquestador } from "../domain/catalogoLab";
+import { ChatsAnteriores } from "./ChatsAnteriores";
 import { ComposerChat } from "./ComposerChat";
 import { MensajeConversacion, MensajeEvento } from "./MensajeChat";
 import { comportamientoDeScroll } from "./movimientoReducido";
@@ -50,6 +51,7 @@ const sugerencias = [
  * @modified Daniel Tovar 2026-10-10 Catálogo de domain/catalogoLab y catálogo de modelos desde el composition root.
  * @modified Daniel Tovar 2026-10-10 Eventos A2A y pasos del flujo determinista como mensajes "evento" (mockup 04).
  * @modified Daniel Tovar 2026-12-24 Muestra las superficies A2UI dentro de la conversación.
+ * @modified Daniel Tovar 2026-12-24 La cabecera siempre ofrece chat nuevo y chats anteriores.
  * @modified Daniel Tovar 2026-11-19 Composer y mensajes en componentes propios (mensajes memoizados), adjuntar deshabilitado, cancelación del streaming al salir y aviso accesible al terminar.
  */
 export function ChatPage({ usuario }: { usuario: Usuario }) {
@@ -288,26 +290,31 @@ export function ChatPage({ usuario }: { usuario: Usuario }) {
   return (
     <PageLayout
       cabecera={
-        mensajes.length > 0 || cargandoSesion ? (
-          <header className="flex h-15 items-center justify-between gap-4 border-b border-divider px-4 sm:px-6">
-            <div className="flex min-w-0 items-center gap-3">
-              <h1 className="m-0 truncate text-body font-medium">
-                {sesionActiva?.titulo ?? "Nuevo chat"}
-              </h1>
-              <span className="whitespace-nowrap rounded-pill border border-border bg-surface px-2.5 py-0.5 font-mono text-xs text-muted-foreground">
-                orquestador
-              </span>
-            </div>
-            <SelectorModelo
-              modelos={modelos}
-              onCambiar={(id) => {
-                console.info(`[modelo] seleccionado por el usuario: ${modeloId} -> ${id}`);
-                setModeloId(id);
-              }}
-              seleccionado={modeloId}
-            />
-          </header>
-        ) : undefined
+        <header className="flex min-h-15 flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b border-divider px-4 py-1 sm:px-6">
+          <div className="flex min-w-0 items-center gap-3">
+            {(mensajes.length > 0 || cargandoSesion) && (
+              <>
+                <h1 className="m-0 truncate text-body font-medium">{sesionActiva?.titulo ?? "Nuevo chat"}</h1>
+                <span className="whitespace-nowrap rounded-pill border border-border bg-surface px-2.5 py-0.5 font-mono text-xs text-muted-foreground">
+                  orquestador
+                </span>
+              </>
+            )}
+          </div>
+          <div className="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-2">
+            {(mensajes.length > 0 || cargandoSesion) && (
+              <SelectorModelo
+                modelos={modelos}
+                onCambiar={(id) => {
+                  console.info(`[modelo] seleccionado por el usuario: ${modeloId} -> ${id}`);
+                  setModeloId(id);
+                }}
+                seleccionado={modeloId}
+              />
+            )}
+            <ChatsAnteriores onNuevo={() => setError(null)} />
+          </div>
+        </header>
       }
       contenidoClassName="px-4 py-6 sm:px-6 sm:py-8"
       contenidoProps={{

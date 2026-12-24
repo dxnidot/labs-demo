@@ -13,7 +13,7 @@ export class MockAuthAdapter implements AuthPort {
     username: "demo",
     nombre: "Ana Demo",
     correo: "demo@ejemplo.com",
-    roles: ["ver_agentes", "ver_identidad", "ver-finanzas", "llm_basic"],
+    roles: ["ver_agentes", "ver_identidad", "ver-finanzas", "llm_basic", "admin"],
     kcMenuRoles: ["ver-menu"],
   };
 

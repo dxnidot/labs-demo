@@ -1,19 +1,19 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { PanelLeft, X } from "lucide-react";
-import { Navigate, Route, Routes, useLocation, useNavigate } from "react-router";
+import { Navigate, Route, Routes, useLocation } from "react-router";
 import type { Usuario } from "../domain/Usuario";
 import { IniciarSesion } from "../application/use-cases/IniciarSesion";
 import { adaptadores, usarMocks } from "../infrastructure/composition";
 import { DialogoApariencia } from "./apariencia/DialogoApariencia";
 import { AvisoCarga, Esqueleto, EsqueletoTabla } from "./components/Esqueleto";
 import { AccesoDenegado } from "./components/AccesoDenegado";
+import { AccesoLara } from "./AccesoLara";
 import { BarraFavoritos } from "./barra/BarraFavoritos";
 import { BarraLateral } from "./barra/BarraLateral";
 import { BarraOculta } from "./barra/BarraOculta";
 import { BuscadorSecciones } from "./barra/BuscadorSecciones";
 import { MenuUsuario } from "./barra/MenuUsuario";
 import { crearNavegacion } from "./barra/navegacion";
-import type { RecientesProps } from "./barra/Recientes";
 import { PageLayout } from "./components/PageLayout";
 import { LaraLogo } from "./components/LaraLogo";
 import { IndicadorMock } from "./components/IndicadorMock";
@@ -29,7 +29,7 @@ import { FinanzasResumenPage } from "./FinanzasResumenPage";
 import { FinanzasTarjetasPage } from "./FinanzasTarjetasPage";
 import { LoginPage } from "./LoginPage";
 import { SeccionPendientePage } from "./SeccionPendientePage";
-import { ChatSessionsProvider, useChatSessions } from "./useChatSessions";
+import { ChatSessionsProvider } from "./useChatSessions";
 import { useHasRole } from "./useHasRole";
 import { tituloDeRuta, useTituloDocumento } from "./tituloDocumento";
 import { useFocoDevuelto } from "./useFocoDevuelto";
@@ -67,6 +67,8 @@ const claseBotonBarra = `flex size-11 items-center justify-center rounded-pill h
  * @modified Daniel Tovar 2026-12-24 Estados de redirección y reintento del login.
  * @modified Daniel Tovar 2026-12-24 Barra lateral de la maqueta (propia, sin el Sidebar de shadcn), favoritos,
  * buscador y secciones Inicio, Calendario, Documentos y Contabilidad.
+ * @modified Daniel Tovar 2026-12-24 La barra queda con las secciones de la maqueta; Agentes y Estado del lab
+ * pasan al menú del nombre (administración) y el botón «Lara» abre el chat.
  * @modified Daniel Tovar 2026-11-03 Sidebar de shadcn/ui (grupos Conversación/Finanzas/Agente/Pruebas, siempre
  * visibles, colapsable a iconos). El drawer móvil, la trampa de foco y el riel manual los resuelve ahora el
  * propio componente Sidebar (Sheet de Radix); se borró esa lógica propia.
@@ -161,20 +163,10 @@ function CargandoVista() {
 
 function AppShellLayout({ usuario }: AppShellLayoutProps) {
   const { pathname } = useLocation();
-  const navigate = useNavigate();
   const estrecha = useVistaEstrecha();
   const mini = useBarraMini();
   const { preferencias, cambiar } = usePreferenciasUi();
   const { favoritos, barraOculta } = preferencias;
-  const {
-    activeSessionId,
-    historyError,
-    isLoadingHistory,
-    refreshSessions,
-    selectSession,
-    sessions,
-    setActiveSessionId,
-  } = useChatSessions();
   const [error, setError] = useState<string | null>(null);
   const [aparienciaAbierta, setAparienciaAbierta] = useState(false);
   const [menuMovil, setMenuMovil] = useState(false);
@@ -183,6 +175,7 @@ function AppShellLayout({ usuario }: AppShellLayoutProps) {
   useTituloDocumento(tituloDeRuta(pathname));
   const puedeVerAgentes = useHasRole(usuario, ["ver_agentes", "admin"]);
   const puedeVerFinanzas = useHasRole(usuario, ["ver-finanzas", "admin"]);
+  const esAdmin = useHasRole(usuario, ["admin"]);
 
   const contenidoPrincipal = useRef<HTMLElement | null>(null);
   const botonUsuario = useRef<HTMLButtonElement | null>(null);
@@ -220,11 +213,6 @@ function AppShellLayout({ usuario }: AppShellLayoutProps) {
 
   const focoEntregado = useCallback(() => setDestinoFoco(null), []);
 
-  function iniciarChatNuevo() {
-    setError(null);
-    setActiveSessionId(null);
-  }
-
   async function cerrarSesion() {
     try {
       await adaptadores.auth.logout();
@@ -249,41 +237,27 @@ function AppShellLayout({ usuario }: AppShellLayoutProps) {
     setDestinoFoco(oculta ? "mostrar" : "contraer");
   }
 
-  const grupos = crearNavegacion({
+  const { barra: secciones, administracion, destinos } = crearNavegacion({
+    admin: esAdmin,
     agentes: puedeVerAgentes,
     finanzas: puedeVerFinanzas,
-    onChatNuevo: iniciarChatNuevo,
   });
-  const secciones = grupos.flatMap((grupo) => grupo.items);
   const favoritas = secciones.filter((seccion) => seccion.favorito && favoritos.includes(seccion.favorito));
   const enFavoritos = favoritas.length > 0 ? [secciones[0], ...favoritas] : [];
-
-  const recientes: RecientesProps = {
-    activeSessionId,
-    enRutaChat: pathname === "/chat",
-    historyError,
-    isLoadingHistory,
-    onReintentar: () => void refreshSessions().catch(() => undefined),
-    onSeleccionar: (id) => {
-      selectSession(id);
-      setMenuMovil(false);
-      navigate("/chat");
-    },
-    sessions,
-  };
 
   function barra(soloIconos: boolean, control: ReactNode) {
     return (
       <BarraLateral
         control={control}
         favoritos={favoritos}
-        grupos={grupos}
         menu={
           <MenuUsuario
+            administracion={administracion}
             botonRef={botonUsuario}
             mini={soloIconos}
             onAbrirConfiguracion={abrirConfiguracion}
             onCerrarSesion={() => void cerrarSesion()}
+            onNavegar={() => setMenuMovil(false)}
             usuario={usuario}
           />
         }
@@ -297,7 +271,7 @@ function AppShellLayout({ usuario }: AppShellLayoutProps) {
         }
         onBuscar={buscar}
         onNavegar={() => setMenuMovil(false)}
-        recientes={recientes}
+        secciones={secciones}
       />
     );
   }
@@ -487,13 +461,16 @@ function AppShellLayout({ usuario }: AppShellLayoutProps) {
               </Routes>
             </Suspense>
           </main>
-          {enFavoritos.length > 0 && <BarraFavoritos secciones={enFavoritos} />}
+          <div className="flex shrink-0 items-center justify-end gap-2 px-3 empty:hidden">
+            {enFavoritos.length > 0 && <BarraFavoritos secciones={enFavoritos} />}
+            <AccesoLara finanzas={puedeVerFinanzas} />
+          </div>
         </div>
       </div>
       <BuscadorSecciones
         abierto={buscando}
         focoAlternativo={() => botonMenuMovil.current}
-        grupos={grupos}
+        destinos={destinos}
         onCerrar={() => setBuscando(false)}
       />
       {aparienciaAbierta && <DialogoApariencia onCerrar={() => setAparienciaAbierta(false)} />}

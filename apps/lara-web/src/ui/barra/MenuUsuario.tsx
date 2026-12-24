@@ -1,15 +1,19 @@
 import { useRef, type Ref } from "react";
 import { ChevronUp, CircleHelp, LogOut, Settings } from "lucide-react";
 import { Popover } from "radix-ui";
+import { Link } from "react-router";
 import type { Usuario } from "../../domain/Usuario";
 import { useApariencia } from "../apariencia/useApariencia";
 import { claseFocoInterno } from "../components/foco";
 import { SelectorModo } from "../components/SelectorModo";
+import type { Destino } from "./secciones";
 
 interface MenuUsuarioProps {
   usuario: Usuario;
   mini: boolean;
   botonRef?: Ref<HTMLButtonElement>;
+  administracion: Destino[];
+  onNavegar: () => void;
   onAbrirConfiguracion: () => void;
   onCerrarSesion: () => void;
 }
@@ -36,11 +40,19 @@ function BloqueModo() {
 }
 
 /**
- * Menú del nombre, abajo en la barra: correo, Configuración, modo, color, ayuda y cierre de sesión.
+ * Menú del nombre, abajo en la barra: correo, Configuración, administración, modo, color, ayuda y sesión.
  * @author Daniel Tovar
  * @since 2026-12-24
  */
-export function MenuUsuario({ usuario, mini, botonRef, onAbrirConfiguracion, onCerrarSesion }: MenuUsuarioProps) {
+export function MenuUsuario({
+  usuario,
+  mini,
+  botonRef,
+  administracion,
+  onNavegar,
+  onAbrirConfiguracion,
+  onCerrarSesion,
+}: MenuUsuarioProps) {
   const nombre = usuario.nombre ?? usuario.username;
   const abriendoDialogo = useRef(false);
   const cerrar = useRef<HTMLButtonElement>(null);
@@ -96,6 +108,14 @@ export function MenuUsuario({ usuario, mini, botonRef, onAbrirConfiguracion, onC
           <Settings aria-hidden="true" className="size-4" />
           Configuración
         </button>
+        {administracion.map((destino) => (
+          <Popover.Close asChild key={destino.ruta}>
+            <Link className={claseOpcion} onClick={onNavegar} to={destino.ruta}>
+              <destino.icono aria-hidden="true" className="size-4" />
+              {destino.etiqueta}
+            </Link>
+          </Popover.Close>
+        ))}
         <div className="flex flex-col gap-3 rounded-inner bg-surface-hover p-2">
           <BloqueModo />
           <div className="flex flex-col gap-1.5">

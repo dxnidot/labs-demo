@@ -10,7 +10,7 @@ import { seccionActiva, type Seccion } from "./secciones";
 export function BarraFavoritos({ secciones }: { secciones: Seccion[] }) {
   const { pathname } = useLocation();
   return (
-    <nav aria-label="Favoritos" className="flex shrink-0 justify-center px-3 pb-3 pt-1">
+    <nav aria-label="Favoritos" className="flex min-w-0 flex-1 justify-center pb-3 pt-1">
       <ul className="m-0 flex max-w-full list-none gap-1 overflow-x-auto rounded-pill border border-border bg-glass p-1 shadow-card">
         {secciones.map((seccion) => (
           <li key={seccion.ruta}>

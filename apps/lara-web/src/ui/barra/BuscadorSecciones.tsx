@@ -4,11 +4,11 @@ import { Dialog } from "radix-ui";
 import { Link, useNavigate } from "react-router";
 import { claseFocoInterno } from "../components/foco";
 import { useFocoDevuelto } from "../useFocoDevuelto";
-import type { GrupoSecciones } from "./secciones";
+import type { Destino } from "./secciones";
 
 interface BuscadorSeccionesProps {
   abierto: boolean;
-  grupos: GrupoSecciones[];
+  destinos: Destino[];
   onCerrar: () => void;
   focoAlternativo: () => HTMLElement | null;
 }
@@ -17,14 +17,11 @@ function normalizar(texto: string): string {
   return texto.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
 }
 
-function Resultados({ grupos, onCerrar }: Pick<BuscadorSeccionesProps, "grupos" | "onCerrar">) {
+function Resultados({ destinos, onCerrar }: Pick<BuscadorSeccionesProps, "destinos" | "onCerrar">) {
   // Se monta al abrir: la búsqueda empieza vacía cada vez.
   const [texto, setTexto] = useState("");
   const navigate = useNavigate();
-  const resultados = grupos
-    .flatMap((grupo) => grupo.items)
-    .flatMap((seccion) => [seccion, ...(seccion.hijos ?? [])])
-    .filter((seccion) => normalizar(seccion.etiqueta).includes(normalizar(texto.trim())));
+  const resultados = destinos.filter((destino) => normalizar(destino.etiqueta).includes(normalizar(texto.trim())));
 
   return (
     <>
@@ -72,11 +69,11 @@ function Resultados({ grupos, onCerrar }: Pick<BuscadorSeccionesProps, "grupos" 
 }
 
 /**
- * Buscador de secciones (⌘K): filtra la navegación; Enter abre el primer resultado.
+ * Buscador de pantallas (⌘K): filtra las que la persona puede abrir; Enter abre el primer resultado.
  * @author Daniel Tovar
  * @since 2026-12-24
  */
-export function BuscadorSecciones({ abierto, grupos, onCerrar, focoAlternativo }: BuscadorSeccionesProps) {
+export function BuscadorSecciones({ abierto, destinos, onCerrar, focoAlternativo }: BuscadorSeccionesProps) {
   const foco = useFocoDevuelto(focoAlternativo);
   return (
     <Dialog.Root onOpenChange={(siguiente) => !siguiente && onCerrar()} open={abierto}>
@@ -88,7 +85,7 @@ export function BuscadorSecciones({ abierto, grupos, onCerrar, focoAlternativo }
           className="fixed left-1/2 top-20 z-50 flex max-h-3/4 w-11/12 max-w-100 -translate-x-1/2 flex-col gap-2 rounded-card border border-border bg-surface p-3 text-text shadow-pop"
         >
           <Dialog.Title className="sr-only">Buscar</Dialog.Title>
-          <Resultados grupos={grupos} onCerrar={onCerrar} />
+          <Resultados destinos={destinos} onCerrar={onCerrar} />
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>

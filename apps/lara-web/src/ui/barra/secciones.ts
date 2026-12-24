@@ -1,29 +1,18 @@
 import type { LucideIcon } from "lucide-react";
 import type { SeccionFavorita } from "../../domain/PreferenciasUi";
 
-export interface Subseccion {
+export interface Destino {
   etiqueta: string;
   ruta: string;
   icono: LucideIcon;
-  /** Texto corto que sustituye al ícono en la barra de solo íconos (dos entradas comparten ícono). */
-  sigla?: string;
 }
 
-export interface Seccion {
-  etiqueta: string;
-  ruta: string;
-  icono: LucideIcon;
+export interface Seccion extends Destino {
   favorito?: SeccionFavorita;
-  hijos?: Subseccion[];
-  onClick?: () => void;
+  /** Rutas internas que también marcan la sección como activa. */
+  prefijo?: string;
 }
 
-export interface GrupoSecciones {
-  titulo?: string;
-  items: Seccion[];
-}
-
-/** La sección está activa en su propia ruta o en la de cualquiera de sus subsecciones. */
 export function seccionActiva(seccion: Seccion, ruta: string): boolean {
-  return seccion.ruta === ruta || (seccion.hijos?.some((hijo) => hijo.ruta === ruta) ?? false);
+  return seccion.ruta === ruta || (seccion.prefijo !== undefined && ruta.startsWith(seccion.prefijo));
 }
