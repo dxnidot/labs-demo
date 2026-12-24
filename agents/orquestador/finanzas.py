@@ -3,11 +3,13 @@
 Autor: Daniel Tovar
 Desde: 2026-09-30
 Modificado: Daniel Tovar 2026-12-24 — las consultas adjuntan su superficie A2UI.
+Modificado: Daniel Tovar 2026-12-24 - la sesión debe ser de la persona del token.
 """
 
 from __future__ import annotations
 
 from datetime import date
+import logging
 import math
 import os
 import re
@@ -22,6 +24,9 @@ from google.adk.models.lite_llm import LiteLlm
 from google.adk.tools import ToolContext
 
 from .a2ui import con_superficie, superficie_calendario, superficie_resumen
+from .model_router import get_model_context
+
+_LOGGER = logging.getLogger(__name__)
 
 _PENDING_STATE_KEY = "finanzas:pending_write"
 _TOOL_CALL_INVOCATION_KEY = "finanzas:tool_call_invocation"
@@ -226,7 +231,10 @@ def _validate_iso_date(value: str, label: str) -> str:
 
 
 def _tool_identity(tool_context: ToolContext) -> tuple[str, str, str] | None:
-    """Obtiene usuario, sesión e invocación únicamente del contexto ADK."""
+    """Obtiene usuario, sesión e invocación del contexto ADK.
+
+    El usuario de la sesión debe ser el del token validado en la solicitud.
+    """
     session = tool_context.session
     session_id = getattr(session, "id", None)
     user_id = getattr(session, "user_id", None)
@@ -236,6 +244,10 @@ def _tool_identity(tool_context: ToolContext) -> tuple[str, str, str] | None:
         user_id,
         invocation_id,
     )):
+        return None
+    principal = get_model_context()
+    if principal is None or principal.subject != user_id:
+        _LOGGER.warning("Herramienta rechazada: la sesión no es de la persona del token.")
         return None
     return session_id, user_id, invocation_id
 
