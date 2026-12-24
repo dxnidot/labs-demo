@@ -81,6 +81,11 @@ def reset_model_context(token: Token[ModelContext | None]) -> None:
     _MODEL_CONTEXT.reset(token)
 
 
+def get_model_context() -> ModelContext | None:
+    """Devuelve el principal verificado de la solicitud en curso, si existe."""
+    return _MODEL_CONTEXT.get()
+
+
 def get_allowed_models(roles: Collection[str]) -> tuple[ModelDefinition, ...]:
     """Devuelve el catalogo permitido para los roles normalizados del usuario."""
     normalized_roles = {role.casefold() for role in roles if isinstance(role, str)}

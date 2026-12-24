@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import inspect
+from collections.abc import Iterator
 from types import SimpleNamespace
 from typing import Any
 from unittest.mock import Mock
@@ -10,6 +11,7 @@ from unittest.mock import Mock
 import pytest
 
 from orquestador import finanzas
+from orquestador.model_router import ModelContext, reset_model_context, set_model_context
 
 
 _CARD_ARGUMENTS: dict[str, Any] = {
@@ -46,6 +48,14 @@ _WRITES = (
 )
 
 
+@pytest.fixture(autouse=True)
+def _sin_token_entre_pruebas() -> Iterator[None]:
+    """Restaura el contexto de la solicitud que cada prueba simula."""
+    token = set_model_context(None)
+    yield
+    reset_model_context(token)
+
+
 def _context(
     *,
     session_id: str = "session-test",
@@ -56,6 +66,7 @@ def _context(
     state: dict[str, Any] | None = None,
 ) -> SimpleNamespace:
     """Construye un contexto mínimo, sin cargar configuración ni servicios externos."""
+    set_model_context(ModelContext(subject=user_id, roles=frozenset()))
     session_events = events if events is not None else []
     if not any(
         event.author == "user" and event.invocation_id == invocation_id
