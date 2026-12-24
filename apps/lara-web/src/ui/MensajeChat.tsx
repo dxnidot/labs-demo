@@ -21,7 +21,7 @@ const componentesMarkdown: Components = {
       className={
         className
           ? "font-mono text-sm text-text-2"
-          : "rounded bg-bg px-1 font-mono text-sm text-accent"
+          : "rounded bg-bg px-1 font-mono text-sm text-accent-text"
       }
     >
       {children}
@@ -83,6 +83,7 @@ interface MensajeConversacionProps {
  * a renderizar el último mensaje, no toda la conversación.
  * @author Daniel Tovar
  * @since 2026-11-19
+ * @modified Daniel Tovar 2026-12-24 Manrope, foco de 3px y acento de texto de la maqueta.
  */
 export const MensajeConversacion = memo(function MensajeConversacion({
   mensaje,

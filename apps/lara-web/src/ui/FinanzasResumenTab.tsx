@@ -21,7 +21,7 @@ interface KpiProps {
 
 const coloresBarra = ["bg-chart-1", "bg-chart-2", "bg-chart-3", "bg-chart-4", "bg-chart-5"];
 const maximoMovimientos = 5;
-const enlaceClase = `inline-flex min-h-11 items-center text-compact text-accent underline hover:text-accent-hover shell:min-h-0 ${claseFoco}`;
+const enlaceClase = `inline-flex min-h-11 items-center text-compact text-accent-text underline hover:text-accent-hover shell:min-h-0 ${claseFoco}`;
 
 /** Una de las 3 tarjetas de totales del mes (mockup 12): título, cifra grande y un detalle opcional. */
 function Kpi({ titulo, valor, detalle }: KpiProps) {
@@ -47,6 +47,7 @@ function Kpi({ titulo, valor, detalle }: KpiProps) {
  * (totalesMensuales y serieMensual); el próximo pago usa evento.ultimos4 y evento.diasRestantes.
  * @modified Daniel Tovar 2026-11-03 "Próximos pagos" muestra "en N días" (evento.diasRestantes) en vez del
  * Tag de tipo, como en el mockup 12.
+ * @modified Daniel Tovar 2026-12-24 Manrope, foco de 3px y acento de texto de la maqueta.
  */
 export function FinanzasResumenTab({ datos, moneda, periodo }: FinanzasResumenTabProps) {
   const proximoPago = datos.eventos.find((evento) => evento.tipo === "PAGO");

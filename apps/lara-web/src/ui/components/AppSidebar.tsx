@@ -74,6 +74,7 @@ interface AppSidebarProps {
  * riel de iconos manual de AppShell (el colapso a iconos ya lo resuelve el componente).
  * @author Daniel Tovar
  * @since 2026-11-03
+ * @modified Daniel Tovar 2026-12-24 Manrope, foco de 3px y acento de texto de la maqueta.
  */
 export function AppSidebar({
   grupos,
@@ -208,7 +209,7 @@ export function AppSidebar({
                 <div className="flex flex-col items-start gap-1 px-2 py-2">
                   <p className="m-0 text-xs text-danger" role="alert">{recientes.historyError}</p>
                   <button
-                    className="inline-flex min-h-11 items-center text-xs text-accent underline hover:text-accent-hover shell:min-h-0"
+                    className="inline-flex min-h-11 items-center text-xs text-accent-text underline hover:text-accent-hover shell:min-h-0"
                     onClick={recientes.onReintentar}
                     type="button"
                   >

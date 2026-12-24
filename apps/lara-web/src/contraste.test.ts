@@ -43,7 +43,7 @@ export function contraste(a: string, b: string): number {
 const fondos = ["bg", "surface", "surface-active"];
 /** Texto (WCAG 1.4.3): >= 4.5:1. */
 const paresTexto: Array<[string, string]> = [
-  ...["text", "text-2", "muted", "faint", "accent", "highlight", "ok", "warn", "danger"].flatMap(
+  ...["text", "text-2", "muted", "faint", "accent", "accent-text", "highlight", "ok", "warn", "danger"].flatMap(
     (texto) => fondos.map((fondo): [string, string] => [texto, fondo]),
   ),
   ["accent-ink", "accent"],

@@ -19,7 +19,7 @@ describe("DialogoApariencia", () => {
 
     const dialogo = screen.getByRole("dialog", { name: "Apariencia" });
     expect(dialogo.getAttribute("aria-modal")).toBe("true");
-    expect((screen.getByRole("radio", { name: "IBM Plex Sans" }) as HTMLInputElement).checked).toBe(
+    expect((screen.getByRole("radio", { name: "Manrope" }) as HTMLInputElement).checked).toBe(
       true,
     );
   });

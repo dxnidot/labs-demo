@@ -15,7 +15,7 @@
         var raiz = document.documentElement;
         try {
           var fuente = localStorage.getItem("lara.fuente");
-          if (fuente === "ibm-plex-sans" || fuente === "ibm-plex-mono") {
+          if (fuente === "manrope" || fuente === "ibm-plex-sans" || fuente === "ibm-plex-mono") {
             raiz.dataset.font = fuente;
           }
           var tema = localStorage.getItem("lara.tema");
@@ -29,7 +29,7 @@
             }
           }
         } catch (error) {
-          // Sin almacenamiento: se queda la preferencia por defecto (fuente Plex Sans, tema del sistema).
+          // Sin almacenamiento: se queda la preferencia por defecto (fuente Manrope, tema del sistema).
         }
       })();
     </script>

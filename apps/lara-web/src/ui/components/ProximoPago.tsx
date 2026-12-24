@@ -12,7 +12,7 @@ interface ProximoPagoProps {
 
 /** Clases del botón "ghost" sobre el bloque destacado: borde y texto de tinta, foco con la tinta (no con accent). */
 export const claseBotonSobreResaltado =
-  "inline-flex min-h-11 items-center justify-center rounded-pill border border-highlight-muted px-4 text-sm font-semibold text-highlight-ink transition-colors hover:bg-highlight-muted/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-highlight-ink";
+  "inline-flex min-h-11 items-center justify-center rounded-pill border border-highlight-muted px-4 text-sm font-semibold text-highlight-ink transition-colors hover:bg-highlight-muted/25 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-highlight-ink";
 
 /**
  * Bloque destacado de "Próximo pago" (Resumen y Tarjetas y pagos): alias, ••••, fecha y "en N días".
@@ -20,6 +20,7 @@ export const claseBotonSobreResaltado =
  * @since 2026-10-10
  * @modified Daniel Tovar 2026-10-11 FIN-17: usa evento.ultimos4 y evento.diasRestantes del servicio
  * (ya no recibe la tarjeta ni "hoy" para calcularlos en el front).
+ * @modified Daniel Tovar 2026-12-24 Manrope, foco de 3px y acento de texto de la maqueta.
  */
 export function ProximoPago({ evento, accion }: ProximoPagoProps) {
   return (

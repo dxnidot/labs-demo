@@ -55,8 +55,8 @@ La fuente de verdad son los tokens de `apps/lara-web/src/index.css`. Esta guía 
 
 ### Tipografía
 
-- Interfaz: **IBM Plex Sans** por defecto o **IBM Plex Mono**, con `data-font` en `<html>` y la clave `lara.fuente`.
-- Datos técnicos (••••, puertos, ids, tokens): siempre IBM Plex Mono.
+- Interfaz: **Manrope** por defecto; **IBM Plex Sans** e **IBM Plex Mono** como opciones, con `data-font` en `<html>` y la clave `lara.fuente`.
+- Datos técnicos (••••, puertos, ids, tokens): siempre la fuente monoespaciada del sistema.
 - Fechas, montos y porcentajes: fuente de la interfaz con cifras tabulares (utilidad `num`).
 - Fuentes servidas desde el repo con Fontsource; sin Google Fonts en ejecución.
 - Tamaños: usar la escala de tokens `text-label`, `text-compact`, `text-body`, `text-heading`, `text-brand`, `text-stat`, `text-title`, `text-hero`, `text-display`. Cortes: `shell:` 980px y `wide:` 1180px.

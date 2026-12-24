@@ -88,6 +88,7 @@ const componentesMarkdown: Components = {
  * @modified Daniel Tovar 2026-10-10 Catálogo importado de domain/catalogoLab.
  * @modified Daniel Tovar 2026-10-11 UI-12: modo pantallaCompleta para la ruta propia "Chat de Finanzas"
  * (antes solo panel deslizante dentro de FinanzasPage); props abierto/drawer/onCerrar/panelRef opcionales.
+ * @modified Daniel Tovar 2026-12-24 Manrope, foco de 3px y acento de texto de la maqueta.
  */
 export function FinanzasChatPanel({
   abierto = true,
@@ -491,7 +492,7 @@ export function FinanzasChatPanel({
             {importacion && (
               <div className="flex flex-col gap-2.5">
                 <div className="inline-flex items-center gap-2 self-end rounded-button border border-border bg-bg px-3 py-2 text-compact">
-                  <FileText aria-hidden="true" className="size-4 text-accent" />
+                  <FileText aria-hidden="true" className="size-4 text-accent-text" />
                   <span className="font-mono">{importacion.nombre}</span>
                 </div>
                 {!preview && (

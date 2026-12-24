@@ -31,6 +31,7 @@ function textoBoton(redirigiendo: boolean, error: string | null): string {
  * @modified Daniel Tovar 2026-10-10 Título del documento "Iniciar sesión · Lara".
  * @modified Daniel Tovar 2026-12-24 Rediseño de la maqueta: tarjeta de vidrio, selector de modo y estados
  * normal, redirigiendo y error.
+ * @modified Daniel Tovar 2026-12-24 Manrope, foco de 3px y acento de texto de la maqueta.
  */
 export function LoginPage({ comprobando, redirigiendo, error, onLogin }: LoginPageProps) {
   useTituloDocumento("Iniciar sesión · Lara");
@@ -49,7 +50,7 @@ export function LoginPage({ comprobando, redirigiendo, error, onLogin }: LoginPa
             <Sparkles aria-hidden="true" className="size-6.5" />
           </span>
           <div className="flex flex-col gap-1">
-            <h1 className="m-0 text-title font-extrabold" id="titulo-login">
+            <h1 className="m-0 text-login font-extrabold" id="titulo-login">
               Inicia sesión
             </h1>
             <p className="m-0 text-compact leading-normal text-text-2">
@@ -77,7 +78,7 @@ export function LoginPage({ comprobando, redirigiendo, error, onLogin }: LoginPa
             type="button"
           >
             {redirigiendo ? (
-              <span aria-hidden="true" className="size-4 animate-spin rounded-full border-2 border-current border-r-transparent" />
+              <span aria-hidden="true" className="size-4 animate-spin rounded-full border-2 border-current border-r-transparent motion-reduce:border-r-current motion-reduce:opacity-60" />
             ) : (
               <Send aria-hidden="true" className="size-4.5" />
             )}

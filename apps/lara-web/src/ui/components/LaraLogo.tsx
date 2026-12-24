@@ -10,8 +10,9 @@ interface LaraLogoProps {
  * @author Daniel Tovar
  * @since 2026-09-30
  * @modified Daniel Tovar 2026-09-30 Variante soloL: solo el path de la L, sin círculo.
+ * @modified Daniel Tovar 2026-12-24 Manrope, foco de 3px y acento de texto de la maqueta.
  */
-export function LaraLogo({ className = "text-accent", tamano = 26, soloL = false }: LaraLogoProps) {
+export function LaraLogo({ className = "text-accent-text", tamano = 26, soloL = false }: LaraLogoProps) {
   return (
     <svg
       aria-hidden="true"
