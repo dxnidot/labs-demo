@@ -1,7 +1,7 @@
 import { Link } from "react-router";
 import type { ResumenFinanciero } from "../application/use-cases/ObtenerResumenFinanciero";
 import type { Alcance, Moneda, ResumenHistorico } from "../domain/MovimientoFinanciero";
-import { widgetsPorDefecto, type IdWidget } from "../domain/Widgets";
+import { catalogoFinanzas, widgetsPorDefecto, type IdWidget } from "../domain/Widgets";
 import { Card } from "./components/Card";
 import { claseBotonSobreResaltado, ProximoPago } from "./components/ProximoPago";
 import { claseFoco } from "./components/foco";
@@ -344,5 +344,13 @@ export function FinanzasResumenTab({
     total: <TotalInversiones inversiones={inversiones} />,
   };
 
-  return <CuadriculaWidgets contenido={contenido} onCambiarOrden={onCambiarOrden} orden={orden} />;
+  return (
+    <CuadriculaWidgets
+      catalogo={catalogoFinanzas}
+      contenido={contenido}
+      etiqueta="Widgets de Finanzas"
+      onCambiarOrden={onCambiarOrden}
+      orden={orden}
+    />
+  );
 }

@@ -2,17 +2,25 @@
 import { useState } from "react";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
-import { idsWidgets, type IdWidget } from "../../domain/Widgets";
+import { catalogoFinanzas, type IdWidget } from "../../domain/Widgets";
 import { CuadriculaWidgets } from "./CuadriculaWidgets";
 
-const contenido = Object.fromEntries(idsWidgets.map((id) => [id, <p key={id}>{id}</p>])) as Record<
+const contenido = Object.fromEntries(catalogoFinanzas.map((id) => [id, <p key={id}>{id}</p>])) as Record<
   IdWidget,
   React.ReactNode
 >;
 
 function Montaje() {
   const [orden, setOrden] = useState<IdWidget[]>(["cifras", "grafica", "movimientos"]);
-  return <CuadriculaWidgets contenido={contenido} onCambiarOrden={setOrden} orden={orden} />;
+  return (
+    <CuadriculaWidgets
+      catalogo={catalogoFinanzas}
+      contenido={contenido}
+      etiqueta="Widgets de Finanzas"
+      onCambiarOrden={setOrden}
+      orden={orden}
+    />
+  );
 }
 
 const visibles = () =>

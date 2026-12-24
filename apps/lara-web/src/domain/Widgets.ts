@@ -8,11 +8,26 @@ export const nombresWidgets = {
   "trading-mx": "Trading MX",
   "trading-usa": "Trading USA",
   total: "Total",
+  "cal-mes": "Calendario del mes",
+  "cal-proximos": "Próximos",
+  "cal-meses": "Pagos a meses",
 } as const;
 
 export type IdWidget = keyof typeof nombresWidgets;
 
-export const idsWidgets = Object.keys(nombresWidgets) as IdWidget[];
+/** Catálogo de cada vista: qué widgets puede mostrar. */
+export const catalogoFinanzas: IdWidget[] = [
+  "proximo-pago",
+  "cifras",
+  "grafica",
+  "categorias",
+  "proximos-pagos",
+  "movimientos",
+  "trading-mx",
+  "trading-usa",
+  "total",
+];
+export const catalogoCalendario: IdWidget[] = ["cal-mes", "cal-proximos", "cal-meses"];
 
 /** Widgets visibles en Finanzas al empezar; los de inversiones se agregan a mano o pidiéndoselos a Lara. */
 export const widgetsPorDefecto: IdWidget[] = [

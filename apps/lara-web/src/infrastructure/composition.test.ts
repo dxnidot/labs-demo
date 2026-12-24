@@ -30,6 +30,7 @@ describe("composition root", () => {
       "MockPreferenciasUiAdapter",
       "MockInversionesAdapter",
       "MockInterpreteComandosAdapter",
+      "MockPagosAMesesAdapter",
     ]);
   });
 

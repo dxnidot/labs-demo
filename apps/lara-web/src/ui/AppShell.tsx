@@ -29,6 +29,7 @@ import { FinanzasInversionesPage } from "./FinanzasInversionesPage";
 import { FinanzasResumenPage } from "./FinanzasResumenPage";
 import { FinanzasTarjetasPage } from "./FinanzasTarjetasPage";
 import { LoginPage } from "./LoginPage";
+import { CalendarioPage } from "./calendario/CalendarioPage";
 import { SeccionPendientePage } from "./SeccionPendientePage";
 import { ChatSessionsProvider } from "./useChatSessions";
 import { useHasRole } from "./useHasRole";
@@ -73,6 +74,7 @@ const claseBotonBarra = `flex size-11 items-center justify-center rounded-pill h
  * pasan al menú del nombre (administración) y el botón «Lara» abre el chat.
  * @modified Daniel Tovar 2026-12-24 Panel de chat acoplado, a pantalla completa u oculto.
  * @modified Daniel Tovar 2026-12-24 Órdenes de widgets, modo y color desde el chat.
+ * @modified Daniel Tovar 2026-12-24 Pantalla Calendario.
  * @modified Daniel Tovar 2026-11-03 Sidebar de shadcn/ui (grupos Conversación/Finanzas/Agente/Pruebas, siempre
  * visibles, colapsable a iconos). El drawer móvil, la trampa de foco y el riel manual los resuelve ahora el
  * propio componente Sidebar (Sheet de Radix); se borró esa lógica propia.
@@ -473,7 +475,8 @@ function AppShellLayout({ usuario }: AppShellLayoutProps) {
               <Routes>
                 <Route path="/" element={<Navigate replace to="/chat" />} />
                 <Route path="/inicio" element={<SeccionPendientePage titulo="Inicio" />} />
-                {["Calendario", "Documentos", "Contabilidad"].map((titulo) => (
+                <Route path="/calendario" element={protegido(puedeVerFinanzas, <CalendarioPage />)} />
+                  {["Documentos", "Contabilidad"].map((titulo) => (
                   <Route
                     element={protegido(puedeVerFinanzas, <SeccionPendientePage key={titulo} titulo={titulo} />)}
                     key={titulo}

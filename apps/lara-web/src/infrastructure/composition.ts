@@ -6,6 +6,7 @@ import type { InterpreteComandosPort } from "../application/ports/InterpreteComa
 import type { InversionesPort } from "../application/ports/InversionesPort";
 import type { MenuPort } from "../application/ports/MenuPort";
 import type { ModeloPort } from "../application/ports/ModeloPort";
+import type { PagosAMesesPort } from "../application/ports/PagosAMesesPort";
 import type { PreferenciasUiPort } from "../application/ports/PreferenciasUiPort";
 import { AdkAgenteAdapter } from "./adapters/AdkAgenteAdapter";
 import { ApiHttpClient } from "./adapters/ApiHttpClient";
@@ -15,6 +16,7 @@ import { HttpMenuAdapter } from "./adapters/HttpMenuAdapter";
 import { HttpModeloAdapter } from "./adapters/HttpModeloAdapter";
 import { keycloakAuthAdapter } from "./adapters/KeycloakAuthAdapter";
 import { SinInversionesAdapter } from "./adapters/SinInversionesAdapter";
+import { SinPagosAMesesAdapter } from "./adapters/SinPagosAMesesAdapter";
 import { MockAgenteAdapter } from "./mocks/MockAgenteAdapter";
 import { MockAuthAdapter } from "./mocks/MockAuthAdapter";
 import { MockEstadoLabAdapter } from "./mocks/MockEstadoLabAdapter";
@@ -23,6 +25,7 @@ import { MockInterpreteComandosAdapter } from "./mocks/MockInterpreteComandosAda
 import { MockInversionesAdapter } from "./mocks/MockInversionesAdapter";
 import { MockMenuAdapter } from "./mocks/MockMenuAdapter";
 import { MockModeloAdapter } from "./mocks/MockModeloAdapter";
+import { MockPagosAMesesAdapter } from "./mocks/MockPagosAMesesAdapter";
 import { MockPreferenciasUiAdapter } from "./mocks/MockPreferenciasUiAdapter";
 
 /**
@@ -39,6 +42,7 @@ export interface Adaptadores {
   preferenciasUi: PreferenciasUiPort;
   inversiones: InversionesPort;
   interprete: InterpreteComandosPort;
+  pagosAMeses: PagosAMesesPort;
 }
 
 /** Con VITE_USE_MOCKS=true la UI usa datos ficticios sin Keycloak ni backend (ver .env.example). */
@@ -58,6 +62,7 @@ function crearReales(): Adaptadores {
     inversiones: new SinInversionesAdapter(),
     // MOCK: el agente aún no tiene herramientas para cambiar la pantalla.
     interprete: new MockInterpreteComandosAdapter(),
+    pagosAMeses: new SinPagosAMesesAdapter(),
   };
 }
 
@@ -73,6 +78,7 @@ function crearMocks(): Adaptadores {
     preferenciasUi: new MockPreferenciasUiAdapter(),
     inversiones: new MockInversionesAdapter(),
     interprete: new MockInterpreteComandosAdapter(),
+    pagosAMeses: new MockPagosAMesesAdapter(),
   };
 }
 

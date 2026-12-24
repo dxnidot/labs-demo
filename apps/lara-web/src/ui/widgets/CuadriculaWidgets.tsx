@@ -1,13 +1,17 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { GripHorizontal, Plus } from "lucide-react";
-import { colocarWidget, idsWidgets, nombresWidgets, quitarWidgets, type IdWidget } from "../../domain/Widgets";
+import { colocarWidget, nombresWidgets, quitarWidgets, type IdWidget } from "../../domain/Widgets";
 import { claseFoco } from "../components/foco";
 import { useArrastreWidgets, type DestinoArrastre } from "./useArrastreWidgets";
 
 interface CuadriculaWidgetsProps {
   orden: IdWidget[];
   onCambiarOrden: (orden: IdWidget[]) => void;
-  contenido: Record<IdWidget, ReactNode>;
+  contenido: Partial<Record<IdWidget, ReactNode>>;
+  /** Widgets que esta vista puede mostrar. */
+  catalogo: IdWidget[];
+  /** Nombre accesible de la lista. */
+  etiqueta: string;
 }
 
 const anchos: Record<IdWidget, string> = {
@@ -20,6 +24,9 @@ const anchos: Record<IdWidget, string> = {
   "trading-mx": "wide:col-span-2",
   "trading-usa": "wide:col-span-2",
   total: "wide:col-span-2",
+  "cal-mes": "wide:col-span-6",
+  "cal-proximos": "wide:col-span-3",
+  "cal-meses": "wide:col-span-3",
 };
 
 /**
@@ -27,12 +34,13 @@ const anchos: Record<IdWidget, string> = {
  * flechas) y se quita soltándolo en el catálogo o con Suprimir; del catálogo se vuelve a agregar.
  * @author Daniel Tovar
  * @since 2026-12-24
+ * @modified Daniel Tovar 2026-12-24 El catálogo depende de la vista.
  */
-export function CuadriculaWidgets({ orden, onCambiarOrden, contenido }: CuadriculaWidgetsProps) {
+export function CuadriculaWidgets({ orden, onCambiarOrden, contenido, catalogo, etiqueta }: CuadriculaWidgetsProps) {
   const [anuncio, setAnuncio] = useState("");
   const porEnfocar = useRef<string | null>(null);
   const raiz = useRef<HTMLDivElement>(null);
-  const ocultos = idsWidgets.filter((id) => !orden.includes(id));
+  const ocultos = catalogo.filter((id) => !orden.includes(id));
 
   useEffect(() => {
     // Al reordenar, React mueve el nodo y el navegador puede soltar el foco.
@@ -86,7 +94,7 @@ export function CuadriculaWidgets({ orden, onCambiarOrden, contenido }: Cuadricu
           No hay widgets visibles. Agrégalos del catálogo o pídeselo a Lara.
         </p>
       )}
-      <ul aria-label="Widgets de Finanzas" className="m-0 grid list-none grid-cols-1 gap-4 p-0 wide:grid-cols-6">
+      <ul aria-label={etiqueta} className="m-0 grid list-none grid-cols-1 gap-4 p-0 wide:grid-cols-6">
         {orden.map((id) => (
           <li
             aria-label={nombresWidgets[id]}

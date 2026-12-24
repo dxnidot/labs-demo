@@ -2,7 +2,7 @@
 export type SeccionFavorita = "finanzas" | "calendario" | "documentos" | "contabilidad";
 
 import { colorPorDefecto, type PreferenciaColor } from "./Paletas";
-import { widgetsPorDefecto, type IdWidget } from "./Widgets";
+import { catalogoCalendario, widgetsPorDefecto, type IdWidget } from "./Widgets";
 
 export type PosicionChat = "derecha" | "abajo";
 
@@ -22,6 +22,7 @@ export interface PreferenciasUi {
   /** Widgets visibles en Finanzas, en su orden. */
   widgetsFinanzas: IdWidget[];
   color: PreferenciaColor;
+  widgetsCalendario: IdWidget[];
 }
 
 export const preferenciasUiPorDefecto: PreferenciasUi = {
@@ -30,4 +31,5 @@ export const preferenciasUiPorDefecto: PreferenciasUi = {
   chat: { visible: true, posicion: "derecha", ancho: 360, alto: 320 },
   widgetsFinanzas: widgetsPorDefecto,
   color: colorPorDefecto,
+  widgetsCalendario: catalogoCalendario,
 };
