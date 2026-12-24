@@ -41,7 +41,7 @@ export function FinanzasEncabezadoAcciones({
           {alcances.map((opcion) => (
             <button
               aria-pressed={alcance === opcion.id}
-              className={`min-h-11 min-w-16 rounded-pill px-3 text-sm font-semibold text-text-2 hover:bg-surface-hover aria-pressed:bg-accent aria-pressed:text-accent-ink ${claseFocoInterno}`}
+              className={`min-h-11 min-w-16 rounded-pill px-3 max-shell:min-w-12 text-sm font-semibold text-text-2 hover:bg-surface-hover aria-pressed:bg-accent aria-pressed:text-accent-ink ${claseFocoInterno}`}
               key={opcion.id}
               onClick={() => onCambiarAlcance(opcion.id)}
               type="button"
@@ -51,7 +51,12 @@ export function FinanzasEncabezadoAcciones({
           ))}
         </div>
       )}
-      {alcance !== "todo" && <SelectorPeriodo onCambiar={onCambiarPeriodo} periodo={periodo} unidad={alcance} />}
+      {alcance !== "todo" && (
+        // En estrecho va al final: así el alcance y la moneda comparten fila.
+        <div className="max-shell:order-last">
+          <SelectorPeriodo onCambiar={onCambiarPeriodo} periodo={periodo} unidad={alcance} />
+        </div>
+      )}
       <div
         aria-label="Moneda"
         className="inline-flex rounded-pill border border-border p-0.75"

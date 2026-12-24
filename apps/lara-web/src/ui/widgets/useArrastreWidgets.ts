@@ -15,13 +15,20 @@ function destinoEn(x: number, y: number): DestinoArrastre {
   return (elemento.dataset.widget as IdWidget | undefined) ?? "catalogo";
 }
 
+/** El primer antecesor que realmente se desplaza (cambia según el ancho de la ventana). */
+function contenedorDesplazable(origen: Element): Element | null {
+  let actual = origen.parentElement;
+  while (actual && !(actual.scrollHeight > actual.clientHeight && /auto|scroll/.test(getComputedStyle(actual).overflowY))) {
+    actual = actual.parentElement;
+  }
+  return actual;
+}
+
 /** Al arrastrar cerca del borde se desplaza la página: en táctil no hay rueda para alcanzar el resto. */
 function desplazar(origen: Element, y: number): void {
-  const contenedor = origen.closest('[data-slot="page-content"]');
-  if (y < margenDesplazamiento) {
-    contenedor?.scrollBy?.(0, -20);
-  } else if (y > window.innerHeight - margenDesplazamiento) {
-    contenedor?.scrollBy?.(0, 20);
+  const paso = y < margenDesplazamiento ? -20 : y > window.innerHeight - margenDesplazamiento ? 20 : 0;
+  if (paso) {
+    contenedorDesplazable(origen)?.scrollBy?.(0, paso);
   }
 }
 

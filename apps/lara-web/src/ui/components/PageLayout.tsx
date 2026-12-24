@@ -34,6 +34,7 @@ interface PageLayoutProps {
  * overflow, pestañas) nunca se encojan por flex-shrink dentro del contenedor con scroll.
  * @author Daniel Tovar
  * @since 2026-09-30
+ * @modified Daniel Tovar 2026-12-24 En pantallas estrechas la columna desplaza también encabezado y pestañas.
  * @modified Daniel Tovar 2026-10-10 anchoColumna: encabezado, pestañas y contenido en una columna centrada de ~1180px (Finanzas).
  */
 export function PageLayout({
@@ -56,8 +57,12 @@ export function PageLayout({
   const relleno = libre ? "" : "px-4 pb-4 pt-6 sm:px-8 sm:pb-8";
   const columna = anchoColumna ? "mx-auto w-full max-w-295" : "";
   const scroll = desplazable ? "overflow-y-auto" : "flex flex-col overflow-hidden";
+  // En pantallas estrechas, las páginas en columna desplazan también el encabezado y las pestañas:
+  // fijos ocupaban la mitad de una ventana de 320px.
+  const todoDesplazable = anchoColumna && desplazable;
+  const sinScrollPropio = todoDesplazable ? "max-shell:flex-none max-shell:overflow-visible" : "";
   return (
-    <div className={`flex min-h-0 min-w-0 flex-1 flex-col ${className}`}>
+    <div className={`flex min-h-0 min-w-0 flex-1 flex-col ${todoDesplazable ? "max-shell:overflow-y-auto" : ""} ${className}`}>
       {cabecera ? (
         <div className="shrink-0" data-slot="page-header">
           {cabecera}
@@ -79,13 +84,13 @@ export function PageLayout({
         )
       )}
       {pestanas && (
-        <div className="shrink-0 px-4 pt-5 sm:px-8" data-slot="page-tabs">
+        <div className="shrink-0 px-4 pt-5 sm:px-8 max-shell:pt-3" data-slot="page-tabs">
           <div className={`flex flex-col gap-4 ${columna}`}>{pestanas}</div>
         </div>
       )}
-      <div className="relative flex min-h-0 flex-1 flex-col">
+      <div className={`relative flex min-h-0 flex-1 flex-col ${todoDesplazable ? "max-shell:flex-none" : ""}`}>
         <div
-          className={`min-h-0 flex-1 ${scroll} ${relleno} ${contenidoClassName}`}
+          className={`min-h-0 flex-1 ${scroll} ${sinScrollPropio} ${relleno} ${contenidoClassName}`}
           data-slot="page-content"
           ref={contenidoRef}
           {...contenidoProps}
