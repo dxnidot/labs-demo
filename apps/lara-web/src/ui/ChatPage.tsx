@@ -202,6 +202,10 @@ export function ChatPage({ usuario }: { usuario: Usuario }) {
             return;
           }
 
+          if (update.tipo === "superficie") {
+            return;
+          }
+
           receivedText = true;
           setEstado("");
           setMensajes((actuales) => agregarOActualizarTexto(actuales, update));

@@ -1,4 +1,5 @@
 import type { ActualizacionStreaming } from "../../application/ports/AgentePort";
+import { leerA2ui } from "./a2ui";
 
 type Registro = Record<string, unknown>;
 
@@ -54,6 +55,7 @@ function parsearEvento(data: string): Registro {
  * @author Daniel
  * @since 2026-09-30
  * @modified Daniel 2026-09-30 Oculta partes de razonamiento del modelo.
+ * @modified Daniel Tovar 2026-12-24 Emite las superficies A2UI de las respuestas de herramientas.
  */
 export async function* procesarStreamSse(
   chunks: AsyncIterable<string>,
@@ -132,6 +134,11 @@ function procesarEvento(event: Registro): ActualizacionStreaming | null {
       operacion: event.partial === true ? "agregar" : "reemplazar",
       texto: text,
     };
+  }
+
+  const a2ui = leerA2ui(event.content);
+  if (a2ui.length > 0) {
+    return { tipo: "superficie", mensajes: a2ui };
   }
 
   const toolName = leerNombreHerramienta(parts);
