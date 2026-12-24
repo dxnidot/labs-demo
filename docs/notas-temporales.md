@@ -56,3 +56,10 @@ Transversal: usar el `traceId` del contexto, roles desde Keycloak y logs sin dat
 - La maqueta guarda sus preferencias con `localStorage` (clave `lara.maqueta3`) solo para demostrar. En la app real las reglas solo permiten `lara.fuente` y `lara.tema`; la propuesta es guardarlas en el backend.
 - Elegir qué pantalla se construye primero: Finanzas, Calendario o Documentos.
 - Pantallas por diseñar: Login, estados (cargando, vacío, error, sin permiso), catálogo A2UI (administrador), móvil.
+
+## 5. Pendientes de seguridad
+
+- Arrancar siempre la API del agente con `orquestador.api:create_app`.
+- Cliente `finanzas-agent`: definir dónde se guarda su secreto y cada cuánto se rota.
+- `kc-finanzas`: añadir la validación de audiencia del token.
+- Agente: comprobar `user_id` contra `sub` antes de llamar a `kc-finanzas`.
