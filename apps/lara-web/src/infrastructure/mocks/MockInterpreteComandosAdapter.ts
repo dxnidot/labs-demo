@@ -93,8 +93,11 @@ const colores: Record<string, { paleta: IdPaleta | null; matiz: number }> = {
 };
 
 const rellenoApariencia = new Set(
-  "a al de del el la en lo me por favor y modo tema color tono pon ponme cambia cambiar quiero usa activa mas".split(" "),
+  "a al de del el la en lo me por favor y modo tema color tono pon ponme cambia cambiame cambiar quiero usa activa mas".split(" "),
 );
+
+/** Sin una de estas palabras, el mensaje puede ser la respuesta a una pregunta de Lara. */
+const disparadores = new Set("pon ponme cambia cambiame cambiar usa activa modo tema color tono".split(" "));
 
 /** El color con tono usa el matiz libre; sin tono, la paleta que tenga ese nombre. */
 function ordenDeColor(nombre: string | undefined, tono: Tono | undefined): Comando | null {
@@ -106,16 +109,21 @@ function ordenDeColor(nombre: string | undefined, tono: Tono | undefined): Coman
   return propia ? { tipo: "color", paleta } : { tipo: "color", paleta: "libre", matiz, tono: tono ?? "normal" };
 }
 
-/** «modo oscuro», «light», «azul pastel», «rojo intenso»; null si sobra cualquier palabra. */
+/**
+ * «modo oscuro», «pon el rojo», «cambia a light», «azul pastel»; null si sobra cualquier palabra o si es
+ * una palabra suelta.
+ */
 function interpretarApariencia(palabras: string[]): Comando[] | null {
   let tema: PreferenciaTema | undefined;
   let nombre: string | undefined;
   let tono: Tono | undefined;
   let hablaDeColor = false;
+  let conDisparador = false;
 
   for (const palabra of palabras) {
     const modo = modos.find(([patron]) => patron.test(palabra))?.[1];
     const matizado = tonos.find(([patron]) => patron.test(palabra))?.[1];
+    conDisparador ||= disparadores.has(palabra);
     if (modo) {
       tema = modo;
     } else if (matizado) {
@@ -129,7 +137,11 @@ function interpretarApariencia(palabras: string[]): Comando[] | null {
     }
   }
 
-  // Un tono suelto («normal») puede ser una respuesta a Lara: exige hablar de color.
+  // Sin verbo ni «modo»/«color», solo vale la frase fija de color con tono («azul pastel»).
+  const fraseFija = nombre !== undefined && tono !== undefined && tema === undefined;
+  if (!conDisparador && !fraseFija) {
+    return null;
+  }
   const color = nombre || hablaDeColor ? ordenDeColor(nombre, tono) : null;
   const ordenes: Comando[] = [...(tema ? [{ tipo: "modo" as const, tema }] : []), ...(color ? [color] : [])];
   return ordenes.length > 0 ? ordenes : null;

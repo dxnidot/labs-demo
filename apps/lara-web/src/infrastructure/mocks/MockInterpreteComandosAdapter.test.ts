@@ -21,22 +21,37 @@ describe("intérprete de órdenes sobre widgets", () => {
 
   it.each([
     ["modo oscuro", [{ tipo: "modo", tema: "oscuro" }]],
-    ["light", [{ tipo: "modo", tema: "claro" }]],
-    ["claro", [{ tipo: "modo", tema: "claro" }]],
+    ["modo claro", [{ tipo: "modo", tema: "claro" }]],
+    ["cambia a light", [{ tipo: "modo", tema: "claro" }]],
     ["pon el modo del sistema", [{ tipo: "modo", tema: "sistema" }]],
+    ["usa tema oscuro", [{ tipo: "modo", tema: "oscuro" }]],
     ["azul pastel", [{ tipo: "color", paleta: "libre", matiz: 222, tono: "pastel" }]],
     ["rojo intenso", [{ tipo: "color", paleta: "libre", matiz: 355, tono: "intenso" }]],
     ["color violeta", [{ tipo: "color", paleta: "violeta" }]],
+    ["pon el rojo", [{ tipo: "color", paleta: "rojo" }]],
     ["cambia el color a gris", [{ tipo: "color", paleta: "grafito" }]],
-    ["un color celeste", null],
-    ["celeste", [{ tipo: "color", paleta: "libre", matiz: 200, tono: "normal" }]],
+    ["usa celeste", [{ tipo: "color", paleta: "libre", matiz: 200, tono: "normal" }]],
     ["tono más suave", [{ tipo: "color", tono: "pastel" }]],
     ["modo oscuro y color azul", [{ tipo: "modo", tema: "oscuro" }, { tipo: "color", paleta: "azul" }]],
   ])("apariencia: «%s»", (texto, comandos) => {
     expect(interprete.interpretar(texto)).toEqual(comandos);
   });
 
+  // Respuestas posibles a una pregunta de Lara: deben llegar al agente.
   it.each([
+    "claro",
+    "rojo",
+    "oscuro",
+    "light",
+    "sistema",
+    "celeste",
+    "claro que sí",
+    "sí, claro",
+    "el rojo",
+    "la azul",
+    "azul claro",
+    "oscuro por favor",
+    "un color celeste",
     "normal",
     "suave",
     "¿qué tarjeta es la azul?",
