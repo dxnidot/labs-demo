@@ -36,7 +36,7 @@ const componentesMarkdown: Components = {
   ),
   td: ({ children }) => <td className="border border-border px-3 py-2">{children}</td>,
   blockquote: ({ children }) => (
-    <blockquote className="my-3 border-l-2 border-accent pl-4 text-muted-foreground">
+    <blockquote className="my-3 border-l-2 border-accent-text pl-4 text-muted-foreground">
       {children}
     </blockquote>
   ),

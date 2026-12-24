@@ -67,7 +67,7 @@ describe("tokens de index.css en los componentes", () => {
 
   it("hay una regla global de foco visible con el token accent y una de movimiento reducido", () => {
     const css = readFileSync(new URL("./index.css", import.meta.url), "utf8");
-    expect(css).toMatch(/:focus-visible\s*\{[^}]*outline:\s*3px solid var\(--color-accent\)/);
+    expect(css).toMatch(/:focus-visible\s*\{[^}]*outline:\s*3px solid var\(--color-accent-text\)/);
     expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\)/);
     expect(css).toMatch(/animation:\s*none !important/);
   });

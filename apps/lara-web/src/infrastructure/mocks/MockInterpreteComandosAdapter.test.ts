@@ -16,10 +16,32 @@ describe("intérprete de órdenes sobre widgets", () => {
     ["baja los próximos pagos", { accion: "mover", widgets: ["proximos-pagos"], posicion: "abajo" }],
     ["quita el próximo pago y la gráfica", { accion: "quitar", widgets: ["proximo-pago", "grafica"], posicion: undefined }],
   ])("reconoce «%s»", (texto, comando) => {
-    expect(interprete.interpretar(texto)).toEqual(comando);
+    expect(interprete.interpretar(texto)).toEqual([{ tipo: "widgets", ...comando }]);
   });
 
   it.each([
+    ["modo oscuro", [{ tipo: "modo", tema: "oscuro" }]],
+    ["light", [{ tipo: "modo", tema: "claro" }]],
+    ["claro", [{ tipo: "modo", tema: "claro" }]],
+    ["pon el modo del sistema", [{ tipo: "modo", tema: "sistema" }]],
+    ["azul pastel", [{ tipo: "color", paleta: "libre", matiz: 222, tono: "pastel" }]],
+    ["rojo intenso", [{ tipo: "color", paleta: "libre", matiz: 355, tono: "intenso" }]],
+    ["color violeta", [{ tipo: "color", paleta: "violeta" }]],
+    ["cambia el color a gris", [{ tipo: "color", paleta: "grafito" }]],
+    ["un color celeste", null],
+    ["celeste", [{ tipo: "color", paleta: "libre", matiz: 200, tono: "normal" }]],
+    ["tono más suave", [{ tipo: "color", tono: "pastel" }]],
+    ["modo oscuro y color azul", [{ tipo: "modo", tema: "oscuro" }, { tipo: "color", paleta: "azul" }]],
+  ])("apariencia: «%s»", (texto, comandos) => {
+    expect(interprete.interpretar(texto)).toEqual(comandos);
+  });
+
+  it.each([
+    "normal",
+    "suave",
+    "¿qué tarjeta es la azul?",
+    "claro que sí, hazlo",
+    "el recibo de luz es del día 5",
     "Muéstrame el resumen financiero del mes",
     "¿Cuánto llevo en gastos este mes?",
     "muestra el total de gastos",

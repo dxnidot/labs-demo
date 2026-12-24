@@ -1,6 +1,7 @@
 /** Secciones que se pueden marcar como favoritas (Inicio va siempre en la barra inferior). */
 export type SeccionFavorita = "finanzas" | "calendario" | "documentos" | "contabilidad";
 
+import { colorPorDefecto, type PreferenciaColor } from "./Paletas";
 import { widgetsPorDefecto, type IdWidget } from "./Widgets";
 
 export type PosicionChat = "derecha" | "abajo";
@@ -20,6 +21,7 @@ export interface PreferenciasUi {
   chat: PreferenciasChat;
   /** Widgets visibles en Finanzas, en su orden. */
   widgetsFinanzas: IdWidget[];
+  color: PreferenciaColor;
 }
 
 export const preferenciasUiPorDefecto: PreferenciasUi = {
@@ -27,4 +29,5 @@ export const preferenciasUiPorDefecto: PreferenciasUi = {
   barraOculta: false,
   chat: { visible: true, posicion: "derecha", ancho: 360, alto: 320 },
   widgetsFinanzas: widgetsPorDefecto,
+  color: colorPorDefecto,
 };

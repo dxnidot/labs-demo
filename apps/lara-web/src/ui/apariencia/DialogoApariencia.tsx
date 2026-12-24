@@ -25,7 +25,7 @@ function GrupoOpciones({ etiqueta, name, onElegir, opciones, seleccionada }: Gru
       <legend className="mb-2 p-0 font-mono text-label text-faint">{etiqueta}</legend>
       {opciones.map((opcion) => (
         <label
-          className="flex min-h-11 cursor-pointer items-center gap-3 rounded-button border border-border px-3 text-sm text-text-2 has-checked:bg-surface-active has-checked:text-text has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent"
+          className="flex min-h-11 cursor-pointer items-center gap-3 rounded-button border border-border px-3 text-sm text-text-2 has-checked:bg-surface-active has-checked:text-text has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent-text"
           key={opcion.id}
         >
           <input

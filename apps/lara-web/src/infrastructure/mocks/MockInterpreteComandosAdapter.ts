@@ -1,5 +1,8 @@
-// MOCK: interpreta órdenes sobre widgets con reglas fijas, hasta que Lara tenga herramientas para ello.
+// MOCK: interpreta órdenes sobre widgets, modo y color con reglas fijas, hasta que Lara tenga herramientas para ello.
 import type { InterpreteComandosPort } from "../../application/ports/InterpreteComandosPort";
+import type { PreferenciaTema } from "../../domain/Apariencia";
+import type { Comando } from "../../domain/Comando";
+import type { IdPaleta, Tono } from "../../domain/Paletas";
 import type { ComandoWidgets, IdWidget } from "../../domain/Widgets";
 
 /** De la frase más larga a la más corta, para que "próximos pagos" gane a "pago". */
@@ -51,6 +54,87 @@ function marcar(texto: string): string[] {
   return marcado.split(/\s+/).filter(Boolean);
 }
 
+const modos: Array<[RegExp, PreferenciaTema]> = [
+  [/^(?:oscuro|dark|noche)$/, "oscuro"],
+  [/^(?:claro|light|dia)$/, "claro"],
+  [/^sistema$/, "sistema"],
+];
+
+const tonos: Array<[RegExp, Tono]> = [
+  [/^(?:pastel|suave|claritos?|palido)$/, "pastel"],
+  [/^(?:intenso|vivo|fuerte|saturado)$/, "intenso"],
+  [/^(?:normal|estandar)$/, "normal"],
+];
+
+/** Nombre hablado → paleta propia (diseñada o generada) y matiz para cuando lleva tono. */
+const colores: Record<string, { paleta: IdPaleta | null; matiz: number }> = {
+  grafito: { paleta: "grafito", matiz: 215 },
+  gris: { paleta: "grafito", matiz: 215 },
+  oceano: { paleta: "oceano", matiz: 185 },
+  teal: { paleta: "oceano", matiz: 185 },
+  ambar: { paleta: "ambar", matiz: 38 },
+  naranja: { paleta: "naranja", matiz: 25 },
+  esmeralda: { paleta: "esmeralda", matiz: 150 },
+  verde: { paleta: "esmeralda", matiz: 140 },
+  coral: { paleta: "coral", matiz: 350 },
+  rosa: { paleta: "coral", matiz: 330 },
+  rojo: { paleta: "rojo", matiz: 355 },
+  azul: { paleta: "azul", matiz: 222 },
+  celeste: { paleta: null, matiz: 200 },
+  cian: { paleta: "cian", matiz: 197 },
+  turquesa: { paleta: "turquesa", matiz: 175 },
+  indigo: { paleta: "indigo", matiz: 245 },
+  violeta: { paleta: "violeta", matiz: 266 },
+  morado: { paleta: "violeta", matiz: 280 },
+  magenta: { paleta: "magenta", matiz: 320 },
+  amarillo: { paleta: "amarillo", matiz: 46 },
+  lima: { paleta: "lima", matiz: 85 },
+  cafe: { paleta: null, matiz: 25 },
+};
+
+const rellenoApariencia = new Set(
+  "a al de del el la en lo me por favor y modo tema color tono pon ponme cambia cambiar quiero usa activa mas".split(" "),
+);
+
+/** El color con tono usa el matiz libre; sin tono, la paleta que tenga ese nombre. */
+function ordenDeColor(nombre: string | undefined, tono: Tono | undefined): Comando | null {
+  if (!nombre) {
+    return tono ? { tipo: "color", tono } : null;
+  }
+  const { paleta, matiz } = colores[nombre];
+  const propia = paleta && (!tono || paleta === "grafito");
+  return propia ? { tipo: "color", paleta } : { tipo: "color", paleta: "libre", matiz, tono: tono ?? "normal" };
+}
+
+/** «modo oscuro», «light», «azul pastel», «rojo intenso»; null si sobra cualquier palabra. */
+function interpretarApariencia(palabras: string[]): Comando[] | null {
+  let tema: PreferenciaTema | undefined;
+  let nombre: string | undefined;
+  let tono: Tono | undefined;
+  let hablaDeColor = false;
+
+  for (const palabra of palabras) {
+    const modo = modos.find(([patron]) => patron.test(palabra))?.[1];
+    const matizado = tonos.find(([patron]) => patron.test(palabra))?.[1];
+    if (modo) {
+      tema = modo;
+    } else if (matizado) {
+      tono = matizado;
+    } else if (Object.hasOwn(colores, palabra)) {
+      nombre = palabra;
+    } else if (rellenoApariencia.has(palabra)) {
+      hablaDeColor ||= palabra === "color" || palabra === "tono";
+    } else {
+      return null;
+    }
+  }
+
+  // Un tono suelto («normal») puede ser una respuesta a Lara: exige hablar de color.
+  const color = nombre || hablaDeColor ? ordenDeColor(nombre, tono) : null;
+  const ordenes: Comando[] = [...(tema ? [{ tipo: "modo" as const, tema }] : []), ...(color ? [color] : [])];
+  return ordenes.length > 0 ? ordenes : null;
+}
+
 /**
  * Solo reconoce la frase si la entiende entera (una acción y al menos un widget); cualquier palabra de
  * más hace que el mensaje vaya al agente.
@@ -58,12 +142,19 @@ function marcar(texto: string): string[] {
  * @since 2026-12-24
  */
 export class MockInterpreteComandosAdapter implements InterpreteComandosPort {
-  interpretar(texto: string): ComandoWidgets | null {
+  interpretar(texto: string): Comando[] | null {
+    const palabras = marcar(texto);
+    return palabras.some((palabra) => marca.test(palabra))
+      ? this.interpretarWidgets(palabras)
+      : interpretarApariencia(palabras);
+  }
+
+  private interpretarWidgets(palabras: string[]): Comando[] | null {
     const widgets: IdWidget[] = [];
     let accion: ComandoWidgets["accion"] | undefined;
     let posicion: ComandoWidgets["posicion"];
 
-    for (const palabra of marcar(texto)) {
+    for (const palabra of palabras) {
       const id = marca.exec(palabra)?.[1] as IdWidget | undefined;
       const verbo = acciones.find(([patron]) => patron.test(palabra))?.[1];
       if (id) {
@@ -83,6 +174,6 @@ export class MockInterpreteComandosAdapter implements InterpreteComandosPort {
     if (!accion || widgets.length === 0 || (accion === "mover" && !posicion)) {
       return null;
     }
-    return { accion, widgets: [...new Set(widgets)], posicion };
+    return [{ tipo: "widgets", accion, widgets: [...new Set(widgets)], posicion }];
   }
 }

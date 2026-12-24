@@ -90,19 +90,21 @@ export function CuadriculaWidgets({ orden, onCambiarOrden, contenido }: Cuadricu
         {orden.map((id) => (
           <li
             aria-label={nombresWidgets[id]}
-            className={`group/widget relative flex min-w-0 flex-col *:last:flex-1 ${anchos[id]} ${arrastre.arrastrado === id ? "opacity-45" : ""} ${arrastre.destino === id && arrastre.arrastrado !== id ? "rounded-card outline-2 outline-offset-2 outline-dashed outline-accent" : ""}`}
+            className={`group/widget relative flex min-w-0 flex-col *:last:flex-1 ${anchos[id]} ${arrastre.arrastrado === id ? "opacity-45" : ""} ${arrastre.destino === id && arrastre.arrastrado !== id ? "rounded-card outline-2 outline-offset-2 outline-dashed outline-accent-text" : ""}`}
             data-widget={id}
             key={id}
           >
             <button
               {...arrastre.propiedades(id)}
               aria-label={`Mover ${nombresWidgets[id]}: arrástralo, usa las flechas o Suprimir para quitarlo`}
-              className={`absolute left-1/2 top-0 z-10 flex h-6 w-11 -translate-x-1/2 cursor-grab touch-none items-center justify-center rounded-pill text-text-2 opacity-60 hover:opacity-100 focus-visible:opacity-100 active:cursor-grabbing group-hover/widget:opacity-100 pointer-coarse:h-11 ${claseFoco}`}
+              className={`absolute left-1/2 top-0 z-10 flex h-6 w-11 -translate-x-1/2 cursor-grab touch-none items-center justify-center rounded-pill text-text opacity-80 hover:opacity-100 focus-visible:opacity-100 active:cursor-grabbing group-hover/widget:opacity-100 pointer-coarse:h-11 ${claseFoco}`}
               data-foco={`asa-${id}`}
               onKeyDown={(evento) => alTeclear(evento, id)}
               type="button"
             >
-              <GripHorizontal aria-hidden="true" className="size-4" />
+              <span className="rounded-pill bg-surface px-1.5">
+                <GripHorizontal aria-hidden="true" className="size-4" />
+              </span>
             </button>
             {contenido[id]}
           </li>
@@ -111,7 +113,7 @@ export function CuadriculaWidgets({ orden, onCambiarOrden, contenido }: Cuadricu
 
       <section
         aria-label="Catálogo de widgets"
-        className={`flex flex-wrap items-center gap-2 rounded-card border border-dashed p-3 ${arrastre.destino === "catalogo" ? "border-accent bg-surface-active" : "border-border"} ${ocultos.length === 0 && !arrastre.arrastrado ? "hidden" : ""}`}
+        className={`flex flex-wrap items-center gap-2 rounded-card border border-dashed p-3 ${arrastre.destino === "catalogo" ? "border-accent-text bg-surface-active" : "border-border"} ${ocultos.length === 0 && !arrastre.arrastrado ? "hidden" : ""}`}
         data-catalogo=""
       >
         <span className="text-label font-bold uppercase text-text-2">

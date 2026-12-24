@@ -32,7 +32,7 @@ const clasesModo: Record<ModoChat, string> = {
 
 function Zonas({ activa }: { activa: PosicionChat | null }) {
   const clase = (zona: PosicionChat) =>
-    `absolute flex items-center justify-center rounded-card border-2 border-dashed border-accent text-sm font-bold ${activa === zona ? "bg-accent/25 opacity-100" : "bg-accent/10 opacity-50"}`;
+    `absolute flex items-center justify-center rounded-card border-2 border-dashed border-accent-text text-sm font-bold ${activa === zona ? "bg-accent/25 opacity-100" : "bg-accent/10 opacity-50"}`;
   return (
     <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-50">
       <div className={`inset-y-3 right-3 w-1/3 ${clase("derecha")}`}>Soltar a la derecha</div>

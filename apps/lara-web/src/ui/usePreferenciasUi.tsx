@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { preferenciasUiPorDefecto, type PreferenciasUi } from "../domain/PreferenciasUi";
 import { adaptadores } from "../infrastructure/composition";
+import { aplicarColor } from "./apariencia/aplicarColor";
 
 interface PreferenciasUiValue {
   preferencias: PreferenciasUi;
@@ -33,6 +34,9 @@ export function PreferenciasUiProvider({ children }: { children: ReactNode }) {
       activo = false;
     };
   }, []);
+
+  // El color se queda en <html> al cerrar sesión: el login lo muestra hasta que se recargue.
+  useEffect(() => aplicarColor(preferencias.color), [preferencias.color]);
 
   const cambiar = useCallback((cambios: Partial<PreferenciasUi>) => {
     actuales.current = { ...actuales.current, ...cambios };

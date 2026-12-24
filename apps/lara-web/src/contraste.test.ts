@@ -1,11 +1,15 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { paletasDisenadas } from "./domain/Paletas";
 
 const css = readFileSync(new URL("./index.css", import.meta.url), "utf8");
 
-function paleta(): Map<string, string> {
+/** Variables hexadecimales de index.css: las de Grafito y, encima, las de la paleta pedida. */
+function paleta(color = "grafito"): Map<string, string> {
+  const bloques = /:root\[data-color="(\w+)"\]\s*\{([^}]*)\}/g;
+  const propio = [...css.matchAll(bloques)].find((bloque) => bloque[1] === color)?.[2] ?? "";
   const mapa = new Map<string, string>();
-  for (const [, nombre, hex] of css.matchAll(/--color-([\w-]+):\s*(#[0-9a-fA-F]{6});/g)) {
+  for (const [, nombre, hex] of (css.replace(bloques, "") + propio).matchAll(/--color-([\w-]+):\s*(#[0-9a-fA-F]{6});/g)) {
     mapa.set(nombre, hex.toLowerCase());
   }
   return mapa;
@@ -43,7 +47,8 @@ export function contraste(a: string, b: string): number {
 const fondos = ["bg", "surface", "surface-active"];
 /** Texto (WCAG 1.4.3): >= 4.5:1. */
 const paresTexto: Array<[string, string]> = [
-  ...["text", "text-2", "muted", "faint", "accent", "accent-text", "highlight", "ok", "warn", "danger"].flatMap(
+  // "accent" y "highlight" son rellenos; como texto se usa "accent-text".
+  ...["text", "text-2", "muted", "faint", "accent-text", "ok", "warn", "danger"].flatMap(
     (texto) => fondos.map((fondo): [string, string] => [texto, fondo]),
   ),
   ["accent-ink", "accent"],
@@ -60,6 +65,8 @@ const paresControl: Array<[string, string]> = [
   ["control-off", "surface-active"],
   ["accent", "surface"],
   ["accent", "bg"],
+  ["accent-text", "surface"],
+  ["accent-text", "bg"],
   ["ok", "surface"],
   ["warn", "surface"],
   ["danger", "surface"],
@@ -83,39 +90,48 @@ function mezclarVidrio(fondo: string, tema: Tema): string {
   return `#${canales.join("")}`;
 }
 
-describe("contraste de los tokens en ambos temas", () => {
+describe.each(paletasDisenadas)("contraste de la paleta $nombre en ambos temas", ({ id }) => {
+  const colores = paleta(id);
+  const resolver = (token: string, tema: Tema) => resolverToken(token, tema, colores);
+
+  it("tiene sus variables en index.css", () => {
+    expect(id === "grafito" || css.includes(`:root[data-color="${id}"]`)).toBe(true);
+  });
+
   it.each(temas.flatMap((tema) => paresTexto.map(([texto, fondo]) => ({ tema, texto, fondo }))))(
     "texto $texto sobre $fondo en tema $tema >= 4.5:1",
     ({ tema, texto, fondo }) => {
-      expect(contraste(resolverToken(texto, tema), resolverToken(fondo, tema))).toBeGreaterThanOrEqual(4.5);
+      expect(contraste(resolver(texto, tema), resolver(fondo, tema))).toBeGreaterThanOrEqual(4.5);
     },
   );
 
   it.each(temas.flatMap((tema) => paresControl.map(([primero, fondo]) => ({ tema, primero, fondo }))))(
     "control/estado $primero sobre $fondo en tema $tema >= 3:1",
     ({ tema, primero, fondo }) => {
-      expect(contraste(resolverToken(primero, tema), resolverToken(fondo, tema))).toBeGreaterThanOrEqual(3);
+      expect(contraste(resolver(primero, tema), resolver(fondo, tema))).toBeGreaterThanOrEqual(3);
     },
   );
-
-  it("fondo y acento son los de la paleta Grafito de la maqueta", () => {
-    expect([resolverToken("bg", "claro"), resolverToken("accent", "claro")]).toEqual(["#ebf1f9", "#1f2937"]);
-    expect([resolverToken("bg", "oscuro"), resolverToken("accent", "oscuro")]).toEqual(["#060c14", "#e5e7eb"]);
-  });
 
   // El vidrio es translúcido y el fondo tiene dos brillos: se mide sobre la mezcla real.
   it.each(temas.flatMap((tema) => ["bg", "glow-1", "glow-2"].map((debajo) => ({ tema, debajo }))))(
     "texto y acento se leen sobre $debajo y sobre el vidrio encima, en tema $tema",
     ({ tema, debajo }) => {
-      const fondo = resolverToken(debajo, tema);
+      const fondo = resolver(debajo, tema);
       for (const capa of [fondo, mezclarVidrio(fondo, tema)]) {
         for (const texto of ["text", "text-2"]) {
-          expect(contraste(resolverToken(texto, tema), capa), texto).toBeGreaterThanOrEqual(4.5);
+          expect(contraste(resolver(texto, tema), capa), texto).toBeGreaterThanOrEqual(4.5);
         }
-        expect(contraste(resolverToken("accent", tema), capa), "accent").toBeGreaterThanOrEqual(3);
+        expect(contraste(resolver("accent", tema), capa), "accent").toBeGreaterThanOrEqual(3);
       }
     },
   );
+});
+
+describe("tokens que no cambian de paleta a paleta", () => {
+  it("fondo y acento son los de la paleta Grafito de la maqueta", () => {
+    expect([resolverToken("bg", "claro"), resolverToken("accent", "claro")]).toEqual(["#ebf1f9", "#1f2937"]);
+    expect([resolverToken("bg", "oscuro"), resolverToken("accent", "oscuro")]).toEqual(["#060c14", "#e5e7eb"]);
+  });
 
   // El puente de shadcn redefine --color-muted como fondo: el texto apagado no puede apuntar ahí.
   it("el texto apagado de shadcn (--muted-foreground) usa un color de texto", () => {

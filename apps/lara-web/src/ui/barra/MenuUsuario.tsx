@@ -3,9 +3,11 @@ import { ChevronUp, CircleHelp, LogOut, Settings } from "lucide-react";
 import { Popover } from "radix-ui";
 import { Link } from "react-router";
 import type { Usuario } from "../../domain/Usuario";
+import { SelectorColor } from "../apariencia/SelectorColor";
 import { useApariencia } from "../apariencia/useApariencia";
 import { claseFocoInterno } from "../components/foco";
 import { SelectorModo } from "../components/SelectorModo";
+import { usePreferenciasUi } from "../usePreferenciasUi";
 import type { Destino } from "./secciones";
 
 interface MenuUsuarioProps {
@@ -39,10 +41,21 @@ function BloqueModo() {
   );
 }
 
+function BloqueColor() {
+  const { preferencias, cambiar } = usePreferenciasUi();
+  return (
+    <div className="flex flex-col gap-1.5">
+      <span className="text-label font-bold uppercase text-text-2">Color</span>
+      <SelectorColor color={preferencias.color} onCambiar={(color) => cambiar({ color })} />
+    </div>
+  );
+}
+
 /**
  * Menú del nombre, abajo en la barra: correo, Configuración, administración, modo, color, ayuda y sesión.
  * @author Daniel Tovar
  * @since 2026-12-24
+ * @modified Daniel Tovar 2026-12-24 Selector de color completo en lugar de la muestra fija.
  */
 export function MenuUsuario({
   usuario,
@@ -118,14 +131,7 @@ export function MenuUsuario({
         ))}
         <div className="flex flex-col gap-3 rounded-inner bg-surface-hover p-2">
           <BloqueModo />
-          <div className="flex flex-col gap-1.5">
-            <span className="text-label font-bold uppercase text-text-2">Color</span>
-            <p className="m-0 flex items-center gap-2 text-sm">
-              <span aria-hidden="true" className="size-4 rounded-pill bg-accent" />
-              Grafito
-            </p>
-            <p className="m-0 text-xs text-text-2">Los demás colores aún no están disponibles.</p>
-          </div>
+          <BloqueColor />
         </div>
         <details className="text-sm">
           <summary className={`${claseOpcion} cursor-pointer`}>

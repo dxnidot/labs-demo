@@ -28,7 +28,7 @@ export function IconButton({
 }: IconButtonProps) {
   return (
     <button
-      className={`inline-flex shrink-0 ${clasesTamano[tamano]} items-center justify-center rounded-button ${clasesTono[tono]} transition-colors hover:bg-surface-hover hover:text-text focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-50 ${className}`}
+      className={`inline-flex shrink-0 ${clasesTamano[tamano]} items-center justify-center rounded-button ${clasesTono[tono]} transition-colors hover:bg-surface-hover hover:text-text focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-accent-text disabled:opacity-50 ${className}`}
       {...props}
     >
       {children}

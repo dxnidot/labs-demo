@@ -768,3 +768,75 @@ describe("widgets de Finanzas desde el chat", () => {
     expect(within(total).queryByText(/por dólar/)).toBeNull();
   });
 });
+
+describe("color y modo", () => {
+  const raiz = document.documentElement;
+  const variable = (nombre: string) => raiz.style.getPropertyValue(nombre);
+
+  afterEach(() => {
+    localStorage.clear();
+    raiz.removeAttribute("style");
+    delete raiz.dataset.color;
+    delete raiz.dataset.tono;
+    delete raiz.dataset.theme;
+  });
+
+  async function abrirSelector() {
+    montar("/calendario");
+    await screen.findByRole("button", { name: "Menú de ana" });
+    abrirMenuUsuario();
+    return screen.getByRole("radiogroup", { name: "Colores" });
+  }
+
+  it("ofrece 7 diseñados, 8 generados y el personalizado, con su contenido aplicado al elegir", async () => {
+    prepararFetch();
+    const fila = await abrirSelector();
+    expect(within(fila).getAllByRole("radio")).toHaveLength(16);
+
+    fireEvent.click(within(fila).getByRole("radio", { name: "Océano" }));
+    expect(raiz.dataset.color).toBe("oceano");
+    expect(variable("--color-acento-claro")).toBe("");
+
+    fireEvent.click(within(fila).getByRole("radio", { name: "Magenta" }));
+    expect(raiz.dataset.color).toBeUndefined();
+    expect(variable("--color-acento-claro")).toMatch(/^#[0-9a-f]{6}$/);
+
+    fireEvent.click(within(fila).getByRole("radio", { name: "Grafito" }));
+    expect(variable("--color-acento-claro")).toBe("");
+  });
+
+  it("el deslizador y el tono pasan al color libre", async () => {
+    prepararFetch();
+    const fila = await abrirSelector();
+    const matiz = screen.getByRole("slider", { name: "Tono del color" });
+
+    fireEvent.keyDown(matiz, { key: "Home" });
+    expect(matiz.getAttribute("aria-valuenow")).toBe("0");
+    expect(within(fila).getByRole("radio", { name: "Personalizado" }).getAttribute("aria-checked")).toBe("true");
+
+    fireEvent.click(screen.getByRole("button", { name: "Pastel" }));
+    expect(raiz.dataset.tono).toBe("pastel");
+    expect(screen.getByText("Personalizado pastel")).toBeTruthy();
+  });
+
+  it("Lara cambia modo y color sin llamar al agente", async () => {
+    const fetchMock = prepararFetch();
+    montar("/calendario");
+    const campo = await screen.findByRole<HTMLTextAreaElement>("textbox", { name: "Mensaje para Lara" });
+    const pedir = async (texto: string) => {
+      await waitFor(() => expect(campo.disabled).toBe(false));
+      fireEvent.change(campo, { target: { value: texto } });
+      fireEvent.submit(campo.closest("form") as HTMLFormElement);
+    };
+
+    await pedir("modo oscuro");
+    expect(raiz.dataset.theme).toBe("oscuro");
+    expect(localStorage.getItem("lara.tema")).toBe("oscuro");
+
+    await pedir("azul pastel");
+    expect(raiz.dataset.tono).toBe("pastel");
+    expect(screen.getByText("Hecho: color Personalizado pastel.")).toBeTruthy();
+    expect(Object.keys(localStorage)).toEqual(["lara.tema"]);
+    expect(fetchMock.mock.calls.map(([url]) => String(url))).not.toContain("/adk/run_sse");
+  });
+});

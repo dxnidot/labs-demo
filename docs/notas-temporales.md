@@ -43,7 +43,7 @@ Transversal: usar el `traceId` del contexto, roles desde Keycloak y logs sin dat
 
 ## 3. Notas para después
 
-- **Selector de color deslizable:** hoy es un `input range` y una fila con scroll hechos a mano. Buscar componentes ya probados (selector de color accesible, carrusel con scroll horizontal) para mejorar teclado, lector de pantalla y táctil. Revisar versión, licencia y doc oficial antes de elegir.
+- **Selector de color:** resuelto con `RadioGroup` y `Slider` de Radix (paquete `radix-ui`, MIT), dentro de una fila con scroll nativo. Falta probarlo con lector de pantalla y en un teléfono real.
 - **Íconos por tarjeta:** usar más íconos en general. Al registrar una tarjeta, detectar el emisor y mostrar su ícono. **Ojo con las reglas del repo público:** no van nombres de bancos ni logos reales. En el repo, íconos genéricos con color; los logos reales serían archivos locales ignorados por Git. Detectar el emisor por los primeros dígitos necesita una tabla de rangos: verificar con fuente oficial.
 - **Estados de cuenta:** automatizar su lectura es la base de Finanzas y de Contabilidad. Los reales son sensibles: solo archivos ficticios en el repo.
 - **Situación fiscal:** para saber qué se puede facturar hace falta un registro inicial («perfil fiscal»). Lara organiza y recuerda; las reglas fiscales las valida una persona contadora o la fuente oficial, y cada regla indica de dónde salió.

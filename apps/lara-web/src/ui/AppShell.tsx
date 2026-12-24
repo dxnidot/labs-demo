@@ -34,7 +34,7 @@ import { ChatSessionsProvider } from "./useChatSessions";
 import { useHasRole } from "./useHasRole";
 import { tituloDeRuta, useTituloDocumento } from "./tituloDocumento";
 import { useFocoDevuelto } from "./useFocoDevuelto";
-import { useComandosWidgets } from "./useComandosWidgets";
+import { useComandosChat } from "./useComandosChat";
 import { PreferenciasUiProvider, usePreferenciasUi } from "./usePreferenciasUi";
 import { useBarraMini, useChatSoloAbajo, useVistaEstrecha } from "./useVistaEstrecha";
 
@@ -72,7 +72,7 @@ const claseBotonBarra = `flex size-11 items-center justify-center rounded-pill h
  * @modified Daniel Tovar 2026-12-24 La barra queda con las secciones de la maqueta; Agentes y Estado del lab
  * pasan al menú del nombre (administración) y el botón «Lara» abre el chat.
  * @modified Daniel Tovar 2026-12-24 Panel de chat acoplado, a pantalla completa u oculto.
- * @modified Daniel Tovar 2026-12-24 Órdenes de widgets desde el chat.
+ * @modified Daniel Tovar 2026-12-24 Órdenes de widgets, modo y color desde el chat.
  * @modified Daniel Tovar 2026-11-03 Sidebar de shadcn/ui (grupos Conversación/Finanzas/Agente/Pruebas, siempre
  * visibles, colapsable a iconos). El drawer móvil, la trampa de foco y el riel manual los resuelve ahora el
  * propio componente Sidebar (Sheet de Radix); se borró esa lógica propia.
@@ -244,7 +244,7 @@ function AppShellLayout({ usuario }: AppShellLayoutProps) {
     setBuscando(true);
   }
 
-  const ejecutarComando = useComandosWidgets(puedeVerFinanzas);
+  const ejecutarComando = useComandosChat(puedeVerFinanzas);
   const enChat = pathname === "/chat" || (pathname === "/finanzas/chat" && puedeVerFinanzas);
   const chatDeFinanzas = puedeVerFinanzas && pathname.startsWith("/finanzas/");
   const rutaDelChat = chatDeFinanzas ? "/finanzas/chat" : "/chat";

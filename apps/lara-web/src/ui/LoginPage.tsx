@@ -33,7 +33,8 @@ function textoBoton(redirigiendo: boolean, error: string | null): string {
  * @modified Daniel Tovar 2026-12-24 Rediseño de la maqueta: tarjeta de vidrio, selector de modo y estados
  * normal, redirigiendo y error.
  * @modified Daniel Tovar 2026-12-24 Manrope, foco de 3px y acento de texto de la maqueta.
- * Pendiente: sin la clave "lara.color" (no aprobada), tras recargar o volver de Keycloak se ve Grafito.
+ * El color es el último elegido dentro de la app mientras no se recargue. Pendiente: sin la clave
+ * "lara.color" (no aprobada), tras recargar o volver de Keycloak se ve Grafito.
  */
 export function LoginPage({ comprobando, redirigiendo, error, onLogin }: LoginPageProps) {
   useTituloDocumento("Iniciar sesión · Lara");

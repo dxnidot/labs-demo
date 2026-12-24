@@ -14,3 +14,10 @@ if (typeof Element !== "undefined") {
     Element.prototype.scrollIntoView = () => undefined;
   }
 }
+
+// jsdom no trae ResizeObserver y el deslizador de Radix lo necesita para medir su asa.
+globalThis.ResizeObserver ??= class {
+  observe(): void {}
+  unobserve(): void {}
+  disconnect(): void {}
+};
