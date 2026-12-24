@@ -112,6 +112,14 @@
   --color-warn: light-dark(var(--color-aviso-claro), var(--color-aviso-oscuro));
   --color-danger: light-dark(var(--color-peligro-claro), var(--color-peligro-oscuro));
 
+  /* Hoja de documento y bloque de código: siempre claros u oscuros, como el papel y un editor. */
+  --color-paper: #ffffff;
+  --color-paper-ink: #1c1917;
+  --color-paper-muted: #57534e;
+  --color-paper-line: #e7e5e4;
+  --color-code: #1e1e24;
+  --color-code-ink: #e7e5e4;
+
   --font-sans: "Manrope Variable", ui-sans-serif, system-ui, sans-serif;
   /* Datos técnicos: mono del sistema, como en la maqueta. */
   --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;

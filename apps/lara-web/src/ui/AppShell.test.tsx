@@ -859,3 +859,13 @@ describe("periodo de Finanzas", () => {
   });
 });
 
+describe("documentos y chat", () => {
+  it("sin servicio de documentos la pantalla lo dice y no llama al agente", async () => {
+    const fetchMock = prepararFetch();
+
+    montar("/documentos");
+    expect(await screen.findByText("Los documentos aún no están disponibles.")).toBeTruthy();
+    expect(fetchMock.mock.calls.map(([url]) => String(url))).not.toContain("/adk/run_sse");
+  });
+});
+

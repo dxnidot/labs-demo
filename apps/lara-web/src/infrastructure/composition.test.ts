@@ -31,6 +31,7 @@ describe("composition root", () => {
       "MockInversionesAdapter",
       "MockInterpreteComandosAdapter",
       "MockPagosAMesesAdapter",
+      "MockDocumentosAdapter",
     ]);
   });
 

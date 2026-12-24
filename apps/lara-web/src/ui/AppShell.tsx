@@ -30,6 +30,7 @@ import { FinanzasResumenPage } from "./FinanzasResumenPage";
 import { FinanzasTarjetasPage } from "./FinanzasTarjetasPage";
 import { LoginPage } from "./LoginPage";
 import { CalendarioPage } from "./calendario/CalendarioPage";
+import { DocumentosPage } from "./documentos/DocumentosPage";
 import { SeccionPendientePage } from "./SeccionPendientePage";
 import { ChatSessionsProvider } from "./useChatSessions";
 import { useHasRole } from "./useHasRole";
@@ -75,6 +76,7 @@ const claseBotonBarra = `flex size-11 items-center justify-center rounded-pill h
  * @modified Daniel Tovar 2026-12-24 Panel de chat acoplado, a pantalla completa u oculto.
  * @modified Daniel Tovar 2026-12-24 Órdenes de widgets, modo y color desde el chat.
  * @modified Daniel Tovar 2026-12-24 Pantalla Calendario.
+ * @modified Daniel Tovar 2026-12-24 Pantalla Documentos.
  * @modified Daniel Tovar 2026-11-03 Sidebar de shadcn/ui (grupos Conversación/Finanzas/Agente/Pruebas, siempre
  * visibles, colapsable a iconos). El drawer móvil, la trampa de foco y el riel manual los resuelve ahora el
  * propio componente Sidebar (Sheet de Radix); se borró esa lógica propia.
@@ -196,6 +198,7 @@ function AppShellLayout({ usuario }: AppShellLayoutProps) {
   const botonLara = useRef<HTMLButtonElement | null>(null);
   const enfocarAccesoLara = useRef(false);
   const [recargaFinanzas, setRecargaFinanzas] = useState(0);
+  const [borrador, setBorrador] = useState<{ texto: string }>();
   const focoMenuMovil = useFocoDevuelto(() => botonMenuMovil.current);
 
   useEffect(() => {
@@ -306,6 +309,12 @@ function AppShellLayout({ usuario }: AppShellLayoutProps) {
       enfocarAccesoLara.current = false;
     }
   }, [modoChat]);
+
+  /** Abre el chat con la pregunta empezada; no envía nada por su cuenta. */
+  function preguntarPorDocumento(nombre: string) {
+    setBorrador({ texto: `Sobre el documento «${nombre}»: ` });
+    abrirChat();
+  }
 
   function alternarBarra(oculta: boolean) {
     cambiar({ barraOculta: oculta });
@@ -476,7 +485,8 @@ function AppShellLayout({ usuario }: AppShellLayoutProps) {
                 <Route path="/" element={<Navigate replace to="/chat" />} />
                 <Route path="/inicio" element={<SeccionPendientePage titulo="Inicio" />} />
                 <Route path="/calendario" element={protegido(puedeVerFinanzas, <CalendarioPage />)} />
-                  {["Documentos", "Contabilidad"].map((titulo) => (
+                  <Route path="/documentos" element={protegido(puedeVerFinanzas, <DocumentosPage onPreguntar={preguntarPorDocumento} />)} />
+                  {["Contabilidad"].map((titulo) => (
                   <Route
                     element={protegido(puedeVerFinanzas, <SeccionPendientePage key={titulo} titulo={titulo} />)}
                     key={titulo}
@@ -554,7 +564,7 @@ function AppShellLayout({ usuario }: AppShellLayoutProps) {
               >
                 {montados.orquestador && (
                   <div className="flex min-h-0 flex-1 flex-col" hidden={chatDeFinanzas}>
-                    <ChatPage acoplado={modoChat !== "completo"} onComando={ejecutarComando} usuario={usuario} />
+                    <ChatPage acoplado={modoChat !== "completo"} borrador={borrador} onComando={ejecutarComando} usuario={usuario} />
                   </div>
                 )}
                 {montados.finanzas && (

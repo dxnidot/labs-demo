@@ -38,6 +38,8 @@ interface ChatPageProps {
   acoplado?: boolean;
   /** Atiende órdenes de pantalla; si devuelve texto, el mensaje no va al agente. */
   onComando?: (texto: string) => string | null;
+  /** Texto que otra pantalla deja escrito en el campo, sin enviarlo; cambia de objeto en cada petición. */
+  borrador?: { texto: string };
 }
 
 /**
@@ -63,7 +65,7 @@ interface ChatPageProps {
  * @modified Daniel Tovar 2026-12-24 Las órdenes de widgets se atienden sin llamar al agente.
  * @modified Daniel Tovar 2026-11-19 Composer y mensajes en componentes propios (mensajes memoizados), adjuntar deshabilitado, cancelación del streaming al salir y aviso accesible al terminar.
  */
-export function ChatPage({ usuario, acoplado = false, onComando }: ChatPageProps) {
+export function ChatPage({ usuario, acoplado = false, onComando, borrador }: ChatPageProps) {
   const {
     activeSessionId,
     refreshSessions,
@@ -89,6 +91,12 @@ export function ChatPage({ usuario, acoplado = false, onComando }: ChatPageProps
   const listaMensajesRef = useRef<HTMLDivElement>(null);
   const seguirAlFinal = useRef(true);
   const envioEnCurso = useRef<AbortController | null>(null);
+
+  useEffect(() => {
+    if (borrador) {
+      setTexto(borrador.texto);
+    }
+  }, [borrador]);
 
   useEffect(() => {
     // Al salir del chat se corta el streaming en curso: no se sigue leyendo ni actualizando estado.

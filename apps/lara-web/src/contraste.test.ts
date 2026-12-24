@@ -24,6 +24,9 @@ export function resolverToken(token: string, tema: Tema, colores = paleta()): st
     throw new Error(`Token --color-${token} no definido`);
   }
   const ld = definicion.match(/light-dark\(\s*var\(--color-([\w-]+)\)\s*,\s*var\(--color-([\w-]+)\)\s*\)/);
+  if (definicion.startsWith("#")) {
+    return colores.get(token) ?? definicion;
+  }
   const nombre = ld ? ld[tema === "claro" ? 1 : 2] : definicion.match(/var\(--color-([\w-]+)\)/)?.[1];
   if (!nombre) {
     throw new Error(`No se pudo resolver --color-${token}: ${definicion}`);
@@ -55,6 +58,9 @@ const paresTexto: Array<[string, string]> = [
   ["accent-ink", "accent-hover"],
   ["highlight-ink", "highlight"],
   ["highlight-muted", "highlight"],
+  ["paper-ink", "paper"],
+  ["paper-muted", "paper"],
+  ["code-ink", "code"],
 ];
 /** Controles y estados (WCAG 1.4.11): >= 3:1. chart-5 queda fuera: va con etiqueta y valor en texto. */
 const paresControl: Array<[string, string]> = [

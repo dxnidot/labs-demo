@@ -1,5 +1,6 @@
 import type { AgentePort } from "../application/ports/AgentePort";
 import type { AuthPort } from "../application/ports/AuthPort";
+import type { DocumentosPort } from "../application/ports/DocumentosPort";
 import type { EstadoLabPort } from "../application/ports/EstadoLabPort";
 import type { FinanzasPort } from "../application/ports/FinanzasPort";
 import type { InterpreteComandosPort } from "../application/ports/InterpreteComandosPort";
@@ -15,10 +16,12 @@ import { HttpFinanzasAdapter } from "./adapters/HttpFinanzasAdapter";
 import { HttpMenuAdapter } from "./adapters/HttpMenuAdapter";
 import { HttpModeloAdapter } from "./adapters/HttpModeloAdapter";
 import { keycloakAuthAdapter } from "./adapters/KeycloakAuthAdapter";
+import { SinDocumentosAdapter } from "./adapters/SinDocumentosAdapter";
 import { SinInversionesAdapter } from "./adapters/SinInversionesAdapter";
 import { SinPagosAMesesAdapter } from "./adapters/SinPagosAMesesAdapter";
 import { MockAgenteAdapter } from "./mocks/MockAgenteAdapter";
 import { MockAuthAdapter } from "./mocks/MockAuthAdapter";
+import { MockDocumentosAdapter } from "./mocks/MockDocumentosAdapter";
 import { MockEstadoLabAdapter } from "./mocks/MockEstadoLabAdapter";
 import { MockFinanzasAdapter } from "./mocks/MockFinanzasAdapter";
 import { MockInterpreteComandosAdapter } from "./mocks/MockInterpreteComandosAdapter";
@@ -43,6 +46,7 @@ export interface Adaptadores {
   inversiones: InversionesPort;
   interprete: InterpreteComandosPort;
   pagosAMeses: PagosAMesesPort;
+  documentos: DocumentosPort;
 }
 
 /** Con VITE_USE_MOCKS=true la UI usa datos ficticios sin Keycloak ni backend (ver .env.example). */
@@ -63,6 +67,7 @@ function crearReales(): Adaptadores {
     // MOCK: el agente aún no tiene herramientas para cambiar la pantalla.
     interprete: new MockInterpreteComandosAdapter(),
     pagosAMeses: new SinPagosAMesesAdapter(),
+    documentos: new SinDocumentosAdapter(),
   };
 }
 
@@ -79,6 +84,7 @@ function crearMocks(): Adaptadores {
     inversiones: new MockInversionesAdapter(),
     interprete: new MockInterpreteComandosAdapter(),
     pagosAMeses: new MockPagosAMesesAdapter(),
+    documentos: new MockDocumentosAdapter(),
   };
 }
 
