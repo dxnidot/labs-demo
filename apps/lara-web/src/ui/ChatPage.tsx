@@ -4,7 +4,8 @@ import type { Mensaje } from "../domain/Mensaje";
 import type { Modelo } from "../domain/Modelo";
 import type { Usuario } from "../domain/Usuario";
 import { adaptadores } from "../infrastructure/composition";
-import { agregarOActualizarPaso, agregarOActualizarTexto } from "./chatEventos";
+import { SuperficieDiferida } from "./a2ui/SuperficieDiferida";
+import { agregarOActualizarPaso, agregarOActualizarTexto, agregarSuperficie } from "./chatEventos";
 import { Button } from "./components/Button";
 import { claseFoco } from "./components/foco";
 import { AvisoProveedorModelo } from "./components/AvisoProveedorModelo";
@@ -48,6 +49,7 @@ const sugerencias = [
  * @modified Daniel Tovar 2026-10-10 El estado inicial arranca arriba (antes bajaba el scroll al final y ocultaba el saludo a 320px).
  * @modified Daniel Tovar 2026-10-10 Catálogo de domain/catalogoLab y catálogo de modelos desde el composition root.
  * @modified Daniel Tovar 2026-10-10 Eventos A2A y pasos del flujo determinista como mensajes "evento" (mockup 04).
+ * @modified Daniel Tovar 2026-12-24 Muestra las superficies A2UI dentro de la conversación.
  * @modified Daniel Tovar 2026-11-19 Composer y mensajes en componentes propios (mensajes memoizados), adjuntar deshabilitado, cancelación del streaming al salir y aviso accesible al terminar.
  */
 export function ChatPage({ usuario }: { usuario: Usuario }) {
@@ -173,7 +175,7 @@ export function ChatPage({ usuario }: { usuario: Usuario }) {
     seguirAlFinal.current = true;
     setMensajes((actuales) => [...actuales, { rol: "usuario", texto: mensaje, fecha: new Date() }]);
 
-    let receivedText = false;
+    let recibioRespuesta = false;
     console.info(`[modelo] enviando mensaje con model=${modeloId}`);
     try {
       const sentSessionId = await enviarMensaje(
@@ -202,11 +204,13 @@ export function ChatPage({ usuario }: { usuario: Usuario }) {
             return;
           }
 
+          recibioRespuesta = true;
           if (update.tipo === "superficie") {
+            setEstado("");
+            setMensajes((actuales) => agregarSuperficie(actuales, update.mensajes));
             return;
           }
 
-          receivedText = true;
           setEstado("");
           setMensajes((actuales) => agregarOActualizarTexto(actuales, update));
         },
@@ -215,8 +219,8 @@ export function ChatPage({ usuario }: { usuario: Usuario }) {
         controlador.signal,
       );
       setActiveSessionId(sentSessionId);
-      if (!receivedText) {
-        throw new Error("El agente terminó el flujo sin una respuesta de texto.");
+      if (!recibioRespuesta) {
+        throw new Error("El agente terminó el flujo sin una respuesta.");
       }
       setAnuncio("Lara respondió.");
       await refreshSessions();
@@ -408,6 +412,9 @@ export function ChatPage({ usuario }: { usuario: Usuario }) {
 
         {mensajes.map((mensaje, index) => {
           const clave = `${mensaje.fecha.getTime()}-${index}`;
+          if (mensaje.rol === "superficie") {
+            return <SuperficieDiferida key={clave} mensajes={mensaje.a2ui ?? []} />;
+          }
           return mensaje.rol === "evento" ? (
             <MensajeEvento key={clave} mensaje={mensaje} />
           ) : (

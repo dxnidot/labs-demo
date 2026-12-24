@@ -60,3 +60,12 @@ export function agregarOActualizarTexto(
   }
   return [...mensajes, { rol: "agente", texto: actualizacion.texto, fecha: new Date() }];
 }
+
+/** Coloca una superficie A2UI; si hay un mensaje del agente aún vacío (pendiente), va antes de él. */
+export function agregarSuperficie(mensajes: Mensaje[], a2ui: unknown[]): Mensaje[] {
+  const superficie: Mensaje = { rol: "superficie", texto: "", fecha: new Date(), a2ui };
+  const ultimo = mensajes.at(-1);
+  return ultimo?.rol === "agente" && ultimo.texto.length === 0
+    ? [...mensajes.slice(0, -1), superficie, ultimo]
+    : [...mensajes, superficie];
+}

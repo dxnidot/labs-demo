@@ -2,13 +2,12 @@ import { createComponentImplementation } from "@a2ui/react";
 import { Catalog } from "@a2ui/web_core";
 import { CommonSchemas } from "@a2ui/web_core/v1_0";
 import { z } from "zod";
+import { idCatalogoLara } from "../../domain/A2ui";
 import { EstadoVacio } from "../components/EstadoVacio";
 import { Button } from "../components/Button";
 import { Card } from "../components/Card";
 import { PuntoEstado } from "../components/PuntoEstado";
 import { formatearCelda, leerFilas, leerPuntos } from "./datos";
-
-export const idCatalogoLara = "lara:catalogo/v1";
 
 const Tarjeta = createComponentImplementation(
   { name: "Card", schema: z.object({ child: CommonSchemas.Child }).strict() },

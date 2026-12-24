@@ -13,6 +13,8 @@ import type { ActualizacionStreaming } from "../application/ports/AgentePort";
 import type { FinanzasPort } from "../application/ports/FinanzasPort";
 import type { MovimientoImportacion, PreviewImportacion } from "../domain/ImportacionFinanciera";
 import type { Mensaje } from "../domain/Mensaje";
+import { SuperficieDiferida } from "./a2ui/SuperficieDiferida";
+import { agregarOActualizarTexto, agregarSuperficie } from "./chatEventos";
 import { modeloOrquestador } from "../domain/catalogoLab";
 import { AvisoProveedorModelo } from "./components/AvisoProveedorModelo";
 import { Button } from "./components/Button";
@@ -76,6 +78,7 @@ const componentesMarkdown: Components = {
  * El archivo viaja únicamente al puerto de Finanzas; el agente recibe solo texto.
  * @author Daniel
  * @since 2026-09-30
+ * @modified Daniel Tovar 2026-12-24 Muestra las superficies A2UI y comparte la lógica de texto del chat.
  * @modified Daniel Tovar 2026-09-30 Panel lateral plegable con composer y adjuntar archivo.
  * @modified Daniel Tovar 2026-09-30 Drawer modal bajo 980px con fondo, Escape y foco atrapado.
  * @modified Daniel Tovar 2026-09-30 Sobre PageLayout: cabecera y composer fijos, hilo como único scroll.
@@ -188,7 +191,7 @@ export function FinanzasChatPanel({
       { rol: "agente", texto: "", fecha: new Date() },
     ]);
 
-    let recibioTexto = false;
+    let recibioRespuesta = false;
     try {
       const sessionId = await enviarMensaje(
         mensaje,
@@ -198,25 +201,17 @@ export function FinanzasChatPanel({
             setEstadoChat(`Consultando ${update.nombre}…`);
             return;
           }
-          if (update.tipo === "a2a" || update.tipo === "paso" || update.tipo === "superficie") {
-            // El asistente de Finanzas no delega a otros agentes: estos eventos no deberían llegar aquí.
+          if (update.tipo === "a2a" || update.tipo === "paso") {
+            // El asistente de Finanzas no muestra la delegación entre agentes.
             return;
           }
 
-          recibioTexto = true;
+          recibioRespuesta = true;
           setEstadoChat("");
           setMensajes((actuales) =>
-            actuales.map((item, index) =>
-              index === actuales.length - 1 && item.rol === "agente"
-                ? {
-                    ...item,
-                    texto:
-                      update.operacion === "agregar"
-                        ? item.texto + update.texto
-                        : update.texto,
-                  }
-                : item,
-            ),
+            update.tipo === "superficie"
+              ? agregarSuperficie(actuales, update.mensajes)
+              : agregarOActualizarTexto(actuales, update),
           );
         },
         modeloOrquestador,
@@ -224,8 +219,8 @@ export function FinanzasChatPanel({
       );
       sesionCargada.current = sessionId;
       setFinanzasSessionId(sessionId);
-      if (!recibioTexto) {
-        throw new Error("El agente terminó el flujo sin una respuesta de texto.");
+      if (!recibioRespuesta) {
+        throw new Error("El agente terminó el flujo sin una respuesta.");
       }
       await refreshSessions();
     } catch (reason: unknown) {
@@ -452,7 +447,12 @@ export function FinanzasChatPanel({
               </p>
             )}
             {mensajes.map((mensaje, index) =>
-              mensaje.rol === "usuario" ? (
+              mensaje.rol === "superficie" ? (
+                <SuperficieDiferida
+                  key={`${mensaje.fecha.getTime()}-${index}`}
+                  mensajes={mensaje.a2ui ?? []}
+                />
+              ) : mensaje.rol === "usuario" ? (
                 <article
                   className="max-w-11/12 self-end whitespace-pre-wrap rounded-card bg-surface-active px-3.5 py-2.5 text-sm leading-normal"
                   key={`${mensaje.fecha.getTime()}-${index}`}

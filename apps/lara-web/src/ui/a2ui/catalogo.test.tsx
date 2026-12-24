@@ -3,7 +3,7 @@ import { A2uiSurface } from "@a2ui/react";
 import type { ActionPayload } from "@a2ui/web_core";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { idCatalogoLara } from "./catalogo";
+import { idCatalogoLara } from "../../domain/A2ui";
 import { crearProcesadorA2ui } from "./procesador";
 
 afterEach(() => {
