@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import logging
 import os
+import re
 from pathlib import Path
 from typing import Protocol
 
@@ -16,6 +17,7 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse, Response
 from google.adk.cli.fast_api import get_fast_api_app
 from starlette.middleware.base import RequestResponseEndpoint
+from starlette.types import ASGIApp, Receive, Scope, Send
 
 load_dotenv(Path(__file__).resolve().with_name(".env"))
 
@@ -42,6 +44,9 @@ from .model_router import (
 _LOGGER = logging.getLogger(__name__)
 _MODELS_PATH = "/api/llm/available-models"
 _MAX_SESSION_ID_LENGTH = 256
+_USER_PATH = re.compile(r"^/apps/[^/]+/users/([^/]*)")
+_RUN_PATHS = frozenset({"/run", "/run_sse"})
+_WEBSOCKET_POLICY_VIOLATION = 1008
 
 
 class TokenVerifierPort(Protocol):
@@ -71,6 +76,37 @@ def _allowed_origins() -> list[str] | None:
     if not raw:
         return None
     return [origin.strip() for origin in raw.split(",") if origin.strip()]
+
+
+async def _requested_user_ids(request: Request) -> list[object]:
+    """Usuarios a cuyo nombre actua la solicitud, en la ruta o en el cuerpo de una ejecucion."""
+    path = request.scope["path"]
+    match = _USER_PATH.match(path)
+    if match:
+        return [match.group(1)]
+    if path not in _RUN_PATHS:
+        return []
+    try:
+        body = await request.json()
+    except ValueError:
+        return []  # ADK rechaza el cuerpo que no es JSON.
+    if not isinstance(body, dict):
+        return []
+    # ADK acepta las dos formas del nombre del campo.
+    return [body[key] for key in ("userId", "user_id") if key in body]
+
+
+class _RejectWebSockets:
+    """Lara no usa websockets: la API solo atiende HTTP."""
+
+    def __init__(self, app: ASGIApp) -> None:
+        self._app = app
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] == "websocket":
+            await send({"type": "websocket.close", "code": _WEBSOCKET_POLICY_VIOLATION})
+            return
+        await self._app(scope, receive, send)
 
 
 def create_app(verifier: TokenVerifierPort | None = None) -> FastAPI:
@@ -119,6 +155,15 @@ def create_app(verifier: TokenVerifierPort | None = None) -> FastAPI:
                 headers=_cors_headers(request),
             )
 
+        requested_users = await _requested_user_ids(request)
+        if any(user != principal.subject for user in requested_users):
+            _LOGGER.warning("Solicitud rechazada: el usuario pedido no es el del token.")
+            return JSONResponse(
+                {"detail": "No tienes acceso a ese recurso."},
+                status_code=403,
+                headers=_cors_headers(request),
+            )
+
         requested_model = request.headers.get("X-LLM-Model")
         if requested_model is not None:
             requested_model = requested_model.strip()
@@ -160,6 +205,8 @@ def create_app(verifier: TokenVerifierPort | None = None) -> FastAPI:
             return await call_next(request)
         finally:
             reset_model_context(context_token)
+
+    application.add_middleware(_RejectWebSockets)
 
     @application.get(_MODELS_PATH)
     async def listar_modelos_disponibles(request: Request) -> list[dict[str, str]]:
