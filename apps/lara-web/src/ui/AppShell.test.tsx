@@ -694,6 +694,19 @@ describe("panel de chat", () => {
     expect(screen.getByRole("separator", { name: "Ajustar ancho del chat" })).toBeTruthy();
   });
 
+  it("un toque en el título abre el menú para moverlo, sin arrastrar", async () => {
+    prepararFetch();
+
+    montar("/calendario");
+    const titulo = await screen.findByRole("button", { name: /^Mover el chat/ });
+    expect(screen.queryByRole("button", { name: "Mover abajo" })).toBeNull();
+    fireEvent.click(titulo);
+    fireEvent.click(screen.getByRole("button", { name: "Mover abajo" }));
+
+    expect(screen.getByRole("separator", { name: "Ajustar alto del chat" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Mover abajo" })).toBeNull();
+  });
+
   it.each([
     ["(width < 62.5rem)", "abajo"],
     ["(width < 47.5rem)", "oculto"],

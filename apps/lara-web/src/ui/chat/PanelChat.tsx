@@ -1,5 +1,6 @@
-import type { KeyboardEvent, ReactNode, Ref } from "react";
-import { Maximize2, Minimize2, Minus } from "lucide-react";
+import { useState, type KeyboardEvent, type ReactNode, type Ref } from "react";
+import { Maximize2, Minimize2, Minus, PanelBottom, PanelRight } from "lucide-react";
+import { Popover } from "radix-ui";
 import type { PosicionChat, PreferenciasChat } from "../../domain/PreferenciasUi";
 import { claseFoco } from "../components/foco";
 import { LaraLogo } from "../components/LaraLogo";
@@ -23,6 +24,11 @@ interface PanelChatProps {
 
 const claseVentana = `flex size-11 items-center justify-center rounded-pill text-text-2 hover:bg-surface-hover ${claseFoco}`;
 
+const destinosMenu = [
+  { posicion: "derecha", nombre: "Mover a la derecha", Icono: PanelRight },
+  { posicion: "abajo", nombre: "Mover abajo", Icono: PanelBottom },
+] as const;
+
 const clasesModo: Record<ModoChat, string> = {
   completo: "m-3 min-h-0 flex-1 max-shell:m-0 max-shell:rounded-none max-shell:border-0",
   derecha: "my-3 mr-3 min-h-0 min-w-0",
@@ -41,12 +47,84 @@ function Zonas({ activa }: { activa: PosicionChat | null }) {
   );
 }
 
+interface TituloMovibleProps {
+  posicion: ModoChat;
+  tituloRef?: Ref<HTMLButtonElement>;
+  arrastre: ReturnType<typeof useArrastrePanel>;
+  onMover: (posicion: PosicionChat) => void;
+}
+
+/** Título que mueve el panel: arrastrando, con las flechas o, con un solo toque, desde su menú. */
+function TituloMovible({ posicion, tituloRef, arrastre, onMover }: TituloMovibleProps) {
+  const [abierto, setAbierto] = useState(false);
+
+  function moverConFlechas(evento: KeyboardEvent) {
+    const destinos: Record<string, PosicionChat> = { ArrowRight: "derecha", ArrowDown: "abajo" };
+    const destino = destinos[evento.key];
+    if (destino) {
+      evento.preventDefault();
+      onMover(destino);
+    }
+  }
+
+  return (
+    <Popover.Root onOpenChange={setAbierto} open={abierto}>
+      <Popover.Anchor asChild>
+        <button
+          {...arrastre.propiedades}
+          aria-expanded={abierto}
+          aria-haspopup="dialog"
+          aria-label="Mover el chat: tócalo para elegir, arrástralo o usa las flechas derecha y abajo"
+          className={`flex min-h-11 cursor-grab touch-none select-none items-center gap-2 rounded-pill px-2 text-heading font-extrabold active:cursor-grabbing ${claseFoco}`}
+          onClick={() => {
+            if (!arrastre.huboArrastre()) {
+              setAbierto((actual) => !actual);
+            }
+          }}
+          onKeyDown={moverConFlechas}
+          ref={tituloRef}
+          type="button"
+        >
+          <LaraLogo tamano={20} />
+          Lara
+        </button>
+      </Popover.Anchor>
+      <Popover.Portal>
+        <Popover.Content
+          align="start"
+          aria-label="Mover el chat"
+          className="z-50 flex w-56 flex-col gap-0.5 rounded-card border border-border bg-surface p-1.5 text-text shadow-pop"
+          collisionPadding={8}
+          sideOffset={4}
+        >
+          {destinosMenu.map(({ posicion: destino, nombre, Icono }) => (
+            <button
+              aria-current={posicion === destino ? "true" : undefined}
+              className={`flex min-h-11 items-center gap-2.5 rounded-inner px-2.5 text-left text-sm hover:bg-surface-hover aria-[current=true]:font-bold ${claseFoco}`}
+              key={destino}
+              onClick={() => {
+                onMover(destino);
+                setAbierto(false);
+              }}
+              type="button"
+            >
+              <Icono aria-hidden="true" className="size-4" strokeWidth={1.9} />
+              {nombre}
+            </button>
+          ))}
+        </Popover.Content>
+      </Popover.Portal>
+    </Popover.Root>
+  );
+}
+
 /**
  * Panel de chat de la maqueta: a la derecha, abajo o a pantalla completa. Se mueve desde el título
- * (arrastrando o con las flechas) y se redimensiona por el borde. Oculto sigue montado, para no cortar
+ * (tocando el título, arrastrando o con las flechas) y se redimensiona por el borde. Oculto sigue montado, para no cortar
  * una respuesta en curso.
  * @author Daniel Tovar
  * @since 2026-12-24
+ * @modified Daniel Tovar 2026-12-24 Alternativa de un solo toque para moverlo: menú en el título.
  */
 export function PanelChat({
   modo,
@@ -63,15 +141,6 @@ export function PanelChat({
   const puedeMoverse = acoplado && movible;
   const arrastre = useArrastrePanel((posicion) => onCambiar({ posicion }));
   const completo = modo === "completo";
-
-  function moverConFlechas(evento: KeyboardEvent) {
-    const destinos: Record<string, PosicionChat> = { ArrowRight: "derecha", ArrowDown: "abajo" };
-    const posicion = destinos[evento.key];
-    if (posicion) {
-      evento.preventDefault();
-      onCambiar({ posicion });
-    }
-  }
 
   return (
     <section
@@ -95,17 +164,12 @@ export function PanelChat({
       )}
       <header className="flex shrink-0 items-center gap-2 px-2 pt-1">
         {puedeMoverse ? (
-          <button
-            {...arrastre.propiedades}
-            aria-label="Mover el chat: arrástralo o usa las flechas derecha y abajo"
-            className={`flex min-h-11 cursor-grab touch-none select-none items-center gap-2 rounded-pill px-2 text-heading font-extrabold active:cursor-grabbing ${claseFoco}`}
-            onKeyDown={moverConFlechas}
-            ref={tituloRef}
-            type="button"
-          >
-            <LaraLogo tamano={20} />
-            Lara
-          </button>
+          <TituloMovible
+            arrastre={arrastre}
+            onMover={(posicion) => onCambiar({ posicion })}
+            posicion={modo}
+            tituloRef={tituloRef}
+          />
         ) : (
           <p className="m-0 flex min-h-11 items-center gap-2 px-2 text-heading font-extrabold">
             <LaraLogo tamano={20} />
