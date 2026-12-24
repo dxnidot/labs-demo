@@ -200,7 +200,8 @@ describe("navegación como drawer bajo 980px", () => {
 
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(abrir.getAttribute("aria-expanded")).toBe("false");
-    expect(document.activeElement).toBe(abrir);
+    // FocusScope de Radix restaura el foco en un setTimeout(0).
+    await waitFor(() => expect(document.activeElement).toBe(abrir));
   });
 
   it("el clic en el fondo lo cierra y devuelve el foco", async () => {
@@ -218,10 +219,7 @@ describe("navegación como drawer bajo 980px", () => {
     fireEvent.click(overlay);
 
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
-    // shortcut: no se verifica que el foco vuelva exactamente a "abrir" (el restore de Radix usa un
-    // setTimeout(0) con timing que no logré hacer determinista aquí); si se nota el foco perdido al
-    // cerrar con click afuera en el navegador real, revisar FocusScope/onUnmountAutoFocus.
-    expect(screen.queryByRole("dialog")).toBeNull();
+    await waitFor(() => expect(document.activeElement).toBe(abrir));
   });
 
   it("Cerrar navegación lo cierra", async () => {

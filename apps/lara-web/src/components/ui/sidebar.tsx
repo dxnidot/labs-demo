@@ -148,6 +148,7 @@ function SidebarProvider({
   )
 }
 
+/** @modified Daniel Tovar 2026-12-24 El drawer móvil devuelve el foco a quien lo abrió. */
 function Sidebar({
   side = "left",
   variant = "sidebar",
@@ -162,6 +163,8 @@ function Sidebar({
   collapsible?: "offcanvas" | "icon" | "none"
 }) {
   const { isMobile, state, openMobile, setOpenMobile } = useSidebar()
+  // El Sheet se abre sin Dialog.Trigger: Radix no sabe a quién devolver el foco.
+  const openerRef = React.useRef<Element | null>(null)
 
   if (collapsible === "none") {
     return (
@@ -194,6 +197,15 @@ function Sidebar({
             } as React.CSSProperties
           }
           side={side}
+          onOpenAutoFocus={() => {
+            openerRef.current = document.activeElement
+          }}
+          onCloseAutoFocus={(event) => {
+            event.preventDefault()
+            if (openerRef.current instanceof HTMLElement) {
+              openerRef.current.focus()
+            }
+          }}
         >
           <SheetHeader className="sr-only">
             <SheetTitle>Navegación</SheetTitle>
@@ -267,6 +279,8 @@ function SidebarTrigger({
       className={cn(className)}
       onClick={(event) => {
         onClick?.(event)
+        // Safari no enfoca los botones al hacer clic y el drawer necesita saber cuál lo abrió.
+        event.currentTarget.focus()
         toggleSidebar()
       }}
       {...props}
