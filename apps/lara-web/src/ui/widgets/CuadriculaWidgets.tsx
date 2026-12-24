@@ -27,6 +27,12 @@ const anchos: Record<IdWidget, string> = {
   "cal-mes": "wide:col-span-6",
   "cal-proximos": "wide:col-span-3",
   "cal-meses": "wide:col-span-3",
+  "ini-patrimonio": "wide:col-span-3",
+  "ini-presupuesto": "wide:col-span-3",
+  "ini-tarjetas": "wide:col-span-3",
+  "ini-calendario": "wide:col-span-3",
+  "ini-categorias": "wide:col-span-3",
+  "ini-acciones": "wide:col-span-3",
 };
 
 /**

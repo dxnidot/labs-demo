@@ -28,6 +28,7 @@ import { FinanzasIngresosPage } from "./FinanzasIngresosPage";
 import { FinanzasInversionesPage } from "./FinanzasInversionesPage";
 import { FinanzasResumenPage } from "./FinanzasResumenPage";
 import { FinanzasTarjetasPage } from "./FinanzasTarjetasPage";
+import { InicioPage } from "./inicio/InicioPage";
 import { LoginPage } from "./LoginPage";
 import { CalendarioPage } from "./calendario/CalendarioPage";
 import { DocumentosPage } from "./documentos/DocumentosPage";
@@ -77,6 +78,7 @@ const claseBotonBarra = `flex size-11 items-center justify-center rounded-pill h
  * @modified Daniel Tovar 2026-12-24 Órdenes de widgets, modo y color desde el chat.
  * @modified Daniel Tovar 2026-12-24 Pantalla Calendario.
  * @modified Daniel Tovar 2026-12-24 Pantalla Documentos.
+ * @modified Daniel Tovar 2026-12-24 Pantalla Inicio, que pasa a ser la de entrada.
  * @modified Daniel Tovar 2026-11-03 Sidebar de shadcn/ui (grupos Conversación/Finanzas/Agente/Pruebas, siempre
  * visibles, colapsable a iconos). El drawer móvil, la trampa de foco y el riel manual los resuelve ahora el
  * propio componente Sidebar (Sheet de Radix); se borró esa lógica propia.
@@ -482,8 +484,11 @@ function AppShellLayout({ usuario }: AppShellLayoutProps) {
                 )}
             <Suspense fallback={<CargandoVista />}>
               <Routes>
-                <Route path="/" element={<Navigate replace to="/chat" />} />
-                <Route path="/inicio" element={<SeccionPendientePage titulo="Inicio" />} />
+                <Route path="/" element={<Navigate replace to="/inicio" />} />
+                <Route
+                    path="/inicio"
+                    element={<InicioPage nombre={usuario.nombre ?? usuario.username} puedeVerFinanzas={puedeVerFinanzas} />}
+                  />
                 <Route path="/calendario" element={protegido(puedeVerFinanzas, <CalendarioPage />)} />
                   <Route path="/documentos" element={protegido(puedeVerFinanzas, <DocumentosPage onPreguntar={preguntarPorDocumento} />)} />
                   {["Contabilidad"].map((titulo) => (
@@ -549,7 +554,7 @@ function AppShellLayout({ usuario }: AppShellLayoutProps) {
                   path="/finanzas/*"
                   element={protegido(puedeVerFinanzas, <Navigate replace to="/finanzas/resumen" />)}
                 />
-                <Route path="*" element={<Navigate replace to="/chat" />} />
+                <Route path="*" element={<Navigate replace to="/inicio" />} />
               </Routes>
             </Suspense>
               </div>

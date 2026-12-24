@@ -265,12 +265,12 @@ describe("aviso de ADR-0007 junto al campo del chat", () => {
 });
 
 describe("sidebar y rutas", () => {
-  it.each(["/", "/ruta-desconocida"])("redirige %s a /chat", async (ruta) => {
+  it.each(["/", "/ruta-desconocida"])("redirige %s a /inicio", async (ruta) => {
     prepararFetch();
 
     montar(ruta);
 
-    expect(await screen.findByRole("heading", { name: /Hola, ana/ })).toBeTruthy();
+    expect(await screen.findByRole("heading", { name: "Hola, ana", level: 1 })).toBeTruthy();
   });
 
   it.each(pestanasFinanzas)("Finanzas: $ruta marca su pestaña y la sección de la barra", async (vista) => {

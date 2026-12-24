@@ -11,6 +11,12 @@ export const nombresWidgets = {
   "cal-mes": "Calendario del mes",
   "cal-proximos": "Próximos",
   "cal-meses": "Pagos a meses",
+  "ini-patrimonio": "Patrimonio disponible",
+  "ini-presupuesto": "Presupuesto mensual",
+  "ini-tarjetas": "Tus tarjetas",
+  "ini-calendario": "Calendario de la semana",
+  "ini-categorias": "Gasto del mes",
+  "ini-acciones": "Acciones rápidas",
 } as const;
 
 export type IdWidget = keyof typeof nombresWidgets;
@@ -28,6 +34,14 @@ export const catalogoFinanzas: IdWidget[] = [
   "total",
 ];
 export const catalogoCalendario: IdWidget[] = ["cal-mes", "cal-proximos", "cal-meses"];
+export const catalogoInicio: IdWidget[] = [
+  "ini-patrimonio",
+  "ini-presupuesto",
+  "ini-tarjetas",
+  "ini-calendario",
+  "ini-categorias",
+  "ini-acciones",
+];
 
 /** Widgets visibles en Finanzas al empezar; los de inversiones se agregan a mano o pidiéndoselos a Lara. */
 export const widgetsPorDefecto: IdWidget[] = [

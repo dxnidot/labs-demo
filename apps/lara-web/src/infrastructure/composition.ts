@@ -3,6 +3,7 @@ import type { AuthPort } from "../application/ports/AuthPort";
 import type { DocumentosPort } from "../application/ports/DocumentosPort";
 import type { EstadoLabPort } from "../application/ports/EstadoLabPort";
 import type { FinanzasPort } from "../application/ports/FinanzasPort";
+import type { IndicadoresPort } from "../application/ports/IndicadoresPort";
 import type { InterpreteComandosPort } from "../application/ports/InterpreteComandosPort";
 import type { InversionesPort } from "../application/ports/InversionesPort";
 import type { MenuPort } from "../application/ports/MenuPort";
@@ -17,6 +18,7 @@ import { HttpMenuAdapter } from "./adapters/HttpMenuAdapter";
 import { HttpModeloAdapter } from "./adapters/HttpModeloAdapter";
 import { keycloakAuthAdapter } from "./adapters/KeycloakAuthAdapter";
 import { SinDocumentosAdapter } from "./adapters/SinDocumentosAdapter";
+import { SinIndicadoresAdapter } from "./adapters/SinIndicadoresAdapter";
 import { SinInversionesAdapter } from "./adapters/SinInversionesAdapter";
 import { SinPagosAMesesAdapter } from "./adapters/SinPagosAMesesAdapter";
 import { MockAgenteAdapter } from "./mocks/MockAgenteAdapter";
@@ -24,6 +26,7 @@ import { MockAuthAdapter } from "./mocks/MockAuthAdapter";
 import { MockDocumentosAdapter } from "./mocks/MockDocumentosAdapter";
 import { MockEstadoLabAdapter } from "./mocks/MockEstadoLabAdapter";
 import { MockFinanzasAdapter } from "./mocks/MockFinanzasAdapter";
+import { MockIndicadoresAdapter } from "./mocks/MockIndicadoresAdapter";
 import { MockInterpreteComandosAdapter } from "./mocks/MockInterpreteComandosAdapter";
 import { MockInversionesAdapter } from "./mocks/MockInversionesAdapter";
 import { MockMenuAdapter } from "./mocks/MockMenuAdapter";
@@ -47,6 +50,7 @@ export interface Adaptadores {
   interprete: InterpreteComandosPort;
   pagosAMeses: PagosAMesesPort;
   documentos: DocumentosPort;
+  indicadores: IndicadoresPort;
 }
 
 /** Con VITE_USE_MOCKS=true la UI usa datos ficticios sin Keycloak ni backend (ver .env.example). */
@@ -68,6 +72,7 @@ function crearReales(): Adaptadores {
     interprete: new MockInterpreteComandosAdapter(),
     pagosAMeses: new SinPagosAMesesAdapter(),
     documentos: new SinDocumentosAdapter(),
+    indicadores: new SinIndicadoresAdapter(),
   };
 }
 
@@ -85,6 +90,7 @@ function crearMocks(): Adaptadores {
     interprete: new MockInterpreteComandosAdapter(),
     pagosAMeses: new MockPagosAMesesAdapter(),
     documentos: new MockDocumentosAdapter(),
+    indicadores: new MockIndicadoresAdapter(),
   };
 }
 
