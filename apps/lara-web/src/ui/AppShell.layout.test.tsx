@@ -2,7 +2,9 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MemoryRouter } from "react-router";
+import { preferenciasUiPorDefecto } from "../domain/PreferenciasUi";
 import type { Usuario } from "../domain/Usuario";
+import { adaptadores } from "../infrastructure/composition";
 import { AppShell } from "./AppShell";
 
 const usuario: Usuario = {
@@ -34,8 +36,9 @@ beforeEach(() => {
   );
 });
 
-afterEach(() => {
+afterEach(async () => {
   cleanup();
+  await adaptadores.preferenciasUi.guardar(preferenciasUiPorDefecto);
   vi.unstubAllGlobals();
   vi.clearAllMocks();
 });
@@ -142,28 +145,26 @@ describe("landmarks de la barra lateral", () => {
   });
 });
 
-describe("contraer barra lateral", () => {
-  it("usa aria-expanded en ambos botones y pasa el foco al contrario", async () => {
+describe("ocultar barra lateral", () => {
+  it("pasa el foco al botón contrario sin asomar la barra", async () => {
     montar("/estado");
 
-    const contraer = await screen.findByRole("button", { name: "Contraer barra lateral" });
-    expect(contraer.getAttribute("aria-expanded")).toBe("true");
-    contraer.focus();
-    fireEvent.click(contraer);
+    const ocultar = await screen.findByRole("button", { name: "Ocultar barra lateral" });
+    ocultar.focus();
+    fireEvent.click(ocultar);
 
     const mostrar = screen.getByRole("button", { name: "Mostrar barra lateral" });
     expect(mostrar.getAttribute("aria-expanded")).toBe("false");
     expect(document.activeElement).toBe(mostrar);
+    expect(screen.queryByRole("complementary", { name: "Barra lateral" })).toBeNull();
 
     fireEvent.click(mostrar);
 
-    const contraerDeNuevo = screen.getByRole("button", { name: "Contraer barra lateral" });
-    expect(contraerDeNuevo.getAttribute("aria-expanded")).toBe("true");
-    expect(document.activeElement).toBe(contraerDeNuevo);
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Ocultar barra lateral" }));
   });
 });
 
-describe("navegación como drawer bajo 980px", () => {
+describe("navegación como drawer bajo 760px", () => {
   it("muestra el botón ☰ y mantiene la barra cerrada", async () => {
     simularVistaEstrecha();
     montar("/estado");
@@ -172,7 +173,7 @@ describe("navegación como drawer bajo 980px", () => {
     expect(abrir.getAttribute("aria-expanded")).toBe("false");
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(screen.queryByRole("link", { name: "Agentes" })).toBeNull();
-    expect(screen.queryByRole("button", { name: "Contraer barra lateral" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Ocultar barra lateral" })).toBeNull();
   });
 
   it("abre como diálogo modal con el foco dentro", async () => {

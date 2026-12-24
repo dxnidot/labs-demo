@@ -85,10 +85,16 @@ export class KeycloakAuthAdapter implements AuthPort {
     return {
       id,
       username,
+      nombre: textoOpcional(keycloak.tokenParsed?.name),
+      correo: textoOpcional(keycloak.tokenParsed?.email),
       roles: [...new Set([...realmRoles, ...clientRoles])],
       kcMenuRoles: [...new Set(kcMenuRoles)],
     };
   }
+}
+
+function textoOpcional(valor: unknown): string | undefined {
+  return typeof valor === "string" && valor ? valor : undefined;
 }
 
 export const keycloakAuthAdapter = new KeycloakAuthAdapter();

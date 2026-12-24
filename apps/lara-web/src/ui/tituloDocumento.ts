@@ -1,7 +1,11 @@
 import { useEffect } from "react";
 
 const titulosPorRuta: Record<string, string> = {
+  "/inicio": "Inicio",
   "/chat": "Chat",
+  "/calendario": "Calendario",
+  "/documentos": "Documentos",
+  "/contabilidad": "Contabilidad",
   "/estado": "Estado del lab",
   "/agentes": "Agentes",
   "/finanzas/resumen": "Finanzas · Resumen",

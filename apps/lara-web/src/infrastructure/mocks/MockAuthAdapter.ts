@@ -11,6 +11,8 @@ export class MockAuthAdapter implements AuthPort {
   private readonly usuario: Usuario = {
     id: "usuario-mock",
     username: "demo",
+    nombre: "Ana Demo",
+    correo: "demo@ejemplo.com",
     roles: ["ver_agentes", "ver_identidad", "ver-finanzas", "llm_basic"],
     kcMenuRoles: ["ver-menu"],
   };

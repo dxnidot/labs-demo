@@ -20,7 +20,7 @@ export function SelectorModo({ tema, onCambiar }: SelectorModoProps) {
       {opciones.map((opcion) => (
         <button
           aria-pressed={tema === opcion.id}
-          className={`min-h-11 rounded-pill px-3.5 text-compact font-semibold text-text-2 transition-colors hover:bg-surface-hover aria-pressed:bg-accent aria-pressed:text-accent-ink ${claseFoco}`}
+          className={`min-h-11 flex-1 rounded-pill px-3 text-compact font-semibold text-text-2 transition-colors hover:bg-surface-hover aria-pressed:bg-accent aria-pressed:text-accent-ink ${claseFoco}`}
           key={opcion.id}
           onClick={() => onCambiar(opcion.id)}
           type="button"

@@ -1,8 +1,9 @@
-import { CircleHelp, Send, Sparkles } from "lucide-react";
+import { CircleHelp, Send } from "lucide-react";
 import { usarMocks } from "../infrastructure/composition";
 import { useApariencia } from "./apariencia/useApariencia";
 import { claseFoco } from "./components/foco";
 import { IndicadorMock } from "./components/IndicadorMock";
+import { LaraLogo } from "./components/LaraLogo";
 import { SelectorModo } from "./components/SelectorModo";
 import { useTituloDocumento } from "./tituloDocumento";
 
@@ -32,6 +33,7 @@ function textoBoton(redirigiendo: boolean, error: string | null): string {
  * @modified Daniel Tovar 2026-12-24 Rediseño de la maqueta: tarjeta de vidrio, selector de modo y estados
  * normal, redirigiendo y error.
  * @modified Daniel Tovar 2026-12-24 Manrope, foco de 3px y acento de texto de la maqueta.
+ * Pendiente: sin la clave "lara.color" (no aprobada), tras recargar o volver de Keycloak se ve Grafito.
  */
 export function LoginPage({ comprobando, redirigiendo, error, onLogin }: LoginPageProps) {
   useTituloDocumento("Iniciar sesión · Lara");
@@ -47,7 +49,7 @@ export function LoginPage({ comprobando, redirigiendo, error, onLogin }: LoginPa
           className="my-auto flex w-full max-w-100 flex-col gap-3.5 rounded-card border border-border bg-glass px-6 py-8 text-center shadow-card sm:px-8"
         >
           <span className="mx-auto flex size-13.5 items-center justify-center rounded-card bg-accent text-accent-ink">
-            <Sparkles aria-hidden="true" className="size-6.5" />
+            <LaraLogo className="" tamano={26} />
           </span>
           <div className="flex flex-col gap-1">
             <h1 className="m-0 text-login font-extrabold" id="titulo-login">

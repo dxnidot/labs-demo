@@ -5,6 +5,5 @@
     :root { color: #1f2937; }
     @media (prefers-color-scheme: dark) { :root { color: #e5e7eb; } }
   </style>
-  <circle cx="14" cy="14" r="12" stroke="currentColor" stroke-width="2" />
-  <path d="M10 8v12h9" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M14 2l3 9 9 3-9 3-3 9-3-9-9-3 9-3z" fill="currentColor" />
 </svg>

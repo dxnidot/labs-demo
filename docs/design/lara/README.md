@@ -59,11 +59,11 @@ La fuente de verdad son los tokens de `apps/lara-web/src/index.css`. Esta guía 
 - Datos técnicos (••••, puertos, ids, tokens): siempre la fuente monoespaciada del sistema.
 - Fechas, montos y porcentajes: fuente de la interfaz con cifras tabulares (utilidad `num`).
 - Fuentes servidas desde el repo con Fontsource; sin Google Fonts en ejecución.
-- Tamaños: usar la escala de tokens `text-label`, `text-compact`, `text-body`, `text-heading`, `text-brand`, `text-stat`, `text-title`, `text-hero`, `text-display`. Cortes: `shell:` 980px y `wide:` 1180px.
+- Tamaños: usar la escala de tokens `text-label`, `text-compact`, `text-body`, `text-heading`, `text-brand`, `text-stat`, `text-title`, `text-hero`, `text-display`. Cortes: `shell:` 760px y `wide:` 1180px; por debajo de 900px la barra queda en solo íconos.
 
 ### Medidas
 
-Las medidas exactas están en el CSS de la maqueta. Reglas generales: área táctil mínima de 44px en la navegación; por debajo de 980px la barra izquierda se oculta y las cuadrículas pasan a una columna; barras de desplazamiento ocultas sin quitar el desplazamiento.
+Las medidas exactas están en el CSS de la maqueta. Reglas generales: área táctil mínima de 44px en la navegación; por debajo de 900px la barra izquierda (196px) queda en 68px con solo íconos; por debajo de 760px pasa a menú desplegable y las cuadrículas van a una columna; barras de desplazamiento ocultas sin quitar el desplazamiento.
 
 ## Reglas para implementar
 

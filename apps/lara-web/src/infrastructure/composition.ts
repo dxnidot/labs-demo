@@ -4,6 +4,7 @@ import type { EstadoLabPort } from "../application/ports/EstadoLabPort";
 import type { FinanzasPort } from "../application/ports/FinanzasPort";
 import type { MenuPort } from "../application/ports/MenuPort";
 import type { ModeloPort } from "../application/ports/ModeloPort";
+import type { PreferenciasUiPort } from "../application/ports/PreferenciasUiPort";
 import { AdkAgenteAdapter } from "./adapters/AdkAgenteAdapter";
 import { ApiHttpClient } from "./adapters/ApiHttpClient";
 import { HttpEstadoLabAdapter } from "./adapters/HttpEstadoLabAdapter";
@@ -17,6 +18,7 @@ import { MockEstadoLabAdapter } from "./mocks/MockEstadoLabAdapter";
 import { MockFinanzasAdapter } from "./mocks/MockFinanzasAdapter";
 import { MockMenuAdapter } from "./mocks/MockMenuAdapter";
 import { MockModeloAdapter } from "./mocks/MockModeloAdapter";
+import { MockPreferenciasUiAdapter } from "./mocks/MockPreferenciasUiAdapter";
 
 /**
  * Adaptadores que usa la UI, uno por puerto.
@@ -29,6 +31,7 @@ export interface Adaptadores {
   estadoLab: EstadoLabPort;
   menu: MenuPort;
   finanzas: FinanzasPort;
+  preferenciasUi: PreferenciasUiPort;
 }
 
 /** Con VITE_USE_MOCKS=true la UI usa datos ficticios sin Keycloak ni backend (ver .env.example). */
@@ -43,6 +46,8 @@ function crearReales(): Adaptadores {
     estadoLab: new HttpEstadoLabAdapter(),
     menu: new HttpMenuAdapter(http),
     finanzas: new HttpFinanzasAdapter(http),
+    // MOCK: /preferencias aún no existe en el backend.
+    preferenciasUi: new MockPreferenciasUiAdapter(),
   };
 }
 
@@ -55,6 +60,7 @@ function crearMocks(): Adaptadores {
     estadoLab: new MockEstadoLabAdapter(),
     menu: new MockMenuAdapter(),
     finanzas: new MockFinanzasAdapter(),
+    preferenciasUi: new MockPreferenciasUiAdapter(),
   };
 }
 

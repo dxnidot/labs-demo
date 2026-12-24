@@ -99,7 +99,7 @@ export const MensajeConversacion = memo(function MensajeConversacion({
     >
       {mensaje.rol === "agente" && (
         <span className="inline-flex size-7.5 shrink-0 items-center justify-center rounded-button border border-border bg-surface">
-          <LaraLogo soloL tamano={18} />
+          <LaraLogo tamano={16} />
         </span>
       )}
       <div className="min-w-0 break-words">

@@ -1,30 +1,45 @@
 import { useEffect, useState } from "react";
 
-// Mismo corte que --breakpoint-shell de index.css (61.25rem = 980px).
-const consulta = "(width < 61.25rem)";
+// Cortes de la maqueta. El primero es el mismo que --breakpoint-shell de index.css (47.5rem = 760px).
+const consultaEstrecha = "(width < 47.5rem)";
+const consultaBarraMini = "(width < 56.25rem)";
 
-function leerEstrecha(): boolean {
+function coincide(consulta: string): boolean {
   return typeof window.matchMedia === "function" && window.matchMedia(consulta).matches;
 }
 
-/**
- * Indica si la ventana es más estrecha que 980px; seguro cuando no existe matchMedia.
- * @author Daniel Tovar
- * @since 2026-09-30
- * @modified Daniel Tovar 2026-10-10 La consulta usa el mismo corte en rem que el token shell de index.css.
- */
-export function useVistaEstrecha(): boolean {
-  const [estrecha, setEstrecha] = useState(leerEstrecha);
+function useConsultaMedios(consulta: string): boolean {
+  const [cumple, setCumple] = useState(() => coincide(consulta));
 
   useEffect(() => {
     if (typeof window.matchMedia !== "function") {
       return;
     }
     const lista = window.matchMedia(consulta);
-    const alCambiar = () => setEstrecha(lista.matches);
+    const alCambiar = () => setCumple(lista.matches);
     lista.addEventListener("change", alCambiar);
     return () => lista.removeEventListener("change", alCambiar);
-  }, []);
+  }, [consulta]);
 
-  return estrecha;
+  return cumple;
+}
+
+/**
+ * Indica si la ventana es más estrecha que 760px (la navegación pasa a menú desplegable).
+ * @author Daniel Tovar
+ * @since 2026-09-30
+ * @modified Daniel Tovar 2026-10-10 La consulta usa el mismo corte en rem que el token shell de index.css.
+ * @modified Daniel Tovar 2026-12-24 Corte en 760px y nuevo useBarraMini (900px), como la maqueta.
+ */
+export function useVistaEstrecha(): boolean {
+  return useConsultaMedios(consultaEstrecha);
+}
+
+/**
+ * Indica si la barra lateral debe quedarse en solo íconos (menos de 900px).
+ * @author Daniel Tovar
+ * @since 2026-12-24
+ */
+export function useBarraMini(): boolean {
+  return useConsultaMedios(consultaBarraMini);
 }
