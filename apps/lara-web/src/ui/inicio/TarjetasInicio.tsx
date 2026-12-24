@@ -170,6 +170,7 @@ export function CalendarioSemana({ hoy, eventos }: { hoy: string; eventos: Event
   );
 }
 
+const enPesosEnteros = new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN", maximumFractionDigits: 0 });
 const trazos = ["stroke-chart-1", "stroke-chart-2", "stroke-chart-3", "stroke-chart-4", "stroke-chart-5"];
 const rellenos = ["bg-chart-1", "bg-chart-2", "bg-chart-3", "bg-chart-4", "bg-chart-5"];
 const radio = 38;
@@ -185,26 +186,32 @@ export function GastoCategorias({ categorias }: { categorias: ResumenCategoriaFi
       {total === 0 && <p className="m-0 text-sm text-muted-foreground">No hay gastos en pesos este mes.</p>}
       {total > 0 && (
         <div className="flex flex-wrap items-center gap-3.5">
-          <svg aria-hidden="true" className="size-24 shrink-0 -rotate-90" viewBox="0 0 100 100">
-            {gastos.map((fila, i) => {
-              const tramo = (fila.total / total) * perimetro;
-              const desde = acumulado;
-              acumulado += tramo;
-              return (
-                <circle
-                  className={trazos[i % trazos.length]}
-                  cx="50"
-                  cy="50"
-                  fill="none"
-                  key={fila.categoria}
-                  r={radio}
-                  strokeDasharray={`${Math.max(0, tramo - 1.5)} ${perimetro}`}
-                  strokeDashoffset={-desde}
-                  strokeWidth="14"
-                />
-              );
-            })}
-          </svg>
+          <div className="relative size-28 shrink-0">
+            <svg aria-hidden="true" className="size-full -rotate-90" viewBox="0 0 100 100">
+              {gastos.map((fila, i) => {
+                const tramo = (fila.total / total) * perimetro;
+                const desde = acumulado;
+                acumulado += tramo;
+                return (
+                  <circle
+                    className={trazos[i % trazos.length]}
+                    cx="50"
+                    cy="50"
+                    fill="none"
+                    key={fila.categoria}
+                    r={radio}
+                    strokeDasharray={`${Math.max(0, tramo - 1.5)} ${perimetro}`}
+                    strokeDashoffset={-desde}
+                    strokeWidth="14"
+                  />
+                );
+              })}
+            </svg>
+            <p className="absolute inset-0 m-0 flex flex-col items-center justify-center">
+              <strong className="num text-xs">{enPesosEnteros.format(total)}</strong>
+              <span className="text-label tracking-normal text-text-2">Gastado</span>
+            </p>
+          </div>
           <ul aria-label="Gasto del mes por categoría" className="m-0 flex min-w-52 flex-1 list-none flex-col gap-0.5 p-0 text-xs">
             {gastos.map((fila, i) => (
               <li className="flex items-center gap-1.5" key={fila.categoria}>
