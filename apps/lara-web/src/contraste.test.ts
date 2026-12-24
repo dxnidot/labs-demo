@@ -69,6 +69,20 @@ const paresControl: Array<[string, string]> = [
 ];
 const temas: Tema[] = ["claro", "oscuro"];
 
+/** Color que se ve al poner el vidrio (rgb con alfa) sobre un fondo opaco. */
+function mezclarVidrio(fondo: string, tema: Tema): string {
+  const vidrio = css.match(new RegExp(`--color-vidrio-${tema}:\\s*rgb\\(([\\d ]+)/\\s*([\\d.]+)\\)`));
+  if (!vidrio) {
+    throw new Error(`No se pudo leer el vidrio del tema ${tema}`);
+  }
+  const alfa = Number(vidrio[2]);
+  const canales = vidrio[1].trim().split(" ").map((canal, i) => {
+    const base = parseInt(fondo.slice(1 + i * 2, 3 + i * 2), 16);
+    return Math.round(alfa * Number(canal) + (1 - alfa) * base).toString(16).padStart(2, "0");
+  });
+  return `#${canales.join("")}`;
+}
+
 describe("contraste de los tokens en ambos temas", () => {
   it.each(temas.flatMap((tema) => paresTexto.map(([texto, fondo]) => ({ tema, texto, fondo }))))(
     "texto $texto sobre $fondo en tema $tema >= 4.5:1",
@@ -84,28 +98,28 @@ describe("contraste de los tokens en ambos temas", () => {
     },
   );
 
-  it("el tema oscuro conserva los valores de la guía (README > Tokens)", () => {
-    const guia: Record<string, string> = {
-      bg: "#121212",
-      surface: "#121212",
-      "surface-active": "#1e1e1e",
-      border: "#444444",
-      text: "#e0e0e0",
-      "text-2": "#b0b0b0",
-      muted: "#888888",
-      faint: "#888888",
-      accent: "#888888",
-      "accent-hover": "#a0a0a0",
-      "accent-ink": "#121212",
-      highlight: "#888888",
-      "highlight-ink": "#121212",
-      ok: "#888888",
-      warn: "#a5a5a5",
-      danger: "#d6d6d6",
-    };
-    for (const [token, hex] of Object.entries(guia)) {
-      expect(resolverToken(token, "oscuro"), token).toBe(hex);
-    }
+  it("fondo y acento son los de la paleta Grafito de la maqueta", () => {
+    expect([resolverToken("bg", "claro"), resolverToken("accent", "claro")]).toEqual(["#ebf1f9", "#1f2937"]);
+    expect([resolverToken("bg", "oscuro"), resolverToken("accent", "oscuro")]).toEqual(["#060c14", "#e5e7eb"]);
+  });
+
+  // El vidrio es translúcido y el fondo tiene dos brillos: se mide sobre la mezcla real.
+  it.each(temas.flatMap((tema) => ["bg", "glow-1", "glow-2"].map((debajo) => ({ tema, debajo }))))(
+    "texto y acento se leen sobre $debajo y sobre el vidrio encima, en tema $tema",
+    ({ tema, debajo }) => {
+      const fondo = resolverToken(debajo, tema);
+      for (const capa of [fondo, mezclarVidrio(fondo, tema)]) {
+        for (const texto of ["text", "text-2"]) {
+          expect(contraste(resolverToken(texto, tema), capa), texto).toBeGreaterThanOrEqual(4.5);
+        }
+        expect(contraste(resolverToken("accent", tema), capa), "accent").toBeGreaterThanOrEqual(3);
+      }
+    },
+  );
+
+  // El puente de shadcn redefine --color-muted como fondo: el texto apagado no puede apuntar ahí.
+  it("el texto apagado de shadcn (--muted-foreground) usa un color de texto", () => {
+    expect(css).toMatch(/--muted-foreground:\s*var\(--color-text-2\);/);
   });
 
   it("ok y danger se distinguen también por forma (no solo por color)", () => {

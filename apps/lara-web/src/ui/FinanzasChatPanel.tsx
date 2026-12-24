@@ -59,7 +59,7 @@ const componentesMarkdown: Components = {
   ol: ({ children }) => <ol className="my-1 list-decimal space-y-1 pl-5">{children}</ol>,
   code: ({ children }) => <code className="font-mono text-compact text-text">{children}</code>,
   table: ({ children }) => (
-    <div className="my-2 overflow-x-auto rounded-button border border-border">
+    <div className="my-2 overflow-x-auto rounded-inner border border-border">
       <table className="w-full border-collapse text-left text-xs">{children}</table>
     </div>
   ),
@@ -557,7 +557,7 @@ interface TablaPreviewProps {
 
 function TablaPreview({ movimientos }: TablaPreviewProps) {
   return (
-    <div className="max-h-64 shrink-0 overflow-auto rounded-button border border-border">
+    <div className="max-h-64 shrink-0 overflow-auto rounded-inner border border-border">
       <table className="w-full min-w-105 border-collapse text-left text-xs">
         <caption className="sr-only">Previsualización de movimientos</caption>
         <thead className="sticky top-0 bg-surface text-muted-foreground">

@@ -101,7 +101,7 @@ const Grafica = createComponentImplementation(
               </span>
               <svg aria-hidden="true" className="h-2 w-full">
                 <rect
-                  className="fill-chart-3"
+                  className="fill-chart-1"
                   height="100%"
                   rx="4"
                   width={`${maximo === 0 ? 0 : (punto.value / maximo) * 100}%`}
